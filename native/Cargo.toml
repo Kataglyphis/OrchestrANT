@@ -19,6 +19,10 @@ anyhow = "1"
 pyo3 = { version = "0.30", features = ["extension-module"] }
 kataglyphis_py_bridge = { path = "../third_party/OxidANT/crates/py_bridge" }
 
+[build-dependencies]
+# Compiles src/glibc_compat.c on Linux glibc targets (build.rs).
+cc = "1"
+
 [patch.crates-io]
 # OxidANT's own patch, which a path dependency does not carry: tract-linalg's MASM under clang-cl.
 tract-linalg = { path = "../third_party/OxidANT/third_party/tract-linalg-0.23.8" }

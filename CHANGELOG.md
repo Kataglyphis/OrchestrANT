@@ -14,7 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lanes still run the Rust suites; the Windows test legs skip them and the packages' self-test runs the module.
 - `test_the_tiny_model_answers_with_its_oracle` names `--engine python`, and
   `test_the_tiny_model_answers_its_oracle_through_the_rust_engine` replays the same oracle on the default engine.
-- The hub moves to `e6d0d349`, whose `run-in-ci-image.sh` runs Linux images in Rancher's WSL distro on a Windows host.
+- The hub moves to `de793a5f`: its `run-in-ci-image.sh` runs Linux images in Rancher's WSL distro on a Windows host,
+  trusts submodules as git `safe.directory` and refuses a linked worktree by name.
+- The Linux wheel failed auditwheel's `manylinux_2_41` repair on `572ee94`: built against the image's glibc 2.43,
+  `orchestrant._oxidant` took that release's new versions of `acosf`, `asinf`, `coshf`, `sinhf`, `acoshf` and
+  `log10f` through tract's `f32` math. `native/src/glibc_compat.c` gives the module hidden wrappers bound to the
+  baseline versions (`GLIBC_2.2.5` on x86_64, `2.17` on aarch64, `2.27` on riscv64), which `native/build.rs` links
+  whole; in `:latest` the module's newest glibc symbol is now 2.34 and it still imports.
+- `scripts/linux/pre-push-checks.sh` reruns itself in the CI image from Git Bash on Windows, which lacks the
+  `dpkg-deb` and `mksquashfs` its package suites build with (hub CON323); a worktree is refused there, so push from a
+  clone.
 
 ## 2026-11-30 — OxidANT's Rust engine, OmniAccelerANT's devices, is the default
 

@@ -869,6 +869,7 @@ name = "orchestrant_oxidant"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "cc",
  "kataglyphis_py_bridge",
  "pyo3",
 ]
