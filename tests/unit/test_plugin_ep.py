@@ -507,7 +507,7 @@ def test_the_self_test_reports_what_was_registered_and_why_not(
 
     monkeypatch.setattr(self_test, "session_for", detector)
     monkeypatch.setattr(detector_module, "postprocess", lambda *_a, **_k: ([], None))
-    args = parse_args(["--self-test", "--model", __file__])
+    args = parse_args(["--self-test", "--engine", "python", "--model", __file__])
     runtime.refuses = "HIP error 100"
     assert monitor.run_self_test(args) == 0
     failed = json.loads(capsys.readouterr().out)
@@ -530,7 +530,17 @@ def test_a_named_request_the_self_test_cannot_load_is_a_failed_report(
 ) -> None:
     """--device migraphx on a machine without a card: exit 1 and the reason in the JSON."""
     runtime.refuses = "HIP error 100"
-    args = parse_args(["--self-test", "--model", __file__, "--device", "migraphx"])
+    args = parse_args(
+        [
+            "--self-test",
+            "--engine",
+            "python",
+            "--model",
+            __file__,
+            "--device",
+            "migraphx",
+        ]
+    )
     assert monitor.run_self_test(args) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False

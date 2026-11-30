@@ -53,6 +53,7 @@ class _Camera:
 def _args(backend: str = "opencv") -> argparse.Namespace:
     return argparse.Namespace(
         backend=backend,
+        engine="python",
         camera=0,
         width=640,
         height=480,
@@ -177,7 +178,7 @@ def test_the_self_test_fails_on_an_unknown_output_layout_and_names_the_value(
 ) -> None:
     """The install check says why in its JSON, before it runs the model."""
     _names(wired, "yolo_v99")
-    args = argparse.Namespace(model=__file__, device="cpu")
+    args = argparse.Namespace(model=__file__, device="cpu", engine="python")
     assert monitor.run_self_test(args) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False
@@ -193,7 +194,9 @@ def test_the_self_test_decodes_by_the_layout_the_model_names(
     head[0, 4, 0] = head[0, 5, 1] = 0.9
     session = _names(wired, "cxcywh_scores_by_anchor")
     session.run = lambda _outputs, _feeds: [head]
-    args = monitor.parse_args(["--self-test", "--model", __file__, "--device", "cpu"])
+    args = monitor.parse_args(
+        ["--self-test", "--engine", "python", "--model", __file__, "--device", "cpu"]
+    )
     assert monitor.run_self_test(args) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is True

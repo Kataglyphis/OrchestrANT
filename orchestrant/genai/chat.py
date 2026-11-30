@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from orchestrant.genai.engine import GenerationResult
+    from orchestrant.oxidant import RustGenaiEngine
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +29,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--system", help="a system message before the conversation")
     parser.add_argument("--provider", default="cpu", choices=["cpu", "cuda", "dml"])
+    parser.add_argument(
+        "--engine",
+        default="oxidant",
+        choices=["python", "oxidant"],
+        help="oxidant (default): the chain GenAI through OxidANT's Rust engine; python: onnxruntime-genai from Python",
+    )
     parser.add_argument(
         "--max-new-tokens", default=GenerationOptions.max_new_tokens, type=int
     )
@@ -75,7 +82,7 @@ def figures(result: GenerationResult) -> str:
 
 
 def turn(
-    engine: GenaiEngine,
+    engine: GenaiEngine | RustGenaiEngine,
     messages: list[dict[str, Any]],
     options: GenerationOptions,
     out: TextIO,
@@ -93,6 +100,17 @@ def turn(
     return result
 
 
+def open_engine(
+    name: str, model_dir: Path, provider: str
+) -> GenaiEngine | RustGenaiEngine:
+    """The engine ``--engine`` names; both answer ``generate`` and ``cancel`` alike."""
+    if name == "oxidant":
+        from orchestrant.oxidant import RustGenaiEngine  # noqa: PLC0415 -- only this engine loads the native bridge
+
+        return RustGenaiEngine(model_dir, provider)
+    return GenaiEngine(model_dir, provider)
+
+
 def main(
     argv: Sequence[str] | None = None,
     stdin: TextIO | None = None,
@@ -106,7 +124,7 @@ def main(
     )
     try:
         options = options_from(args)
-        engine = GenaiEngine(args.model_dir, args.provider)
+        engine = open_engine(args.engine, args.model_dir, args.provider)
         prompts = (
             [args.prompt]
             if args.prompt is not None

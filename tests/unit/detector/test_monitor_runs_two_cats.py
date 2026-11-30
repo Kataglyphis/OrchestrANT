@@ -75,7 +75,16 @@ def run_monitor(
         return detections, classification
 
     monkeypatch.setattr(detector_module, "postprocess", recording)
-    argv = ["--model", str(model), "--device", "cpu", "--ui", "opencv"]
+    argv = [
+        "--engine",
+        "python",
+        "--model",
+        str(model),
+        "--device",
+        "cpu",
+        "--ui",
+        "opencv",
+    ]
     argv += ["--log-level", "ERROR"] + (["--no-display"] if viewer is None else [])
     code = monitor.run_yolo_monitor(argv)
     return SimpleNamespace(code=code, camera=camera, found=found)

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-11-30 — OxidANT's Rust engine, OmniAccelerANT's devices, is the default
+
+- `yolo-monitor` and `orchestrant-chat` run on OxidANT's Rust engine (`--engine oxidant`, the default by owner
+  decision of 2026-11-30) through `orchestrant._oxidant`, the PyO3 module in `native/` over OxidANT's
+  `kataglyphis_py_bridge` (`third_party/OxidANT`, new submodule). Its devices are OmniAccelerANT's: `auto`, `cpu`,
+  `cuda`, `migraphx` (Linux) or `directml` (Windows), `xnnpack`, `dnnl` and `tract`; a named device runs or fails, and
+  only `auto` falls back to tract, which the self-test reports as `fallback_reason`. `--engine python` keeps the
+  ONNX Runtime session from Python and its device list.
+- `setup.py` builds the module wherever the submodule and cargo are (`ORCHESTRANT_OXIDANT=1` requires it, `0` leaves
+  it out); an sdist has no `third_party` and builds without, and `--engine oxidant` there says to pass
+  `--engine python`. The extension builds in release, since tract in debug takes seconds a frame.
+- The self-test keeps `onnxruntime_module`, `available_providers` and `registered_plugin_eps` on either engine and
+  adds `engine`, `device`, `backend`, `execution_provider` and `fallback_reason`; a Rust session on MIGraphX reports
+  the plugin under its name.
+- In `:winamd64` under Python 3.15, the Rust engine matches `two_cats_golden.json` with the hub's comparator on
+  `tract`, `auto` and `cpu` (`tests/unit/detector/test_oxidant_two_cats.py`); `xnnpack` and `dnnl` skip there, since
+  that image's ORT lacks them (hub CON319).
+
 ## 2026-11-30 — fleet-health regressions fixed in code (hub issue #364)
 
 - The arm64 stage installs pytest-timeout from the image's wheel store, which carries it since the `:winarm64` of

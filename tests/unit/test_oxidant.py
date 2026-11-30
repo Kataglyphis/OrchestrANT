@@ -1,0 +1,218 @@
+"""OxidANT's Rust engine behind the monitor and chat interfaces: fakes for the adapter, the real bridge where built."""
+
+from __future__ import annotations
+
+import os
+import threading
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import pytest
+
+from orchestrant import oxidant
+from orchestrant.genai.engine import GenaiError, GenerationOptions
+
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def test_a_bgr_frame_becomes_opaque_rgba() -> None:
+    """Blue, green and red swap places and alpha is 255; a gray frame repeats its channel."""
+    frame = np.array([[[1, 2, 3], [4, 5, 6]]], dtype=np.uint8)
+    assert oxidant.rgba(frame) == bytes([3, 2, 1, 255, 6, 5, 4, 255])
+    assert oxidant.rgba(np.array([[7]], dtype=np.uint8)) == bytes([7, 7, 7, 255])
+
+
+class FakeEngine:
+    """The bridge's Detector: one cat and one couch, whatever the frame."""
+
+    device, backend, execution_provider, fallback_reason = "tract", "tract", "cpu", None
+
+    def __init__(self) -> None:
+        """Nothing seen yet."""
+        self.calls: list[tuple[int, int, int, float]] = []
+
+    def detect(
+        self, rgba: bytes, width: int, height: int, threshold: float
+    ) -> list[tuple[Any, ...]]:
+        """Record the frame's size and threshold."""
+        self.calls.append((len(rgba), width, height, threshold))
+        return [(0.4, 1.6, 30.9, 40.0, 0.9, 15), (2.0, 3.0, 4.0, 5.0, 0.5, 57)]
+
+
+def test_the_rust_detector_answers_the_loops_detected() -> None:
+    """Boxes truncate to ints as the Python decode's, with no raw outputs and the frame's own size."""
+    engine = FakeEngine()
+    found = oxidant.RustDetector(engine=engine).detect(
+        np.zeros((2, 3, 3), np.uint8), conf_threshold=0.4
+    )
+    assert engine.calls == [(24, 3, 2, 0.4)]
+    assert found.detections[0] == {"bbox": [0, 1, 30, 40], "score": 0.9, "class_id": 15}
+    assert (found.outputs, found.classification) == ([], None)
+    assert found.inference_ms >= 0
+
+
+def test_the_self_test_names_the_oxidant_device() -> None:
+    """What describe() reports is what the self-test prints beside ORT's module."""
+    described = oxidant.RustDetector(engine=FakeEngine()).describe()
+    assert described == {
+        "engine": "oxidant",
+        "device": "tract",
+        "backend": "tract",
+        "execution_provider": "cpu",
+        "fallback_reason": None,
+    }
+
+
+def test_directml_takes_the_gpu_index_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """OxidANT reads KATAGLYPHIS_DIRECTML_DEVICE_ID, so --gpu lands there for directml only."""
+    monkeypatch.delenv("KATAGLYPHIS_DIRECTML_DEVICE_ID", raising=False)
+    opened: list[tuple[str, str]] = []
+    bridge = SimpleNamespace(
+        Detector=lambda model, device: opened.append((model, device)) or FakeEngine()
+    )
+    monkeypatch.setattr(oxidant, "load", lambda: bridge)
+    oxidant.RustDetector.open("m.onnx", "cpu", gpu=2)
+    assert "KATAGLYPHIS_DIRECTML_DEVICE_ID" not in os.environ
+    oxidant.RustDetector.open("m.onnx", "directml", gpu=2)
+    assert os.environ["KATAGLYPHIS_DIRECTML_DEVICE_ID"] == "2"
+    assert opened == [("m.onnx", "cpu"), ("m.onnx", "directml")]
+
+
+class FakeTextFailureError(Exception):
+    """The bridge's TextFailure: args are (kind, message, genai)."""
+
+
+class FakeGenerator:
+    """The bridge's TextGenerator: two pieces, then the result; cancel ends it early."""
+
+    def __init__(self, model_dir: str, provider: str) -> None:
+        """Refuse a provider GenAI has no route to, as OxidANT does."""
+        del model_dir
+        if provider == "migraphx":
+            kind, why = "provider_unavailable", "'migraphx' is not cpu, cuda or dml"
+            raise FakeTextFailureError(kind, why, "")
+        self.pieces = ["Two ", "cats."]
+        self.started: dict[str, Any] = {}
+        self.cancelled = threading.Event()
+
+    def start(self, turns: list[tuple[str, str]], **options: Any) -> None:  # noqa: ANN401
+        """Keep what the run was asked."""
+        self.started = {"turns": turns, **options}
+
+    def pull(self) -> tuple[str, dict[str, Any] | None]:
+        """The next piece; the result once the pieces or the cancel end it."""
+        if self.pieces and not self.cancelled.is_set():
+            return self.pieces.pop(0), None
+        finish = "cancelled" if self.cancelled.is_set() else "stop"
+        return "", {
+            "text": "Two cats." if finish == "stop" else "Two ",
+            "tokens": [1, 2, 3],
+            "finish_reason": finish,
+            "prompt_tokens": 7,
+            "time_to_first_token_ms": 1.5,
+            "decode_tokens_per_second": 99.0,
+        }
+
+    def cancel(self) -> None:
+        """Ask the run to end."""
+        self.cancelled.set()
+
+
+@pytest.fixture
+def fake_bridge(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """The bridge with fake text classes, and a model directory with a config."""
+    (tmp_path / "genai_config.json").write_text(
+        '{"model": {"context_length": 2048}}', encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        oxidant,
+        "load",
+        lambda: SimpleNamespace(
+            TextGenerator=FakeGenerator, TextFailure=FakeTextFailureError
+        ),
+    )
+    return tmp_path
+
+
+def test_the_rust_text_engine_streams_and_reports_like_the_python_one(
+    fake_bridge: Path,
+) -> None:
+    """Pieces reach on_text, options cross by name, and the result is a GenerationResult."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    pieces: list[str] = []
+    options = GenerationOptions(max_new_tokens=9, stop=("\n",))
+    result = engine.generate(
+        [{"role": "user", "content": "hi"}], options, pieces.append
+    )
+    assert pieces == ["Two ", "cats."]
+    assert (
+        result.text,
+        result.finish_reason,
+        result.completion_tokens,
+        result.prompt_tokens,
+    ) == ("Two cats.", "stop", 3, 7)
+    started = engine._generator.started  # noqa: SLF001 -- the fake keeps what crossed
+    assert started["turns"] == [("user", "hi")]
+    assert (started["max_new_tokens"], started["stop"]) == (9, ["\n"])
+    assert engine.context_tokens == 2048
+
+
+def test_a_run_cancel_event_reaches_the_rust_generator(fake_bridge: Path) -> None:
+    """A set event cancels before the first pull, as GenaiEngine's per-run cancel does."""
+    cancel = threading.Event()
+    cancel.set()
+    result = oxidant.RustGenaiEngine(fake_bridge).generate(
+        [{"role": "user", "content": "hi"}], cancel=cancel
+    )
+    assert result.finish_reason == "cancelled"
+
+
+def test_a_bridge_failure_is_a_genai_error_of_its_kind(fake_bridge: Path) -> None:
+    """The kind survives, so the server maps it to the same HTTP status."""
+    with pytest.raises(GenaiError) as raised:
+        oxidant.RustGenaiEngine(fake_bridge, "migraphx")
+    assert raised.value.kind == "provider_unavailable"
+
+
+def test_a_bad_request_is_refused_before_the_bridge(fake_bridge: Path) -> None:
+    """check_request runs first: an unknown role never reaches Rust."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    with pytest.raises(GenaiError):
+        engine.generate([{"role": "robot", "content": "hi"}])
+    assert engine._generator.started == {}  # noqa: SLF001
+
+
+def bridge_required() -> bool:
+    """CI's builds with ORCHESTRANT_OXIDANT=1 set ORCHESTRANT_REQUIRE_OXIDANT=1, so a lost module fails there."""
+    return os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1"
+
+
+@pytest.fixture(scope="module")
+def bridge() -> Any:  # noqa: ANN401
+    """The built module, or a skip where this install has none."""
+    if not oxidant.available():
+        if bridge_required():
+            pytest.fail(
+                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
+            )
+        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
+    return oxidant.load()
+
+
+def test_the_bridge_offers_auto_first_and_tract_last(bridge: Any) -> None:  # noqa: ANN401
+    """OmniAccelerANT's device set, this platform's share of it."""
+    names = bridge.devices()
+    assert names[0] == "auto"
+    assert names[-1] == "tract"
+    assert oxidant.devices() == list(names)
+
+
+def test_the_bridge_refuses_an_unknown_device(bridge: Any) -> None:  # noqa: ANN401
+    """A typo is an error naming the devices, never a silent CPU run."""
+    with pytest.raises(RuntimeError, match="unknown device 'npu'"):
+        bridge.Detector("unused.onnx", "npu")

@@ -1,0 +1,35 @@
+# orchestrant._oxidant, the PyO3 module over OxidANT's kataglyphis_py_bridge; setup.py builds it with ORCHESTRANT_OXIDANT=1.
+[package]
+name = "orchestrant_oxidant"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+# OxidANT's floor, which its crates set.
+rust-version = "1.96.0"
+
+[lib]
+# Python finds PyInit__oxidant in a file named for the module.
+name = "_oxidant"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+pyo3 = { version = "0.30", features = ["extension-module"] }
+kataglyphis_py_bridge = { path = "../third_party/OxidANT/crates/py_bridge" }
+
+[patch.crates-io]
+# OxidANT's own patch, which a path dependency does not carry: tract-linalg's MASM under clang-cl.
+tract-linalg = { path = "../third_party/OxidANT/third_party/tract-linalg-0.23.8" }
+
+# Its own workspace, apart from OxidANT's, whose lock it starts from.
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+# PyO3 turns a Rust panic into a Python exception only when it unwinds (OxidANT's bridge profile, owner decision).
+panic = "unwind"

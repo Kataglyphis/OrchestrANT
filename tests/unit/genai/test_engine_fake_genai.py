@@ -382,7 +382,8 @@ def docs_ask(model_dir: Path, tmp_path: Path) -> int:
 
 COMMANDS = {
     "orchestrant-chat": lambda model, _tmp: chat.main(
-        ["--model-dir", str(model), "--prompt", "Capital?"], stdout=io.StringIO()
+        ["--engine", "python", "--model-dir", str(model), "--prompt", "Capital?"],
+        stdout=io.StringIO(),
     ),
     "orchestrant-text": lambda model, _tmp: text_cli.main(
         [

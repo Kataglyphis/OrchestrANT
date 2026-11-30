@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     import argparse
     from collections import deque
 
+    from orchestrant.oxidant import RustDetector
     from orchestrant.pipeline.capture import CameraCapture
     from orchestrant.pipeline.metrics.performance import PerformanceTracker
     from orchestrant.pipeline.monitoring.power import (
@@ -120,7 +121,7 @@ class MonitorContext:
     camera: CameraCapture
     camera_info: dict[str, object]
     sys_monitor: SystemMonitor
-    detector: Detector
+    detector: Detector | RustDetector
     perf_tracker: PerformanceTracker
     tracker: SimpleCentroidTracker
     tracks: dict[int, Track]

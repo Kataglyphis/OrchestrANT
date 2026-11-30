@@ -618,7 +618,9 @@ def test_self_test_reports_missing_requested_gpu(
         "get_available_providers",
         lambda: ["CPUExecutionProvider"],
     )
-    args = parse_args(["--self-test", "--model", __file__, "--device", "cuda"])
+    args = parse_args(
+        ["--self-test", "--engine", "python", "--model", __file__, "--device", "cuda"]
+    )
     assert monitor.run_self_test(args) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False
@@ -643,7 +645,9 @@ def test_self_test_reports_constructor_failure_as_json(
         lambda: ["CUDAExecutionProvider", "CPUExecutionProvider"],
     )
     monkeypatch.setattr(providers_module.ort, "InferenceSession", failing_session)
-    args = parse_args(["--self-test", "--model", __file__, "--device", "cuda"])
+    args = parse_args(
+        ["--self-test", "--engine", "python", "--model", __file__, "--device", "cuda"]
+    )
     assert monitor.run_self_test(args) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False

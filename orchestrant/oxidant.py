@@ -1,0 +1,211 @@
+"""OxidANT's Rust engine, OmniAccelerANT's devices: the detector on every ORT provider and tract, GenAI and the ESP32."""
+
+from __future__ import annotations
+
+import contextlib
+import importlib
+import importlib.util
+import os
+import sys
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+
+from orchestrant.genai.engine import (
+    GenaiError,
+    GenerationOptions,
+    GenerationResult,
+    check_request,
+    context_length,
+    control_tokens,
+)
+from orchestrant.yolo.core.detector import Detected
+
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Generator, Sequence
+    from types import ModuleType
+
+    from orchestrant.yolo.core.postprocess import Detection
+
+_ORT_NAMES = (
+    ("onnxruntime.dll",)
+    if sys.platform == "win32"
+    else ("libonnxruntime.so", "libonnxruntime.so.1")
+)
+
+
+def _wheel_ort() -> Path | None:
+    """The installed onnxruntime wheel's library: the chain build in a package, which OxidANT verifies on load."""
+    spec = importlib.util.find_spec("onnxruntime")
+    if spec is None or not spec.submodule_search_locations:
+        return None
+    capi = Path(next(iter(spec.submodule_search_locations))) / "capi"
+    return next((capi / name for name in _ORT_NAMES if (capi / name).is_file()), None)
+
+
+def load() -> ModuleType:
+    """Import the bridge, pointing OxidANT at the wheel's ONNX Runtime unless ORT_DYLIB_PATH names one."""
+    if not available():
+        msg = (
+            "this install has no OxidANT engine (orchestrant._oxidant builds from a checkout with "
+            "third_party/OxidANT and cargo); pass --engine python to use ONNX Runtime from Python"
+        )
+        raise ModuleNotFoundError(msg, name="orchestrant._oxidant")
+    if not os.environ.get("ORT_DYLIB_PATH") and (found := _wheel_ort()) is not None:
+        os.environ["ORT_DYLIB_PATH"] = str(found)
+    return importlib.import_module("orchestrant._oxidant")
+
+
+def available() -> bool:
+    """Whether this install carries the bridge."""
+    return importlib.util.find_spec("orchestrant._oxidant") is not None
+
+
+def devices() -> list[str]:
+    """The device names the Rust detector takes here, `auto` first and `tract` last; empty without the bridge."""
+    return list(load().devices()) if available() else []
+
+
+def rgba(frame: np.ndarray) -> bytes:
+    """An OpenCV BGR (or gray) frame as the RGBA bytes OxidANT reads."""
+    if frame.ndim == 2:
+        frame = np.repeat(frame[:, :, None], 3, axis=2)
+    out = np.empty((frame.shape[0], frame.shape[1], 4), dtype=np.uint8)
+    out[:, :, :3] = frame[:, :, 2::-1]
+    out[:, :, 3] = 255
+    return out.tobytes()
+
+
+@dataclass(frozen=True, slots=True)
+class RustDetector:
+    """The Rust detector behind the monitor's `Detector` interface; it preprocesses and decodes inside OxidANT."""
+
+    engine: Any
+    input_size: tuple[int, int] = (640, 640)
+    input_name: str = "oxidant"
+
+    @classmethod
+    def open(
+        cls, model: str | Path, device: str = "auto", *, gpu: int | None = None
+    ) -> RustDetector:
+        """Load `model` on `device`; a named device runs or raises, only `auto` falls back to tract."""
+        if gpu is not None and device == "directml":
+            # OxidANT reads the adapter from the environment, as the app's packages set it.
+            os.environ["KATAGLYPHIS_DIRECTML_DEVICE_ID"] = str(gpu)
+        return cls(engine=load().Detector(str(model), device))
+
+    def describe(self) -> dict[str, Any]:
+        """The self-test's provider fields for this engine."""
+        return {
+            "engine": "oxidant",
+            "device": self.engine.device,
+            "backend": self.engine.backend,
+            "execution_provider": self.engine.execution_provider,
+            "fallback_reason": self.engine.fallback_reason,
+        }
+
+    def detect(
+        self,
+        frame: np.ndarray,
+        *,
+        conf_threshold: float,
+        debug_boxes: bool = False,
+        debug_output: bool = False,
+    ) -> Detected:
+        """Detect in `frame`; the debug flags belong to the Python decoder and change nothing here."""
+        del debug_boxes, debug_output
+        started = time.perf_counter()
+        pixels = rgba(frame)
+        ran = time.perf_counter()
+        rows = self.engine.detect(
+            pixels, frame.shape[1], frame.shape[0], conf_threshold
+        )
+        finished = time.perf_counter()
+        found: list[Detection] = [
+            {
+                "bbox": [int(x1), int(y1), int(x2), int(y2)],
+                "score": float(score),
+                "class_id": int(cls_id),
+            }
+            for x1, y1, x2, y2, score, cls_id in rows
+        ]
+        return Detected(
+            found,
+            None,
+            [],
+            inference_ms=(finished - ran) * 1000,
+            preprocess_ms=(ran - started) * 1000,
+        )
+
+
+class RustGenaiEngine:
+    """The chain GenAI through OxidANT on `cpu`, `cuda` or `dml`, behind `GenaiEngine`'s `generate` and `cancel`."""
+
+    def __init__(self, model_dir: str | Path, provider: str = "cpu") -> None:
+        """Load the model directory; a failure raises `GenaiError` with OxidANT's kind."""
+        self._check = check_request
+        self.model_dir = Path(model_dir)
+        self._bridge = load()
+        with self._failures():
+            self._generator = self._bridge.TextGenerator(str(model_dir), provider)
+        self.context_tokens = context_length(self.model_dir)
+        self.control_tokens = control_tokens(self.model_dir)
+        self._lock = threading.Lock()
+
+    @contextlib.contextmanager
+    def _failures(self) -> Generator[None]:
+        try:
+            yield
+        except self._bridge.TextFailure as failure:
+            kind, message, genai = failure.args
+            raise GenaiError(
+                f"{message} ({genai})" if genai else message, kind=kind
+            ) from failure
+
+    def generate(
+        self,
+        messages: Sequence[dict[str, Any]],
+        options: GenerationOptions | None = None,
+        on_text: Callable[[str], None] | None = None,
+        cancel: threading.Event | None = None,
+    ) -> GenerationResult:
+        """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run at its next piece."""
+        options = options or GenerationOptions()
+        self._check(messages, options)
+        turns = [(m["role"], m["content"]) for m in messages]
+        with self._lock, self._failures():
+            self._generator.start(
+                turns,
+                max_new_tokens=options.max_new_tokens,
+                temperature=options.temperature,
+                top_p=options.top_p,
+                top_k=options.top_k,
+                seed=options.seed,
+                json_schema=options.json_schema,
+                stop=list(options.stop),
+            )
+            while True:
+                if cancel is not None and cancel.is_set():
+                    self._generator.cancel()
+                text, done = self._generator.pull()
+                if text and on_text is not None:
+                    on_text(text)
+                if done is not None:
+                    break
+        return GenerationResult(
+            text=done["text"],
+            tokens=list(done["tokens"]),
+            finish_reason=done["finish_reason"],
+            prompt_tokens=done["prompt_tokens"],
+            time_to_first_token_ms=done["time_to_first_token_ms"],
+            decode_tokens_per_second=done["decode_tokens_per_second"],
+        )
+
+    def cancel(self) -> None:
+        """End the running generation at its next piece, from any thread."""
+        self._generator.cancel()

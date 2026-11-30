@@ -14,15 +14,18 @@ import onnxruntime as ort
 
 from orchestrant.genai.engine import GenaiError
 from orchestrant.paths import default_log_dir, missing_model_message, model_search_paths
+from orchestrant.yolo import plugin_ep
 from orchestrant.yolo.core.detector import Detector
 from orchestrant.yolo.describe import self_test_report
 from orchestrant.yolo.providers import provider_report
-from orchestrant.yolo.startup import session_for
+from orchestrant.yolo.startup import detector_for, session_for
 
 
 if TYPE_CHECKING:
     import argparse
     from collections.abc import Mapping, Sequence
+
+    from orchestrant.oxidant import RustDetector
 
 
 def self_test_frame(args: argparse.Namespace) -> np.ndarray | None:
@@ -57,6 +60,31 @@ def found_on(
     }
 
 
+def engine_report(detector: Detector | RustDetector) -> dict[str, Any]:
+    """The providers and preprocessing a self-test names: the ORT session's, or what OxidANT loaded."""
+    if isinstance(detector, Detector):
+        return {
+            "engine": "python",
+            **provider_report(detector.session),
+            "preprocess": "stretch" if detector.stretch else "letterbox",
+        }
+    oxidant = detector.describe()
+    plugins = plugin_ep.report()
+    # OxidANT registers AMD's plugin under the same name; the AMD bundle gate reads it here whichever engine runs.
+    if oxidant["execution_provider"] == "migraphx":
+        plugins["registered_plugin_eps"] = sorted(
+            {*plugins["registered_plugin_eps"], "MIGraphX"}
+        )
+    return {
+        # The packages' gates read these whichever engine runs.
+        "onnxruntime_module": str(Path(ort.__file__).parent),
+        "available_providers": ort.get_available_providers(),
+        **plugins,
+        "providers": [oxidant["execution_provider"]],
+        **oxidant,
+    }
+
+
 def run_self_test(args: argparse.Namespace) -> int:
     """One inference on a blank frame, printed as JSON: the install check CI runs with no camera or display."""
     model = Path(args.model)
@@ -70,7 +98,11 @@ def run_self_test(args: argparse.Namespace) -> int:
         sys.stdout.write(json.dumps(failure) + "\n")
         return 1
     try:
-        detector = Detector.load(session_for(args, str(model)))
+        detector = (
+            detector_for(args, str(model))
+            if args.engine == "oxidant"
+            else Detector.load(session_for(args, str(model)))
+        )
     except Exception as exc:
         sys.stdout.write(
             json.dumps({"ok": False, "device": args.device, "error": str(exc)}) + "\n"
@@ -88,10 +120,9 @@ def run_self_test(args: argparse.Namespace) -> int:
         "python": platform.python_version(),
         "onnxruntime": ort.__version__,
         "opencv": cv2.__version__,
-        **provider_report(detector.session),
+        **engine_report(detector),
         "model": str(model.resolve()),
         "input_size": list(detector.input_size),
-        "preprocess": "stretch" if detector.stretch else "letterbox",
         "outputs": [list(output.shape) for output in found.outputs],
         **found_on(frame, detections, image=args.self_test_image is not None),
         "inference_ms": round(found.inference_ms, 2),

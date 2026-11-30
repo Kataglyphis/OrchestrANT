@@ -12,6 +12,10 @@ from orchestrant.pipeline.constants import DEFAULT_SCORE_THRESHOLD
 from orchestrant.pipeline.types import CameraConfig
 
 
+# What the Python engine's providers take; the Rust engine adds OmniAccelerANT's CPU providers and tract.
+PYTHON_DEVICES = ("auto", "cpu", "cuda", "migraphx", "directml")
+OXIDANT_ONLY_DEVICES = ("xnnpack", "dnnl", "tract")
+
 # The camera size and rate parse_args offers are CameraConfig's, written once.
 CAMERA = CameraConfig()
 
@@ -133,10 +137,17 @@ def _add_model_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--conf", type=float, default=DEFAULT_SCORE_THRESHOLD)
     parser.add_argument(
+        "--engine",
+        choices=["python", "oxidant"],
+        default="oxidant",
+        help="oxidant (default): OxidANT's Rust detector, OmniAccelerANT's devices; python: ONNX Runtime from Python",
+    )
+    parser.add_argument(
         "--device",
-        choices=["auto", "cpu", "cuda", "migraphx", "directml"],
+        choices=[*PYTHON_DEVICES, *OXIDANT_ONLY_DEVICES],
         default=None,
-        help="Inference provider; explicit GPU choices fail if unavailable (default: auto, DirectML in a vendor package)",
+        help="Inference provider; explicit GPU choices fail if unavailable (default: auto, DirectML in a vendor package); "
+        "xnnpack, dnnl and tract need --engine oxidant",
     )
     parser.add_argument(
         "--gpu",
@@ -154,6 +165,8 @@ def _validate(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None
         parser.error("--describe-interval must be above 0 seconds")
     if args.self_test_image is not None and not args.self_test:
         parser.error("--self-test-image goes with --self-test")
+    if args.engine == "python" and args.device in OXIDANT_ONLY_DEVICES:
+        parser.error(f"--device {args.device} needs --engine oxidant")
     _resolve_gpu_defaults(args, parser)
     _resolve_threads(args, parser)
     if args.model is None:

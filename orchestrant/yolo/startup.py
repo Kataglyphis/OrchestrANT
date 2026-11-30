@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 
     import onnxruntime as ort
 
+    from orchestrant.oxidant import RustDetector
     from orchestrant.pipeline.types import (
         SystemStats,
         Track,
@@ -164,16 +165,30 @@ def _log_startup_banner(args: argparse.Namespace) -> None:
         raise MonitorInitError(message)
 
 
-def _load_detector(args: argparse.Namespace, sys_monitor: SystemMonitor) -> Detector:
+def detector_for(args: argparse.Namespace, model: str) -> Detector | RustDetector:
+    """The detector the parsed command line asks for: Python's ONNX Runtime session or OxidANT's Rust engine."""
+    if args.engine == "oxidant":
+        from orchestrant.oxidant import RustDetector  # noqa: PLC0415 -- only this engine loads the native bridge
+
+        return RustDetector.open(model, args.device, gpu=args.gpu)
+    return Detector.load(session_for(args, model))
+
+
+def _load_detector(
+    args: argparse.Namespace, sys_monitor: SystemMonitor
+) -> Detector | RustDetector:
     logger.info("Loading model: {}", args.model)
     try:
-        detector = Detector.load(session_for(args, args.model))
+        detector = detector_for(args, args.model)
     except Exception as exc:
         logger.error("Failed to load model: {}", exc)
         sys_monitor.shutdown()
         message = "Failed to load model"
         raise MonitorInitError(message) from exc
-    logger.success("Model loaded using: {}", detector.session.get_providers()[0])
+    if isinstance(detector, Detector):
+        logger.success("Model loaded using: {}", detector.session.get_providers()[0])
+    else:
+        logger.success("Model loaded with OxidANT: {}", detector.describe())
     return detector
 
 

@@ -27,7 +27,17 @@ def test_one_prompt_streams_its_answer_and_the_figures(
     out = io.StringIO()
     assert (
         chat.main(
-            ["--model-dir", "m", "--prompt", "hi", "--system", "Be brief."], stdout=out
+            [
+                "--engine",
+                "python",
+                "--model-dir",
+                "m",
+                "--prompt",
+                "hi",
+                "--system",
+                "Be brief.",
+            ],
+            stdout=out,
         )
         == 0
     )
@@ -47,7 +57,7 @@ def test_stdin_lines_are_one_conversation(
     monkeypatch.setattr(chat, "GenaiEngine", lambda *_args: engine)
     assert (
         chat.main(
-            ["--model-dir", "m"],
+            ["--engine", "python", "--model-dir", "m"],
             stdin=io.StringIO("first\n\nsecond\n"),
             stdout=io.StringIO(),
         )
@@ -92,7 +102,7 @@ def test_seed_schema_and_stop_flags_reach_the_engine(
     monkeypatch.setattr(chat, "GenaiEngine", lambda *_args: engine)
     schema = tmp_path / "schema.json"
     schema.write_text('{"type": "object"}', encoding="utf-8")
-    argv = ["--model-dir", "m", "--prompt", "hi", "--seed", "5"]
+    argv = ["--engine", "python", "--model-dir", "m", "--prompt", "hi", "--seed", "5"]
     argv += ["--json-schema", str(schema), "--stop", "x", "--stop", "y"]
     assert chat.main(argv, stdout=io.StringIO()) == 0
     options = engine.asked[0][1]

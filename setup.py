@@ -30,6 +30,17 @@ CYTHONIZE = str(CYTHONIZE_RAW).strip().lower() in ("1", "true", "yes", "on")
 if CYTHONIZE:
     from Cython.Build import cythonize
 
+# The default engine (owner 2026-11-30), built where the submodule and cargo are: an sdist has no third_party.
+OXIDANT_MANIFEST = Path("native/Cargo.toml")
+OXIDANT_BRIDGE = Path("third_party/OxidANT/crates/py_bridge/Cargo.toml")
+OXIDANT_RAW = os.getenv("ORCHESTRANT_OXIDANT", "auto").strip().lower()
+OXIDANT_REQUIRED = OXIDANT_RAW in ("1", "true", "yes", "on")
+OXIDANT = OXIDANT_REQUIRED or (
+    OXIDANT_RAW == "auto"
+    and OXIDANT_BRIDGE.is_file()
+    and shutil.which("cargo") is not None
+)
+
 # Compiler-Env will be set based on OS
 if sys.platform == "win32":
     os.environ["CC"] = "clang-cl"
@@ -193,5 +204,22 @@ if CYTHONIZE:
     )
 else:
     setup_kwargs.update({"cmdclass": {"build_py": CleanBuildPy}})
+
+if OXIDANT:
+    from setuptools_rust import Binding, RustExtension
+
+    if not OXIDANT_BRIDGE.is_file():
+        msg = f"ORCHESTRANT_OXIDANT=1 needs {OXIDANT_BRIDGE}: git submodule update --init third_party/OxidANT"
+        raise SystemExit(msg)
+    setup_kwargs["rust_extensions"] = [
+        RustExtension(
+            "orchestrant._oxidant",
+            str(OXIDANT_MANIFEST),
+            binding=Binding.PyO3,
+            # An editable install builds debug otherwise, where tract runs a frame in seconds.
+            debug=False,
+            args=["--locked"],
+        )
+    ]
 
 setup(**setup_kwargs)
