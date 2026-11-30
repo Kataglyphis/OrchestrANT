@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import io
+import os
 from typing import TYPE_CHECKING
 
+import pytest
+
+from orchestrant import oxidant
 from orchestrant.genai import chat
 
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from tests.unit.genai.conftest import FakeEngine, TinyModel
 
@@ -83,6 +85,8 @@ def test_the_tiny_model_answers_with_its_oracle(tiny_model: TinyModel) -> None:
     """The real engine behind the command line."""
     out = io.StringIO()
     argv = [
+        "--engine",
+        "python",
         "--model-dir",
         str(tiny_model.path),
         "--prompt",
@@ -90,6 +94,21 @@ def test_the_tiny_model_answers_with_its_oracle(tiny_model: TinyModel) -> None:
         "--max-new-tokens",
         str(len(tiny_model.ids)),
     ]
+    assert chat.main(argv, stdout=out) == 0
+    assert out.getvalue() == tiny_model.continuation + "\n"
+
+
+def test_the_tiny_model_answers_its_oracle_through_the_rust_engine(
+    tiny_model: TinyModel,
+) -> None:
+    """The default engine, the chain GenAI through OxidANT, gives the same continuation."""
+    if not oxidant.available():
+        if os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1":
+            pytest.fail("ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built")
+        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
+    out = io.StringIO()
+    argv = ["--model-dir", str(tiny_model.path), "--prompt", tiny_model.prompt]
+    argv += ["--max-new-tokens", str(len(tiny_model.ids))]
     assert chat.main(argv, stdout=out) == 0
     assert out.getvalue() == tiny_model.continuation + "\n"
 

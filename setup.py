@@ -30,13 +30,15 @@ CYTHONIZE = str(CYTHONIZE_RAW).strip().lower() in ("1", "true", "yes", "on")
 if CYTHONIZE:
     from Cython.Build import cythonize
 
-# The default engine (owner 2026-11-30), built where the submodule and cargo are: an sdist has no third_party.
+# The default engine (owner 2026-11-30): every wheel carries it; an editable sync, which tests the source, only on 1.
 OXIDANT_MANIFEST = Path("native/Cargo.toml")
 OXIDANT_BRIDGE = Path("third_party/OxidANT/crates/py_bridge/Cargo.toml")
 OXIDANT_RAW = os.getenv("ORCHESTRANT_OXIDANT", "auto").strip().lower()
 OXIDANT_REQUIRED = OXIDANT_RAW in ("1", "true", "yes", "on")
+EDITABLE = any(arg in ("editable_wheel", "develop") for arg in sys.argv[1:])
 OXIDANT = OXIDANT_REQUIRED or (
     OXIDANT_RAW == "auto"
+    and not EDITABLE
     and OXIDANT_BRIDGE.is_file()
     and shutil.which("cargo") is not None
 )

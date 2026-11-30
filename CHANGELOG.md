@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-11-30 — an editable sync builds the Rust engine only when asked
+
+- Every recipe of the package-licence and inventory mutation gates timed out at 300 s on `572ee94`: each fresh
+  editable venv compiled `orchestrant._oxidant` in release with fat LTO, though `recipe-pytest.sh` imports the
+  source copy. `setup.py` now builds the module into every wheel as before, but into an editable sync only with
+  `ORCHESTRANT_OXIDANT=1`. `scripts/linux/ci_tests.sh` sets it with `ORCHESTRANT_REQUIRE_OXIDANT=1`, so the Linux
+  lanes still run the Rust suites; the Windows test legs skip them and the packages' self-test runs the module.
+- `test_the_tiny_model_answers_with_its_oracle` names `--engine python`, and
+  `test_the_tiny_model_answers_its_oracle_through_the_rust_engine` replays the same oracle on the default engine.
+- The hub moves to `e6d0d349`, whose `run-in-ci-image.sh` runs Linux images in Rancher's WSL distro on a Windows host.
+
 ## 2026-11-30 — OxidANT's Rust engine, OmniAccelerANT's devices, is the default
 
 - `yolo-monitor` and `orchestrant-chat` run on OxidANT's Rust engine (`--engine oxidant`, the default by owner
