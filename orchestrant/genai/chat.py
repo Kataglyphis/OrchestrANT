@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
+from orchestrant.engines import resolve_engine
 from orchestrant.genai.engine import GenaiEngine, GenaiError, GenerationOptions
-from orchestrant.oxidant import resolve_engine
 
 
 if TYPE_CHECKING:

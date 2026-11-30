@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import threading
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
@@ -10,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import pytest
 
-from orchestrant import oxidant
+from orchestrant import engines, oxidant
 from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 
@@ -191,12 +193,13 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """`auto` is oxidant with the bridge and python with the reason without it; a named engine stays named."""
-    monkeypatch.setattr(oxidant, "available", lambda: True)
-    assert oxidant.resolve_engine("auto") == ("oxidant", None)
-    monkeypatch.setattr(oxidant, "available", lambda: False)
-    assert oxidant.resolve_engine("auto") == ("python", oxidant.NO_BRIDGE)
-    assert oxidant.resolve_engine("oxidant") == ("oxidant", None)
-    assert oxidant.resolve_engine("python") == ("python", None)
+    monkeypatch.setattr(engines, "bridge_built", lambda: True)
+    assert engines.resolve_engine("auto") == ("oxidant", None)
+    assert oxidant.available()
+    monkeypatch.setattr(engines, "bridge_built", lambda: False)
+    assert engines.resolve_engine("auto") == ("python", engines.NO_BRIDGE)
+    assert engines.resolve_engine("oxidant") == ("oxidant", None)
+    assert engines.resolve_engine("python") == ("python", None)
 
 
 def test_a_rust_only_device_without_the_bridge_names_why(
@@ -204,12 +207,23 @@ def test_a_rust_only_device_without_the_bridge_names_why(
 ) -> None:
     """`--device tract` on a build without the bridge is refused with the build's reason, not a bare engine name."""
     cli = pytest.importorskip("orchestrant.yolo.cli")
-    monkeypatch.setattr(oxidant, "available", lambda: False)
+    monkeypatch.setattr(engines, "bridge_built", lambda: False)
     with pytest.raises(SystemExit):
         cli.parse_args(["--model", __file__, "--device", "tract"])
-    assert oxidant.NO_BRIDGE in capsys.readouterr().err
+    assert engines.NO_BRIDGE in capsys.readouterr().err
     args = cli.parse_args(["--model", __file__, "--device", "cpu"])
-    assert (args.engine, args.engine_fallback) == ("python", oxidant.NO_BRIDGE)
+    assert (args.engine, args.engine_fallback) == ("python", engines.NO_BRIDGE)
+
+
+def test_choosing_the_engine_imports_neither_engine() -> None:
+    """The CLI's choice loads no numpy-backed module: suites that fake numpy import the CLI (test_ort_profile)."""
+    code = (
+        "import sys; import orchestrant.yolo.cli; "
+        "bad = [m for m in ('orchestrant.oxidant', 'orchestrant.yolo.core.constants') if m in sys.modules]; "
+        "sys.exit(len(bad))"
+    )
+    done = subprocess.run([sys.executable, "-c", code], check=False)  # nosec B603  # noqa: S603 -- this interpreter, argv built here
+    assert done.returncode == 0
 
 
 def bridge_required() -> bool:

@@ -7,7 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from orchestrant.oxidant import resolve_engine
+from orchestrant.engines import resolve_engine
 from orchestrant.paths import bundle_data_dir, default_model_path
 from orchestrant.pipeline.constants import DEFAULT_SCORE_THRESHOLD
 from orchestrant.pipeline.types import CameraConfig

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-01 — choosing the engine imports neither engine
+
+- `orchestrant/engines.py` decides what `--engine auto` means from `find_spec` alone. The CLI imported it through
+  `orchestrant.oxidant`, which loads `yolo.core.constants` and its `np.random`, so `test_ort_profile.py`, whose
+  bundle profile calls `parse_args` under a faked numpy, failed both its `cuda` and `migraphx` cases, and with them the
+  mutation gates' two `amd.profile-*` recipes on `2bbc242`.
+  `test_choosing_the_engine_imports_neither_engine` holds the CLI to that.
+
 ## 2026-11-30 — an editable sync builds the Rust engine only when asked
 
 - Every recipe of the package-licence and inventory mutation gates timed out at 300 s on `572ee94`: each fresh

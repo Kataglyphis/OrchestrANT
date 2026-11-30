@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from orchestrant import engines
 from orchestrant.genai.engine import (
     GenaiError,
     GenerationOptions,
@@ -63,17 +64,7 @@ def load() -> ModuleType:
 
 def available() -> bool:
     """Whether this install carries the bridge."""
-    return importlib.util.find_spec("orchestrant._oxidant") is not None
-
-
-NO_BRIDGE = "this build has no orchestrant._oxidant (a cross build, an sdist or riscv64), so Python's ONNX Runtime runs"
-
-
-def resolve_engine(name: str) -> tuple[str, str | None]:
-    """The engine `auto` means here: oxidant where the bridge is built, else python with the reason; others as named."""
-    if name != "auto":
-        return name, None
-    return ("oxidant", None) if available() else ("python", NO_BRIDGE)
+    return engines.bridge_built()
 
 
 def devices() -> list[str]:
