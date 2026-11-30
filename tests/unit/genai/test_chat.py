@@ -104,7 +104,9 @@ def test_the_tiny_model_answers_its_oracle_through_the_rust_engine(
     """The default engine, the chain GenAI through OxidANT, gives the same continuation."""
     if not oxidant.available():
         if os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1":
-            pytest.fail("ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built")
+            pytest.fail(
+                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
+            )
         pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
     out = io.StringIO()
     argv = ["--model-dir", str(tiny_model.path), "--prompt", tiny_model.prompt]

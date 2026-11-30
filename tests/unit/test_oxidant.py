@@ -187,6 +187,31 @@ def test_a_bad_request_is_refused_before_the_bridge(fake_bridge: Path) -> None:
     assert engine._generator.started == {}  # noqa: SLF001
 
 
+def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`auto` is oxidant with the bridge and python with the reason without it; a named engine stays named."""
+    monkeypatch.setattr(oxidant, "available", lambda: True)
+    assert oxidant.resolve_engine("auto") == ("oxidant", None)
+    monkeypatch.setattr(oxidant, "available", lambda: False)
+    assert oxidant.resolve_engine("auto") == ("python", oxidant.NO_BRIDGE)
+    assert oxidant.resolve_engine("oxidant") == ("oxidant", None)
+    assert oxidant.resolve_engine("python") == ("python", None)
+
+
+def test_a_rust_only_device_without_the_bridge_names_why(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`--device tract` on a build without the bridge is refused with the build's reason, not a bare engine name."""
+    cli = pytest.importorskip("orchestrant.yolo.cli")
+    monkeypatch.setattr(oxidant, "available", lambda: False)
+    with pytest.raises(SystemExit):
+        cli.parse_args(["--model", __file__, "--device", "tract"])
+    assert oxidant.NO_BRIDGE in capsys.readouterr().err
+    args = cli.parse_args(["--model", __file__, "--device", "cpu"])
+    assert (args.engine, args.engine_fallback) == ("python", oxidant.NO_BRIDGE)
+
+
 def bridge_required() -> bool:
     """CI's builds with ORCHESTRANT_OXIDANT=1 set ORCHESTRANT_REQUIRE_OXIDANT=1, so a lost module fails there."""
     return os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1"

@@ -8,8 +8,10 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/antfrastructure.sh"
 export PACKAGE_NAME="${PACKAGE_NAME:-orchestrant}"
 # The image carries the GenAI wheel, so the genai suites must run rather than skip; see tests/unit/genai/conftest.py.
 export ORCHESTRANT_REQUIRE_GENAI="${ORCHESTRANT_REQUIRE_GENAI-1}"
-# The default engine: the lane's editable sync builds orchestrant._oxidant only when asked, and its suites must run.
-export ORCHESTRANT_OXIDANT="${ORCHESTRANT_OXIDANT-1}" ORCHESTRANT_REQUIRE_OXIDANT="${ORCHESTRANT_REQUIRE_OXIDANT-1}"
+# The default engine: the editable sync builds orchestrant._oxidant only when asked; riscv64 under QEMU does not (D10).
+if [ "$(uname -m)" != riscv64 ]; then
+  export ORCHESTRANT_OXIDANT="${ORCHESTRANT_OXIDANT-1}" ORCHESTRANT_REQUIRE_OXIDANT="${ORCHESTRANT_REQUIRE_OXIDANT-1}"
+fi
 
 # tests/unit/genai/test_contract.py replays ModelANT's text-generation-v1 on these; riscv64 installs no GenAI to run it.
 if [ "$(uname -m)" != riscv64 ]; then

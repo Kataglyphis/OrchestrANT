@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
 from orchestrant.genai.engine import GenaiEngine, GenaiError, GenerationOptions
+from orchestrant.oxidant import resolve_engine
 
 
 if TYPE_CHECKING:
@@ -31,9 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--provider", default="cpu", choices=["cpu", "cuda", "dml"])
     parser.add_argument(
         "--engine",
-        default="oxidant",
-        choices=["python", "oxidant"],
-        help="oxidant (default): the chain GenAI through OxidANT's Rust engine; python: onnxruntime-genai from Python",
+        default="auto",
+        choices=["auto", "python", "oxidant"],
+        help="auto (default): oxidant where this build has it, else python; oxidant: the chain GenAI through "
+        "OxidANT's Rust engine; python: onnxruntime-genai from Python",
     )
     parser.add_argument(
         "--max-new-tokens", default=GenerationOptions.max_new_tokens, type=int
@@ -103,7 +105,10 @@ def turn(
 def open_engine(
     name: str, model_dir: Path, provider: str
 ) -> GenaiEngine | RustGenaiEngine:
-    """The engine ``--engine`` names; both answer ``generate`` and ``cancel`` alike."""
+    """The engine ``--engine`` names, ``auto`` resolved; both answer ``generate`` and ``cancel`` alike."""
+    name, fallback = resolve_engine(name)
+    if fallback:
+        sys.stderr.write(f"orchestrant-chat: {fallback}\n")
     if name == "oxidant":
         from orchestrant.oxidant import RustGenaiEngine  # noqa: PLC0415 -- only this engine loads the native bridge
 

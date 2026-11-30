@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `log10f` through tract's `f32` math. `native/src/glibc_compat.c` gives the module hidden wrappers bound to the
   baseline versions (`GLIBC_2.2.5` on x86_64, `2.17` on aarch64, `2.27` on riscv64), which `native/build.rs` links
   whole; in `:latest` the module's newest glibc symbol is now 2.34 and it still imports.
+- `--engine` defaults to `auto` in `yolo-monitor` and `orchestrant-chat`: the Rust engine wherever this build carries
+  `orchestrant._oxidant`, else Python's ONNX Runtime with the reason, which the self-test reports as
+  `engine_fallback`. The Windows arm64 cross wheel is built from the sdist and has no module, so its packages' self-test
+  would have failed on a bare `oxidant` default; `setup.py` also skips the module on that cross target, whose cargo
+  would build for the x64 host, and `ci_tests.sh` leaves riscv64 under QEMU without it (D10). A named
+  `--engine oxidant` still fails without the module, and `--device tract` says why.
 - `scripts/linux/pre-push-checks.sh` reruns itself in the CI image from Git Bash on Windows, which lacks the
   `dpkg-deb` and `mksquashfs` its package suites build with (hub CON323); a worktree is refused there, so push from a
   clone.

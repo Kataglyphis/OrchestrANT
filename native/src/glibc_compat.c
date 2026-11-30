@@ -1,5 +1,4 @@
-/* glibc 2.43 versions six float functions anew, so a module built in the image would need glibc 2.43, past the
- * wheels' manylinux_2_41; these hidden wrappers bind the module's calls to the versions every glibc carries. */
+/* glibc 2.43's new float-math versions would lift the module past manylinux_2_41: these bind the baseline ones. */
 #if defined(__x86_64__)
 #define COMPAT "GLIBC_2.2.5"
 #elif defined(__aarch64__)

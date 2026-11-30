@@ -121,6 +121,12 @@ def run_self_test(args: argparse.Namespace) -> int:
         "onnxruntime": ort.__version__,
         "opencv": cv2.__version__,
         **engine_report(detector),
+        # Why --engine auto ran Python here: the package gates see a build without the bridge by name.
+        **(
+            {"engine_fallback": fallback}
+            if (fallback := getattr(args, "engine_fallback", None))
+            else {}
+        ),
         "model": str(model.resolve()),
         "input_size": list(detector.input_size),
         "outputs": [list(output.shape) for output in found.outputs],

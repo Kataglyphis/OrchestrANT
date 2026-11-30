@@ -36,9 +36,12 @@ OXIDANT_BRIDGE = Path("third_party/OxidANT/crates/py_bridge/Cargo.toml")
 OXIDANT_RAW = os.getenv("ORCHESTRANT_OXIDANT", "auto").strip().lower()
 OXIDANT_REQUIRED = OXIDANT_RAW in ("1", "true", "yes", "on")
 EDITABLE = any(arg in ("editable_wheel", "develop") for arg in sys.argv[1:])
+# The arm64 cross lane's cargo would build for the x64 host; that wheel takes the pure engine choice (--engine auto).
+CROSS = sys.platform == "win32" and os.environ.get("VSCMD_ARG_TGT_ARCH", "").lower() == "arm64"
 OXIDANT = OXIDANT_REQUIRED or (
     OXIDANT_RAW == "auto"
     and not EDITABLE
+    and not CROSS
     and OXIDANT_BRIDGE.is_file()
     and shutil.which("cargo") is not None
 )

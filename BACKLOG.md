@@ -102,11 +102,21 @@
   a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py:251-253`, `geniex_toolcall_shim.py`). Shared
   flags and one ranking table are left out: cosmetic.
 
-- [ ] **Oxidation review: stay Python; retire `orchestrant-stream`** (S, ★★; owner D10, D11, 2026-11-21). No
-  Python-to-Rust binding now (D10): a PyO3 extension is XL here (the sdist has no submodules, cp315 and cp315t builds
-  per platform, the riscv64 test legs under QEMU, a pure-Python wheel on Windows arm64) for a few hundred lines. A
-  trigger changes that: in-process embeddings for LAI-P3, GenAI required on cp315t or riscv64, or more than about two
-  hand ports a month; then one PyO3 crate in OxidANT's workspace, shipped as prebuilt cp315 and cp315t wheels. Left:
+- [ ] **OxidANT's Rust engine: what is not yet proven** (M, ★★★; owner 2026-11-30). `--engine auto`, the default,
+  runs `orchestrant._oxidant` wherever the wheel carries it and Python's ONNX Runtime elsewhere, with
+  `engine_fallback` in the self-test. Open:
+  - The cp315t legs have never loaded the module (it declares `gil_used = false`; no free-threaded build has run).
+  - riscv64 (QEMU, D10) and the Windows arm64 cross wheel build no module and run Python; a native arm64 or
+    riscv64 build of it is untried.
+  - `packaging/THIRD-PARTY-NOTICES.txt` must be regenerated from the next round's four packages: the wheel now
+    carries `_oxidant` and its Rust crates.
+  - The GPU devices (`cuda`, `migraphx`, `directml`) have run on no card through the Rust engine; `xnnpack` and
+    `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
+  - Android: detection on tract in a Flet APK waits on hub CON321.
+- [ ] **Oxidation review: retire the fourth stream reader** (S, ★★; owner D10, D11, 2026-11-21). D10 (no
+  Python-to-Rust binding) was reversed by the owner on 2026-11-30: OmniAccelerANT's devices and tasks come through
+  OxidANT's `kataglyphis_py_bridge` and this repository's `native/` PyO3 crate, since OxidANT has no Cargo features.
+  D10's costs are the item above. Left:
   the fourth stream reader goes as the item above says, which needs a live run before and after. The ORT-profile
   counter is the hub's since 2026-11-23 (hub CON289; 3abd84e, ce48210), and `orchestrant-stream` went on 2026-11-21
   (D11).

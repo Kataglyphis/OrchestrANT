@@ -7,6 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from orchestrant.oxidant import resolve_engine
 from orchestrant.paths import bundle_data_dir, default_model_path
 from orchestrant.pipeline.constants import DEFAULT_SCORE_THRESHOLD
 from orchestrant.pipeline.types import CameraConfig
@@ -138,9 +139,10 @@ def _add_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--conf", type=float, default=DEFAULT_SCORE_THRESHOLD)
     parser.add_argument(
         "--engine",
-        choices=["python", "oxidant"],
-        default="oxidant",
-        help="oxidant (default): OxidANT's Rust detector, OmniAccelerANT's devices; python: ONNX Runtime from Python",
+        choices=["auto", "python", "oxidant"],
+        default="auto",
+        help="auto (default): oxidant where this build has it, else python; oxidant: OxidANT's Rust detector, "
+        "OmniAccelerANT's devices; python: ONNX Runtime from Python",
     )
     parser.add_argument(
         "--device",
@@ -165,8 +167,10 @@ def _validate(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None
         parser.error("--describe-interval must be above 0 seconds")
     if args.self_test_image is not None and not args.self_test:
         parser.error("--self-test-image goes with --self-test")
+    args.engine, args.engine_fallback = resolve_engine(args.engine)
     if args.engine == "python" and args.device in OXIDANT_ONLY_DEVICES:
-        parser.error(f"--device {args.device} needs --engine oxidant")
+        why = f" ({args.engine_fallback})" if args.engine_fallback else ""
+        parser.error(f"--device {args.device} needs --engine oxidant{why}")
     _resolve_gpu_defaults(args, parser)
     _resolve_threads(args, parser)
     if args.model is None:
