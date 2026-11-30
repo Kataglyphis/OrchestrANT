@@ -22,6 +22,8 @@ from orchestrant.yolo.core.preprocess import preprocess
 if TYPE_CHECKING:
     from types import ModuleType, SimpleNamespace
 
+    from orchestrant.yolo.core.postprocess import Detection
+
 
 GOLDEN = Path(__file__).with_name("two_cats_golden.json")
 CASES = (
@@ -94,9 +96,7 @@ def test_the_contract_holds_exactly_the_replayed_cases(contracts: Path) -> None:
     assert spec["output"]["class_range"] == [0, len(CLASS_NAMES) - 1]
 
 
-def decoded(
-    case: dict[str, Any], layout: str, output: np.ndarray
-) -> list[dict[str, Any]]:
+def decoded(case: dict[str, Any], layout: str, output: np.ndarray) -> list[Detection]:
     """The production decoder's detections for one contract case's output under its mapping and threshold."""
     mapping = case["mapping"]
     config = DecodeConfig(
@@ -114,7 +114,7 @@ def decoded(
 
 
 def assert_detections(
-    detections: list[dict[str, Any]],
+    detections: list[Detection],
     expected: list[dict[str, Any]],
     section: dict[str, Any],
 ) -> None:

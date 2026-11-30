@@ -150,6 +150,8 @@ def _as_rlimit_dropped():
 
 
 def _candidate_rlimits(as_bytes=RLIMIT_AS_BYTES, nproc_ceiling=None):
+    if resource is None:
+        raise RuntimeError("the sandbox needs POSIX rlimits, which this platform lacks")
     resource.setrlimit(resource.RLIMIT_AS, (as_bytes, as_bytes))
     resource.setrlimit(resource.RLIMIT_FSIZE, (RLIMIT_FSIZE_BYTES, RLIMIT_FSIZE_BYTES))
     # Checked against the user's host-wide count even inside `unshare -r`, where prlimit sets it instead.

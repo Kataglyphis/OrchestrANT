@@ -296,7 +296,7 @@ omit = ["benchmarks/tests/*", "orchestrant/_hub/*"]
 [tool.pytest.ini_options]
 # 7.0: pytest 6 ignores `pythonpath` below silently.
 minversion = "7.0"
-# --timeout, not a timeout ini key: the windows-11-arm run overrides addopts and has no pytest-timeout (hub CON238).
+# --timeout, not a timeout ini key: the windows-11-arm run overrides addopts and keeps its device run unlimited.
 addopts = "-ra -q --timeout=900"
 testpaths = ["tests", "benchmarks/tests"]
 # bench/demo_pytest_benchmark.py keeps the name the hub's ci_tests.sh calls, so `pytest bench/` collects it too.

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-11-30 — fleet-health regressions fixed in code (hub issue #364)
+
+- The arm64 stage installs pytest-timeout from the image's wheel store, which carries it since the `:winarm64` of
+  2026-11-24 (hub CON238), so `test_pytest_timeout` no longer skips without it.
+- `test_lab_import_without_rlimits` hides `resource` in-process instead of running a child interpreter.
+- `sandbox._candidate_rlimits` refuses a platform without rlimits by name; four tests narrow their optional values,
+  which brings ty back to its 2026-11-23 count.
+
 ## 2026-11-28 — `orchestrant-docs index --max-file-mb`
 
 - `orchestrant-docs index --max-file-mb N` sets the size above which a file is indexed as `too_large`, unread; the

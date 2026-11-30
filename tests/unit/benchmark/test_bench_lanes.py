@@ -570,4 +570,5 @@ class TestExitStatus:
         # The .py beside the module: a compiled lanes' __file__ is its .pyd.
         path = pathlib.Path(offline.__file__).with_name("lanes.py")
         guard = ast.parse(path.read_text(encoding="utf-8")).body[-1]
+        assert isinstance(guard, ast.If)
         assert [ast.unparse(s) for s in guard.body] == ["raise SystemExit(main())"]

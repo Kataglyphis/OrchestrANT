@@ -534,7 +534,7 @@ the bundle and the unpacked zip, and runs the whole pytest suite twice: under th
 arm64 `python.exe`, so the shipped package is what it tests, and under the free-threaded kit's
 `python3.Yt.exe` with the cp3XYt wheel:
 
-- `scripts/windows/Stage-Arm64Tests.ps1` stages the tests, `pytest`, `requests`,
+- `scripts/windows/Stage-Arm64Tests.ps1` stages the tests, `pytest`, `pytest-timeout`, `requests`,
   coverage and the report plugins, offline from the image's wheel store
   `PYTHON_WHEELS` (hub CON67, `:winarm64` since 2026-10-10; PyPI is never asked). They are
   resolved against a `+gil` interpreter: a bare `3.14` can pick a free-threaded build,

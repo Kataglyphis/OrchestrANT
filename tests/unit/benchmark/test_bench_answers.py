@@ -110,7 +110,8 @@ class TestAShareTheReplyCannotSay:
 
     def test_a_cut_reply_with_no_marker_and_no_reasoning_is_unknown(self):
         share, note = thinking_share("Let me parse the version string", cut=True)
-        assert share is None and "</think>" in note
+        assert share is None
+        assert note is not None and "</think>" in note
 
     def test_a_finished_reply_with_no_marker_is_still_no_thinking(self):
         # A template that opened <think> closes it before the answer.
