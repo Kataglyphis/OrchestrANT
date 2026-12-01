@@ -23,11 +23,12 @@ if TYPE_CHECKING:
 def test_the_wheels_versioned_core_library_is_the_one_named(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The chain wheel ships libonnxruntime.so.1.31.1 beside its providers; OxidANT gets that file, never a provider."""
+    """OxidANT gets the wheel's libonnxruntime.so.1.31.1: never a provider, nor the amd plugin core .so.1 beside it."""
     capi = tmp_path / "onnxruntime" / "capi"
     capi.mkdir(parents=True)
     names = [
         "libonnxruntime_providers_shared.so",
+        "libonnxruntime.so.1",
         "libonnxruntime.so.1.31.1",
         "onnxruntime.dll",
     ]

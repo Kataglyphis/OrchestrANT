@@ -33,8 +33,8 @@ if TYPE_CHECKING:
 
     from orchestrant.yolo.core.postprocess import Detection
 
-# The wheel ships the core library under its full version (libonnxruntime.so.1.31.1), beside the provider libraries.
-_ORT_GLOB = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so*"
+# The wheel's core is libonnxruntime.so.1.31.1, which Python loads; the amd bundle's plugin core .so.1 beside it is not.
+_ORT_GLOB = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so.*.*.*"
 
 
 def _wheel_ort() -> Path | None:

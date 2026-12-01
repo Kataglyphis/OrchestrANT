@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-01 — the amd package's Rust engine loads the wheel's ORT
+
+- The amd bundle's `capi` also holds the MIGraphX plugin's core `libonnxruntime.so.1`, which sorts first, so
+  `orchestrant.oxidant` gave OxidANT that file instead of the wheel's `libonnxruntime.so.1.31.1` that Python loads.
+  It now takes only the full version. The hub at `b9841dc2` reads the RUNPATH the same way; `gpu-amd-linux-x64`
+  failed its bundle census on `b2f7a2e`.
+
 ## 2026-12-01 — the packaged Rust engine finds the chain wheel's ORT
 
 - The chain wheel ships its core as `libonnxruntime.so.1.31.1`, so `orchestrant.oxidant` looked for
