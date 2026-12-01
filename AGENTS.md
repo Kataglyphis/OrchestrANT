@@ -21,7 +21,7 @@ the **family's LLM benchmark lab**, the **template** a new Python AI project sta
 (what the repository description advertises), and the **Flet viewer** for the lab's
 results. They are not split and no code moves between them: a change that only makes
 sense for one of the four still belongs here. It is Python, managed with `uv`. `requires-python`
-allows ≥ 3.11, but the lanes test only `PYTHON_VERSION` from the hub's `linux/scripts/01-core/versions.env`.
+allows ≥ 3.12, but the lanes test only `PYTHON_VERSION` from the hub's `linux/scripts/01-core/versions.env`.
 
 | Path | What lives there |
 | --- | --- |

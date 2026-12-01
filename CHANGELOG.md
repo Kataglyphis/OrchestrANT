@@ -214,6 +214,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security (2026-12-01)
+- Close Dependabot #147-#151: oauthlib 4.0.1, opentelemetry-api/-sdk 1.45.2, soupsieve 4.1.3. soupsieve 3.0.2+ needs
+  Python 3.11.5, so `requires-python` rises to `>=3.12` (owner 2026-12-01); the lanes test only the hub's pinned 3.15,
+  and the lock drops its 3.11-only forks (numpy, scipy, networkx, sphinx). No shipped package changes, so the notice stays.
+
 ### Changed (2026-11-27, fewer Ruff findings behind the frozen benchmark codes: ANTfrastructure #364)
 
 - `orchestrant/benchmark/answers.py` is fully annotated and raises each error through a named message, and

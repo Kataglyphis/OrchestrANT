@@ -445,7 +445,7 @@ def guide(params: object, schema: str) -> None:
 _T = TypeVar("_T")
 
 
-# A TypeVar, not def native[T]: the package still installs on Python 3.11.
+# A TypeVar, not def native[T]: PEP 695 syntax waits for a check that the Cython build compiles it.
 def native(call: Callable[[], _T], kind: str = "generation_failed") -> _T:  # noqa: UP047
     """Run one call into GenAI; its RuntimeError becomes the contract's ``kind``, a GenaiError stays itself."""
     try:

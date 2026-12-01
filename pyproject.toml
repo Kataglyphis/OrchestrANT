@@ -20,7 +20,7 @@ authors = [
 ]
 description = "Python AI prototyping template and package: camera pipelines, YOLO monitoring, streaming, system/GPU metrics — plus the family LLM benchmark lab and its Flet viewer."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 keywords = [
   "machine-learning", "computer-vision", "yolo", "monitoring", "pipeline",
   "onnxruntime", "gstreamer",
@@ -35,7 +35,6 @@ classifiers = [
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",

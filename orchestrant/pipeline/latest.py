@@ -9,7 +9,7 @@ from typing import Generic, TypeVar
 _T = TypeVar("_T")
 
 
-# A TypeVar, not class LatestSlot[T]: the package still installs on Python 3.11.
+# A TypeVar, not class LatestSlot[T]: PEP 695 syntax waits for a check that the Cython build compiles it.
 class LatestSlot(Generic[_T]):  # noqa: UP046
     """One slot, not a queue: a queue hands each value to one reader only, and the oldest first."""
 
