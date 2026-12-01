@@ -1,4 +1,4 @@
-# Cross-builds the arm64 bundle on an amd64 runner, then windows-11-arm runs it; what that skips: AGENTS.md, the CI-lanes paragraph.
+# Cross-builds the arm64 bundle on an amd64 runner, then windows-11-arm runs it; what that skips: docs/source/ci.md, The Windows lanes.
 name: Windows arm64 · cross build + test
 
 # On request only (https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md): on-request.yml, release.yml or by hand.

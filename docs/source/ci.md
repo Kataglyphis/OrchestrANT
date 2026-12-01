@@ -1,0 +1,146 @@
+# Continuous integration
+
+The lanes, the wrappers they run and what each keeps locally. The rules an agent needs first are in
+[`AGENTS.md`](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md#5-build-run-test).
+
+## Rounds and the release
+
+CI rounds follow the family rule in ANTfrastructure's
+[`branch-and-release-strategy.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md).
+A push or PR runs Linux x64 and the gates. Linux arm64, Linux riscv64, Windows x64 and Windows arm64 run on
+request: `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` in a commit message.
+
+A push to `main` releases the `VERSION.txt` version with every lane's `packages/`. `release.yml` calls the
+hub's `release-publish.yml`, which collects them with its `collect` options and tags `v<version>`.
+`gh workflow run release.yml --ref develop -f dry-run=true` collects and lists them and tags nothing. The
+release replaced pushed `v*` tags, whose lanes each attached their own files. A red lane then still left a
+release without its packages.
+
+## The lanes
+
+| Workflow | What it runs |
+| --- | --- |
+| `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`) |
+| `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
+| `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
+| `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
+| `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict; a dispatch without `strict` only measures |
+| `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true` |
+| `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`) |
+| `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
+| `package-license-mutations.yml` | The mutation recipes below |
+| `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail |
+| `code-quality-report.yml` | `quality-report.sh` on every push and PR; uploads `code-quality-measurements` |
+| `security-audit.yml` | The hub's lockfile audit, below |
+
+All but the benchmarks lane are configuration for ANTfrastructure's reusable workflows. The lab's offline
+suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.
+
+## Workflow conventions
+
+Workflow names follow the fleet convention of the hub's `adopting-in-a-new-project.md`. Every lane file sets
+a top-level `permissions: contents: read`. `on-request.yml` and `release.yml` start from `{}` and grant per
+job. Only the two `release-publish.yml` calls of `release.yml` get `contents: write`. GitHub checks that
+grant against every job of the called file, its read-only check job included. `.github/actionlint.yaml`
+only adds the `ubuntu-26.04` runner labels the pinned actionlint predates; it disables no rule.
+
+`retry-disk-refusal.yml` re-runs one job that the hub's `prepare-linux-ci-host` refused for runner disk. It
+never re-runs `On request`, `release.yml` or the GPU inventory lane.
+
+## Security audit
+
+`security-audit.yml` calls the hub's reusable `security-audit.yml` on push, pull request, Mondays and
+dispatch. It scans `uv.lock` with the hub-pinned osv-scanner and records `cargo_security_checks.sh` for each
+`Cargo.lock`. A push or PR that adds a HIGH or CRITICAL advisory absent from the base commit fails. The
+weekly and dispatched runs list every finding and upload `security-audit.json`. Locally:
+`bash third_party/ANTfrastructure/linux/scripts/security-audit.sh`. The lint gates enforce the hub's
+`sha-pin` workflow convention: every third-party `uses:` names a 40-hex commit SHA.
+
+## Benchmarks and mutation recipes
+
+The hub action `bench-history` keeps these keys, as artifacts `bench-history-<key>`, none gated:
+
+- `hot-paths-x64-gil` and `hot-paths-x64-free-threaded`: the `bench-history` job of `linux-x64.yml`, from the
+  `p50_ms` and `p95_ms` of the `bench/` labels.
+- `ai-regression-x64`: `ai-regression.yml`, with SmolLM2-135M request and first-token latency and the two-cats
+  detector run.
+
+`quality-report.toml` declares each as a `benchmark` output, which the hub's fleet-health reads.
+`ai-regression.yml` runs in `:latest` through `scripts/linux/ai-regression.sh`. It fails only on an `error`
+contract answer, a failed text-generation-v1 replay or a failed two-cats check.
+
+`package-license-mutations.yml` also proves the `genai.*` and `yolo.*` recipes. Each mutates
+`orchestrant/genai/` or `orchestrant/yolo/core/` and must fail a fake-engine test: the GenAI fake, the server's
+`FakeEngine`, or synthetic detector outputs. The `bench.*` recipes do the same for the lab's verdict rules:
+what leaves the denominator, what fails a case, what counts once, the decode floor, the refused agent, the
+Wilson interval and the sign test. The `amd.*` recipes hold the MIGraphX rules by their source lines.
+
+## The wrappers
+
+Eight scripts in `scripts/linux/` are wrappers, not implementations. Each sources
+`scripts/linux/lib/antfrastructure.sh` and calls `antfrastructure_exec` into the submodule;
+`renovate-local.sh` calls `antfrastructure_renovate_exec`. Change behaviour upstream: a fix made in a wrapper
+is one the other consumers never get.
+
+| Wrapper | Upstream driver (under `third_party/ANTfrastructure/linux/scripts/`) |
+| --- | --- |
+| `ci_tests.sh` | `02-toolchain/python/ci_tests.sh` |
+| `ci_static_analysis.sh` | `02-toolchain/python/ci_static_analysis.sh` |
+| `ci_build_docs.sh` | `02-toolchain/python/ci_build_docs.sh` |
+| `ci_packaging.sh` | `lib/fetch-data-lock.py` over `resources/models/models.lock`, then `02-toolchain/python/ci_packaging.sh`, then `02-toolchain/python/test-free-threaded-wheel.sh` |
+| `run-lint-gates.sh` | `run-lint-gates.sh` (passes this repo's root) |
+| `ci-image-ref.sh` | `ci-image-ref.sh` |
+| `renovate-local.sh` | `renovate-local.sh` (passes this repo's root) |
+| `serve-stack.sh` | `../llm-stack/scripts/serve-stack.sh` (exports the prompts dir; renders from `LLM_BACKENDS` when set) |
+
+What the wrappers keep locally:
+
+- `ci_packaging.sh` fetches the model first, since the packages ship it. It then runs the hub driver in a
+  subshell, then the hub's `test-free-threaded-wheel.sh`. The driver's free-threaded proof creates each
+  cp3XYt module but never runs its body. The second step installs the proved `cp3XY-cp3XYt` wheel into a
+  fresh free-threaded venv, with the lock's set and the `test` extra. It runs
+  `tests/unit/test_thread_safety.py` against it from outside the checkout, under `python -I`. With
+  `ORCHESTRANT_REQUIRE_COMPILED=1` the test fails when a module under test came from source, or when the GIL
+  is on once every module is imported. The step skips where the driver builds no twin. Its knobs are
+  `[tool.antfrastructure.free-threaded-wheel-tests]` in `pyproject.toml`. The Windows x64 build and the
+  `windows-11-arm` stage (`wheel-tests-ft.cmd`) read them too.
+- `ci_static_analysis.sh` keeps only the exports of the AGENTS.md pitfalls.
+- `serve-stack.sh` keeps the directory of the pinned tools prompt (`benchmarks/prompts/`), which the hub's
+  gateway renderer cannot know. It passes `LLM_BACKENDS` on as the registry to render, so the gateway and the
+  lab read one file.
+- `run-lint-gates.sh`, `ci-image-ref.sh` and `renovate-local.sh` have the same shape over three more hub entry
+  points. `renovate-entrypoint.yml` checks the Renovate wrapper and config in CI without applying upgrades.
+
+## The Windows lanes
+
+There are no local PowerShell modules and no local x64 build script. `python-ci-windows.yml` runs the hub's
+`windows/scripts/python/Invoke-PythonCiBuild.ps1`, which takes this repo's values from
+`scripts/windows/python-ci.psd1`. `Build-WindowsArm64.ps1` imports the one hub module it calls,
+`WindowsPythonWheel.Common`. `Stage-Arm64Tests.ps1` adds `WindowsPythonApp.Common` for the free-threaded site.
+It calls `Initialize-PythonAppDirectory -Empty` before staging, so stale output and allocation errors cannot
+hide in the test artifact.
+
+The requested Windows x64 lane runs the hub's shared stage-directory Pester fixture. Both Windows build lanes
+check out direct submodules only, to avoid the ANTfrastructure and DocumANTation recursion.
+
+`scripts/windows/Build-WindowsArm64.ps1` cross-builds the arm64 bundle and its zip, MSI and MSIX in the hub's
+`:winarm64` image. The `windows-11-arm` job starts the bundle and the unpacked zip. It runs the whole pytest
+suite twice: under the bundle's own arm64 `python.exe`, so the shipped package is what it tests, and under the
+free-threaded kit's `python3.Yt.exe` with the cp3XYt wheel.
+
+- `Stage-Arm64Tests.ps1` stages the tests, `pytest`, `pytest-timeout`, `requests`, coverage and the report
+  plugins. They come offline from the image's wheel store `PYTHON_WHEELS`; PyPI is never asked. They are
+  resolved against a `+gil` interpreter. A bare `3.Y` can pick a free-threaded build, whose cp3XYt `.pyd`
+  wheels refuse to load in the bundle's GIL runtime.
+- The free-threaded leg (`run-pytest-ft.cmd`) gets `site-ft`. It holds the cross lane's cp3XYt wheel and the
+  lock's core and `test` set, installed for the target with the image's `python3.Yt` by the hub's
+  `Install-PythonCrossSite`. psutil's cp315t wheel, which PyPI lacks, comes from the image's
+  `wheels-free-threaded\deps`; pyyaml builds pure. line-profiler and py-spy stay out, since no test imports
+  them. The wheel ships no `.py`, so the stage copies each compiled module's source beside its `.pyd` for the
+  tool fingerprints. The import still takes the `.pyd`, which `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
+- The stage adds a manifest entry for x64's `bench/demo_pytest_benchmark.py`, but no `orchestrant` package
+  beside the tests. Static analysis and the Cython wheel stay on x64, and no package is installed on the
+  device.
+- `test-results-path: results/*` uploads the device's coverage, junit, html and md reports as the
+  `-test-results` artifact. Without it they exist only in the job log, since the `-tests` artifact is uploaded
+  before the device runs.

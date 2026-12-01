@@ -1,0 +1,184 @@
+# Development notes
+
+What is true only in this repository, and why. The one-line rules are in
+[`AGENTS.md` § 4](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md#4-pitfalls-specific-to-this-project);
+this page holds the detail behind them.
+
+## Packages and their texts
+
+CI starts every MSI, zip, deb, AppImage and tar.gz with `yolo-monitor --self-test`, named as
+`self_test` in `packaging/app.json`. ONNX Runtime prints a notice with braces before the report, so
+the report must stay last, between a bare `{` line and a bare `}` line.
+
+The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
+riscv64 git `opencv-python` (4.13) on win32.
+
+The model is fetched, never tracked. `resources/models/models.lock` pins the `.onnx`, its LICENSE
+and its NOTICE in OxidANT's format and entries. The hub's `linux/scripts/lib/fetch-data-lock.py` is
+the only way in. A checkout has no model until it runs, so every packaging entry point runs it
+first: `ci_packaging.sh`, the hub's Windows driver (`DataLocks` in `scripts/windows/python-ci.psd1`)
+and `Build-WindowsArm64.ps1`. The two Windows ones use the interpreter `Find-UvPython` resolves.
+`packaging/app.json` ships all three files, since Apache-2.0 asks for the NOTICE to travel with the
+model. A new model goes into ModelANT, and only the lock moves here.
+
+Both Linux clean-host jobs check the original locked texts in the actual DEB, tar and AppImage with
+`scripts/linux/check-package-licenses.sh`. The Windows lanes prove both originals in their built
+ZIP, MSI and MSIX with `scripts/windows/Test-PackageLicenses.ps1` and the hub's MSI file mapping.
+
+`packaging/THIRD-PARTY-NOTICES.txt` is generated from built packages, never edited. Every package
+ships it at its root. The package checks fail when a built tar or zip carries a distribution,
+licence text or native binary the notice does not list. A lock bump, a new hub image or a new native
+library therefore turns them red until the notice is generated again. Generate it from that round's
+four CPU archives (`linux-x86_64` and `linux-aarch64` tar.gz, `windows-x64` and `windows-arm64` zip)
+plus one per GPU variant shipped:
+
+```bash
+python scripts/third_party_notices.py generate <those archives>
+```
+
+A native binary that no row of `packaging/third-party-native.toml` covers stops generation; add its
+component there with licence and source. A wheel without its own licence text gets the upstream text
+in `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also prove the
+logo on the shipped bytes: the DEB and AppImage icons, and each Windows launcher's icon resource.
+
+The MIGraphX module's licence texts are tracked as `packaging/native-licenses/onnxruntime-ep-amdgpu-*`
+at the hub's `ORT_AMDGPU_EP_*` pins. `tests/unit/test_third_party_notices.py` fails when a pin moves.
+The `amd.*` recipes in `scripts/linux/tests/package-license-mutations.json` hold the plugin rules by
+their source lines, so a new branch there gets a test and a recipe. The plugin's search, registration
+and device rules: [getting-started § AMD's MIGraphX plugin](getting-started.md#amds-migraphx-plugin).
+
+## The detector
+
+`[onnxruntime] intra_op_threads` in a TOML file sets the ORT threads, and `--threads` overrides it.
+`create_session(..., intra_op_threads=)` sets `SessionOptions.intra_op_num_threads`; 0 keeps ORT's
+default.
+
+The model's metadata picks the preprocessing and names the output layout:
+[overview § The model](overview.md#the-model). `orchestrant/yolo/core/layout.py` holds the three
+layout names, one decode per name, reading columns by position. Only a model without the key reaches
+the guessing decoder (`_decode_guessed`), so value checks stay out of the named path.
+
+## Static analysis and the wrappers
+
+The upstream drivers default `PACKAGE_NAME` from the distribution name, `OrchestrANT`, which is no
+importable module. `ci_tests.sh` and `ci_static_analysis.sh` therefore export
+`PACKAGE_NAME=orchestrant` before delegating. Without it, coverage and the analysis target silently
+point at a directory that does not exist.
+
+What is local in `scripts/linux/ci_static_analysis.sh`: that export, `UV_PROJECT_ENVIRONMENT` pointed
+at the venv the driver creates but never activates (with `UV_NO_SYNC=1`), `STATIC_ANALYSIS_EXTRA_PATHS`
+and `BANDIT_EXCLUDES`. The last two stay equal to `ExtraPaths` and `BanditExcludes` in
+`scripts/windows/python-ci.psd1`. The script needs the root before `antfrastructure_exec` pins
+`WORKSPACE_ROOT`, so it falls back to `KATAGLYPHIS_REPO_ROOT`.
+
+## Torch and the platforms
+
+The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--extra pytorch-cu130`
+(CUDA 13.0, Linux and Windows wheels only, hence the darwin exclusion), `--extra pytorch-rocm10`, or
+`--extra pytorch-custom` with `--find-links` at your own wheelhouse.
+
+- All of them pin `torch==2.14.1` and `torchvision==0.29.1`, equal to the hub's `PYTORCH_VERSION` and
+  `TORCHVISION_VERSION`. The hub's image force-installs those over this lock, and the consumer-pins
+  gate fails when they differ, so a torch bump starts in `versions.env`.
+- `pytorch-rocm10` is for ROCm 10 systems but takes pytorch.org's `rocm7.14` wheel line, as the hub's
+  Linux ROCm image does. No published torch 2.14 wheel is built against ROCm 10. That wheel pulls
+  `rocm[device-all,libraries]`, whose packages the extra lists only so `[tool.uv.sources]` can route
+  them: uv ignores sources on transitive dependencies.
+- riscv64 is a `[tool.uv] environments` entry. Every other row adds `platform_machine != 'riscv64'`,
+  or `uv lock` forks win32 and darwin into riscv64 and fails on `onnxruntime-directml`. Torch comes from
+  the git sources there, and `pytorch-custom` is empty there on purpose.
+
+The hub's `APP_REF` is `develop`, resolved to its current commit when an image build starts. A push
+here is what the next image contains, with no release tag between. A fix the image build needs goes to
+`develop` directly. The image's `org.opencontainers.image.version` label names the commit it was built
+from.
+
+## Compiled modules and free threading
+
+`setup.py` cythonizes each `.py` under `orchestrant/` with `freethreading_compatible=True`. Module-level
+mutable state is then shared across threads without a GIL. A process-wide tally, a lazy singleton or a
+check-then-act on a queue needs a lock or an atomic operation.
+
+`tests/unit/test_thread_safety.py` drives the known cases from eight threads: `gateway._SERVED`,
+`openai_api.gpu_probe()`, the GStreamer reader's frame buffer, queue and `process`, the `LatestSlot`
+behind the Flet viewer's frames, `log_buffer_lines`, the Flet viewer's trend history and the
+registration record of `plugin_ep`. Extend that file when you add such state. The free-threaded test
+leg runs it against the source, and the wheel step of `ci_packaging.sh` against the wheel.
+
+Every test must also pass on the compiled wheel, which the free-threaded leg of `windows-11-arm` runs
+whole. There a module's `__file__` is its `.pyd`, so read the `.py` beside it, and `inspect` finds no
+source. A `None` in `sys.modules` imports as `None`, because Cython's `import` returns the entry. Make a
+wheel absent with a finder that raises, as `tests/unit/test_smoke_checks.py` does.
+
+After `setup.py` cythonizes, each `.py` under `orchestrant/` has its `.c` beside it, which `.gitignore`
+keeps out of git. Tooling that globs the package directory must not treat them as source.
+
+`pythonpath = ["."]` in `pyproject.toml` is load-bearing. The `pytest` console script does not put the
+repo root on `sys.path`, and a `tests/__init__.py` would clash with `benchmarks/tests` as the `tests`
+package.
+
+## Flet
+
+Flet code under `orchestrant/` is compiled with `binding: False`. Flet cannot read a compiled handler's
+signature, so it passes the event, and every handler takes one argument. Flet's `run_task` asks for a
+coroutine function, which a compiled `async def` may not pass. The viewer therefore draws from a
+`page.run_thread` pump that hands Flet's own coroutines to `page.loop`
+(`asyncio.run_coroutine_threadsafe`).
+
+The packages have no Flet. They ship the `app` extra, so `yolo-monitor --ui auto` falls back to OpenCV's
+window there until the hub bundles a Flet desktop client offline. `flet_desktop` would otherwise fetch
+one from GitHub on first start.
+
+The viewer's Flet is pinned exactly in three places: the `frontend` extra, `uv.lock` and the viewer job
+of `benchmarks.yml`. `tests/unit/frontend/test_viewer_job.py` fails when the job's pin is not the lock's.
+The desktop client Flet downloads is the pinned release's, so a bump moves all three together. `flet-web`
+before 1.0.5 passes `openapi_prefix`, which FastAPI 0.145 removed. `test_view.py` builds the app of
+`flet-web`, so a Flet or FastAPI move that breaks `--web` fails there first.
+
+`flet-web` is left out on Windows on purpose. Its `platform_machine != "ARM64"` marker makes uv resolve
+Windows ARM64 on its own. There the CUDA and DirectML extras have no wheels, since their markers exclude
+`arm64` and `aarch64`, not Windows' `ARM64`. Taking it in means giving those extras that exclusion first.
+
+## GPU monitoring
+
+`orchestrant/monitoring/gpu.py` is a facade over NVML (NVIDIA, the `nvidia-ml-py` extra) and
+`gpu_amd.py` (ADL on Windows, amdgpu sysfs on Linux). On Windows the probe reads the ADL PMLog sensors
+(`ADL2_New_QueryPMLogData_Get`). The legacy Overdrive5 calls that `pyadl` wraps return `ADL_ERR` on
+RDNA-era cards, so there is no `pyadl` dependency. AMD adapters are ordered by dedicated VRAM, largest
+first, so `gpu_index=0` is the discrete GPU on an APU and dGPU host.
+
+## The lab
+
+The `model` of `geniex-npu`, `geniex-gpu` and `geniex-cpu-9b` in the hub's `backends.json` is what
+`--backend` measures and what the gateway pins for its lanes. A gitlink bump can move one, so compare
+reports by the `model` they recorded, not by the backend name. Change a lane's model in the hub's
+`linux/llm-stack/backends.json`, never here: push it there, then bump the gitlink.
+
+`Start-GeniexServers.ps1` warms each lane by compute name: the models of `geniex-npu` and `geniex-gpu`,
+but the 4B of `geniex-cpu` on the CPU lane. The gateway's `agent` lane (`geniex-cpu-9b`) therefore needs
+`-Models @{cpu='empero-ai/Qwen3.8-9B-Distill-GGUF:Q4_K_M'}`, as the benchmarks README's *Through the
+gateway* passes. `geniex-gpu` serves `unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_0`, the gateway's `chat-long`
+lane; older reports under that name measured the base `Qwen3-4B-GGUF`. `geniex-cpu` keeps the 4B; the 9B
+distill is `geniex-cpu-9b`.
+
+Hold serving during a direct-lane campaign. The gateway forwards any keyed client (`webui`, `agent`, `lab`)
+to the very lanes the campaign measures. One request from it is load no report names, and it breaks the
+repeat spacer, since GenieX answers an identical follow-up along a cache path. There is no `hold` or
+`release` yet, so run `bash scripts/linux/serve-stack.sh down` before a direct campaign and `up` after it.
+
+The gateway re-encodes bodies, so `lab-raw-*` is not byte-transparent. A transparency comparison sends its
+direct baseline with sorted keys, or first shows that key order does not matter. What APISIX changes on
+the way through is in the benchmarks README.
+
+`tool_fingerprint` hashes the raw source, so a comment edit in a lab tool changes `tool_sha256`. Reports
+taken before and after the edit compare as different tool versions.
+
+The lab's candidate sandbox shares uid 1001 with the GitHub runner. RLIMIT_NPROC counts every task of the
+UID, and in CI the runner agent is uid 1001 too, outside the container's `/proc`. So
+`bench_coding._nproc_ceiling` takes the kernel's count from a thread-start probe, never a `/proc` census
+alone. Under qemu-user every candidate's start creates a QEMU thread, and a census ceiling killed them all
+with `qemu_thread_create: Resource temporarily unavailable`.
+
+The suite's conftest sets `PYTEST_DISABLE_PLUGIN_AUTOLOAD` for the nested `python -m pytest` runs of
+`benchmarks/tests`. This venv's plugins cost 49 of each nested run's 60 s under QEMU. A nested run that
+needs a plugin names it with `-p`.

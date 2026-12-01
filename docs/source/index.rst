@@ -11,6 +11,8 @@ OrchestrANT Documentation
    benchmark
    language-models
    monitoring
+   development
+   ci
    CHANGELOG
 
 Testing & Coverage
