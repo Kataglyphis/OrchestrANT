@@ -683,3 +683,37 @@ def test_a_real_plugin_module_registers_once_under_migraphx_and_offers_no_device
     assert answer["registered_plugin_eps"] == ["MIGraphX"]
     assert answer["plugin_ep_errors"] == {"MIGraphX": named["error"]}
     assert "MIGraphX" not in answer["available"]
+
+
+def test_a_probe_registers_the_shipped_module_and_keeps_why_it_has_no_device(
+    tmp_path: Path,
+) -> None:
+    """The amd bundle on a host without the card: registered, and the missing device is the error."""
+    fake = Runtime(tmp_path, offers=0)
+    _module(tmp_path / "onnxruntime" / "capi")
+    plugin_ep.probe(fake, {})
+    answer = plugin_ep.report()
+    assert answer["registered_plugin_eps"] == ["MIGraphX"]
+    assert "offers 0 device(s)" in answer["plugin_ep_errors"]["MIGraphX"]
+
+
+def test_a_probe_without_the_module_registers_nothing(tmp_path: Path) -> None:
+    """A CPU or NVIDIA bundle ships no MIGraphX module, so its report stays empty."""
+    fake = Runtime(tmp_path)
+    plugin_ep.probe(fake, {})
+    assert fake.calls == []
+    assert plugin_ep.report() == {"registered_plugin_eps": [], "plugin_ep_errors": {}}
+
+
+@pytest.mark.parametrize(("provider", "probed"), [("cpu", True), ("migraphx", False)])
+def test_the_rust_engines_self_test_names_the_plugin_it_did_not_use(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str, probed: bool
+) -> None:
+    """OxidANT on the CPU names no plugin, so the bundle's module is registered for the gate; on MIGraphX it is its."""
+    fake = Runtime(tmp_path, offers=0)
+    _module(tmp_path / "onnxruntime" / "capi")
+    monkeypatch.setattr(self_test, "ort", fake)
+    rust = SimpleNamespace(describe=lambda: {"execution_provider": provider})
+    report = self_test.engine_report(rust)
+    assert report["registered_plugin_eps"] == ["MIGraphX"]
+    assert bool(fake.calls) is probed

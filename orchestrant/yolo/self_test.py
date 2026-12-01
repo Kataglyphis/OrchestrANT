@@ -69,12 +69,15 @@ def engine_report(detector: Detector | RustDetector) -> dict[str, Any]:
             "preprocess": "stretch" if detector.stretch else "letterbox",
         }
     oxidant = detector.describe()
-    plugins = plugin_ep.report()
-    # OxidANT registers AMD's plugin under the same name; the AMD bundle gate reads it here whichever engine runs.
+    # The AMD bundle gate reads the plugin here; OxidANT on the CPU names none, so Python registers the bundle's module.
     if oxidant["execution_provider"] == "migraphx":
+        plugins = plugin_ep.report()
         plugins["registered_plugin_eps"] = sorted(
             {*plugins["registered_plugin_eps"], "MIGraphX"}
         )
+    else:
+        plugin_ep.probe(ort)
+        plugins = plugin_ep.report()
     return {
         # The packages' gates read these whichever engine runs.
         "onnxruntime_module": str(Path(ort.__file__).parent),

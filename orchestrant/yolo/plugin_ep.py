@@ -7,6 +7,7 @@ is the hub's exact ``orchestrant/ort_plugin_eps.py``; this module only adapts it
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 import threading
@@ -124,6 +125,13 @@ def append(
     environ: Mapping[str, str] = os.environ,
 ) -> None:
     """Register the module once per process and give the session the one device ``gpu`` names."""
+    device = _reported_device(plugin, ort, gpu, environ)
+    # AMD's module refuses more than one device and takes the card from device_id, not from the device.
+    session_options.add_provider_for_devices([device], device_options(gpu))
+
+
+def _reported_device(plugin: Plugin, ort: Any, gpu: int, environ: Mapping[str, str]) -> Any:  # noqa: ANN401 -- the loaded onnxruntime module and its OrtEpDevice
+    """``_device``, with its failure or success kept for ``report``."""
     # The hub's registry makes concurrent first sessions register once; this lock only keeps the report whole.
     try:
         device = _device(plugin, ort, gpu, environ)
@@ -133,8 +141,18 @@ def append(
         raise
     with _lock:
         _failures.pop(plugin.name, None)
-    # AMD's module refuses more than one device and takes the card from device_id, not from the device.
-    session_options.add_provider_for_devices([device], device_options(gpu))
+    return device
+
+
+def probe(
+    ort: Any,  # noqa: ANN401 -- the loaded onnxruntime module
+    environ: Mapping[str, str] = os.environ,
+) -> None:
+    """Register each plugin whose module ships beside this ORT, so ``report`` names it when OxidANT ran instead."""
+    for plugin in PLUGINS.values():
+        if find_module(plugin, ort, environ) is not None:
+            with contextlib.suppress(PluginUnavailableError):
+                _reported_device(plugin, ort, 0, environ)
 
 
 def report() -> dict[str, Any]:

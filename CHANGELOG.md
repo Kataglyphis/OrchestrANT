@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `orchestrant.oxidant` gave OxidANT that file instead of the wheel's `libonnxruntime.so.1.31.1` that Python loads.
   It now takes only the full version. The hub at `b9841dc2` reads the RUNPATH the same way; `gpu-amd-linux-x64`
   failed its bundle census on `b2f7a2e`.
+- When OxidANT runs on the CPU, `--self-test` has Python register the bundle's MIGraphX module
+  (`plugin_ep.probe`), so the amd gate sees it registered or why it has no device. On `85e4501` the Rust engine named
+  no plugin and the gate failed.
 
 ## 2026-12-01 — the packaged Rust engine finds the chain wheel's ORT
 
