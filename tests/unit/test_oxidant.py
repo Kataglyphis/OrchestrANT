@@ -20,6 +20,27 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+def test_the_wheels_versioned_core_library_is_the_one_named(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The chain wheel ships libonnxruntime.so.1.31.1 beside its providers; OxidANT gets that file, never a provider."""
+    capi = tmp_path / "onnxruntime" / "capi"
+    capi.mkdir(parents=True)
+    names = [
+        "libonnxruntime_providers_shared.so",
+        "libonnxruntime.so.1.31.1",
+        "onnxruntime.dll",
+    ]
+    for name in names:
+        (capi / name).write_bytes(b"")
+    spec = SimpleNamespace(submodule_search_locations=[str(capi.parent)])
+    monkeypatch.setattr(oxidant.importlib.util, "find_spec", lambda _name: spec)
+    found = oxidant._wheel_ort()  # noqa: SLF001 -- the lookup the package's ORT_DYLIB_PATH comes from
+    want = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so.1.31.1"
+    assert found is not None
+    assert found.name == want
+
+
 def test_a_bgr_frame_becomes_opaque_rgba() -> None:
     """Blue, green and red swap places and alpha is 255; a gray frame repeats its channel."""
     frame = np.array([[[1, 2, 3], [4, 5, 6]]], dtype=np.uint8)

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-01 — the packaged Rust engine finds the chain wheel's ORT
+
+- The chain wheel ships its core as `libonnxruntime.so.1.31.1`, so `orchestrant.oxidant` looked for
+  `libonnxruntime.so` and `libonnxruntime.so.1` in its `capi` in vain. Outside the image, nothing pointed OxidANT at
+  the chain ORT: a package's `--engine auto` fell back to tract and `--device cpu` failed. It now names the
+  versioned file, never a provider library (`test_the_wheels_versioned_core_library_is_the_one_named`).
+- `native/build.rs` gives the module the RUNPATH `$ORIGIN/../onnxruntime/capi`, which the hub's ORT census follows
+  to that file and proves to be the chain's. The bundle census failed on `1ad76e9` as UNRESOLVED; with the hub at the
+  census fix, the module built in `:latest` beside the wheel's `capi` passes.
+
 ## 2026-12-01 — choosing the engine imports neither engine
 
 - `orchestrant/engines.py` decides what `--engine auto` means from `find_spec` alone. The CLI imported it through

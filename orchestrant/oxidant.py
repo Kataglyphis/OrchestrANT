@@ -33,11 +33,8 @@ if TYPE_CHECKING:
 
     from orchestrant.yolo.core.postprocess import Detection
 
-_ORT_NAMES = (
-    ("onnxruntime.dll",)
-    if sys.platform == "win32"
-    else ("libonnxruntime.so", "libonnxruntime.so.1")
-)
+# The wheel ships the core library under its full version (libonnxruntime.so.1.31.1), beside the provider libraries.
+_ORT_GLOB = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so*"
 
 
 def _wheel_ort() -> Path | None:
@@ -46,7 +43,7 @@ def _wheel_ort() -> Path | None:
     if spec is None or not spec.submodule_search_locations:
         return None
     capi = Path(next(iter(spec.submodule_search_locations))) / "capi"
-    return next((capi / name for name in _ORT_NAMES if (capi / name).is_file()), None)
+    return next((p for p in sorted(capi.glob(_ORT_GLOB)) if p.is_file()), None)
 
 
 def load() -> ModuleType:

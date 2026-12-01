@@ -15,5 +15,7 @@ fn main() {
             std::env::var("OUT_DIR").unwrap_or_default()
         );
         println!("cargo:rustc-link-arg=-Wl,--no-whole-archive");
+        // The ORT this module loads is the chain wheel's beside it; the RUNPATH says so to ld.so and the hub's census.
+        println!("cargo:rustc-cdylib-link-arg=-Wl,-rpath,$ORIGIN/../onnxruntime/capi");
     }
 }
