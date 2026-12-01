@@ -1,0 +1,17 @@
+{
+ "workflows": {
+  "code-quality-report.yml": {"label": "Code quality"},
+  "linux-gpu-inventory.yml": {"label": "Linux GPU"},
+  "package-license-mutations.yml": {"label": "License mutations"},
+  "powershell-quality.yml": {"label": "PowerShell"},
+  "python-refactor.yml": {"label": "Refactor preview"},
+  "python-static.yml": {"label": "Python static"},
+  "quality-ratchet-mutations.yml": {"label": "Ratchet mutations"},
+  "renovate-entrypoint.yml": {"label": "Renovate"},
+  "retry-disk-refusal.yml": {"label": "Disk retry"},
+  "windows-directml.yml": {"label": "Windows DirectML"}
+ },
+ "extra": [
+  {"path": "github-code-scanning/codeql", "label": "CodeQL"}
+ ]
+}
