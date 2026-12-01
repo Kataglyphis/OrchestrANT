@@ -130,7 +130,12 @@ def append(
     session_options.add_provider_for_devices([device], device_options(gpu))
 
 
-def _reported_device(plugin: Plugin, ort: Any, gpu: int, environ: Mapping[str, str]) -> Any:  # noqa: ANN401 -- the loaded onnxruntime module and its OrtEpDevice
+def _reported_device(
+    plugin: Plugin,
+    ort: Any,  # noqa: ANN401 -- the loaded onnxruntime module
+    gpu: int,
+    environ: Mapping[str, str],
+) -> Any:  # noqa: ANN401 -- its OrtEpDevice
     """``_device``, with its failure or success kept for ``report``."""
     # The hub's registry makes concurrent first sessions register once; this lock only keeps the report whole.
     try:

@@ -705,9 +705,9 @@ def test_a_probe_without_the_module_registers_nothing(tmp_path: Path) -> None:
     assert plugin_ep.report() == {"registered_plugin_eps": [], "plugin_ep_errors": {}}
 
 
-@pytest.mark.parametrize(("provider", "probed"), [("cpu", True), ("migraphx", False)])
+@pytest.mark.parametrize(("provider", "registrations"), [("cpu", 1), ("migraphx", 0)])
 def test_the_rust_engines_self_test_names_the_plugin_it_did_not_use(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str, probed: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str, registrations: int
 ) -> None:
     """OxidANT on the CPU names no plugin, so the bundle's module is registered for the gate; on MIGraphX it is its."""
     fake = Runtime(tmp_path, offers=0)
@@ -716,4 +716,4 @@ def test_the_rust_engines_self_test_names_the_plugin_it_did_not_use(
     rust = SimpleNamespace(describe=lambda: {"execution_provider": provider})
     report = self_test.engine_report(rust)
     assert report["registered_plugin_eps"] == ["MIGraphX"]
-    assert bool(fake.calls) is probed
+    assert len(fake.calls) == registrations
