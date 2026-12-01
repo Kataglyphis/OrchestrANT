@@ -40,27 +40,17 @@ Torch/vision updates require the accepted hub pair to be pinned and committed fi
 ## Highlights
 
 - **Installable packages with their own Python**: MSI, MSIX and zip for Windows x64/arm64; `.deb`, AppImage and tarball for Linux x86_64/arm64, with the model's locked licence and notice, and a third-party notice for every bundled component, checked in each package.
-- **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, and on CUDA or DirectML where ONNX Runtime provides them; `--device migraphx` goes through AMD's plugin provider on Linux, which has not run on a card yet; `--self-test` needs no camera.
+- **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, and on CUDA or DirectML where ONNX Runtime provides them; `--device migraphx` goes through AMD's plugin provider on Linux, which has not run on a card yet; `--self-test` needs no camera; `--engine` picks OxidANT's Rust engine or Python's ([overview](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md#yolo-monitor)).
 - **`orchestrant-bench`** measures throughput, time-to-first-token, decode rate and correctness of any OpenAI-compatible endpoint.
 - **GPU monitoring for two vendors** through one `GPUProbe`: NVML for NVIDIA, ADL or amdgpu sysfs for AMD.
 - **Windows DirectML candidate**: run the on-request `Windows x64 DirectML candidate` workflow for packages built with the registry's NVIDIA and AMD images. The optional GPU profiles need self-hosted Windows runners labelled `directml-gpu-nvidia` and `directml-gpu-amd`; a candidate built without them has not been hardware-tested.
-- **The shipped wheels compile every module with Cython**; the free-threaded cp314t wheel runs them with the GIL off.
+- **The shipped wheels compile every module with Cython**; the free-threaded wheel runs them with the GIL off.
 - **Static analysis is a gate**: ruff, ty, bandit, vulture and codespell fail CI on any finding.
 
 ## GPU package candidates
 
-The on-demand [Linux GPU inventory](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/linux-gpu-inventory.yml)
-and [Windows DirectML](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/windows-directml.yml)
-workflows target NVIDIA x64/arm64 and AMD x64 on Linux, and NVIDIA/AMD x64 on Windows.
-Open a successful run and download the matching vendor and architecture from its **Artifacts**
-section (sign-in required). Linux outputs are inventory candidates, not release packages;
-Windows outputs are also candidates separate from releases. They need matching host GPU drivers
-and hardware verification.
-See [getting started](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md) for formats and remaining checks.
-CPU packages remain available through the existing lanes.
-Both candidate workflows can also be called by another workflow; GPU profiling stays opt-in and inventory-only outputs remain separate from candidates.
-GPU uploads use run-attempt-specific names to avoid replacing an earlier candidate.
-Select one Linux `gpu-tuple` or Windows `gpu-vendor`; overlapping reusable calls need distinct `invocation-scope` values.
+The on-demand [Linux GPU inventory](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/linux-gpu-inventory.yml) and [Windows DirectML](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/windows-directml.yml) workflows build unverified NVIDIA and AMD candidates, not release packages; download them from a run's **Artifacts** (sign-in required).
+They need matching host GPU drivers; formats, inputs and the checks still open: [getting started](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#windows-directml-candidate).
 
 ## Quick start
 

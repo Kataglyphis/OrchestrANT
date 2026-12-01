@@ -52,7 +52,12 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
 - **Logs.** A packaged install writes them to `%LOCALAPPDATA%\OrchestrANT\logs`
   or `$XDG_STATE_HOME/orchestrant/logs`; `$ORCHESTRANT_LOG_DIR` overrides.
   Anything else writes to `logs/`.
-- **Execution provider.** `--device auto` prefers CUDA, AMD MIGraphX, DirectML, then CPU.
+- **Engine.** `--engine auto` (the default) runs OxidANT's Rust detector wherever this build
+  carries `orchestrant._oxidant`, and Python's ONNX Runtime elsewhere (the Windows arm64 cross
+  wheel, riscv64, an sdist), and `--self-test` reports why as `engine_fallback`. `--engine python` or `oxidant`
+  forces one. The devices `xnnpack`, `dnnl` and `tract` need oxidant; there `--device auto`
+  tries ONNX Runtime, then falls back to tract.
+- **Execution provider (`--engine python`).** `--device auto` prefers CUDA, AMD MIGraphX, DirectML, then CPU.
   If a GPU provider cannot initialize, auto mode tries the next provider before CPU.
   Use `--device cpu` to force CPU, or `--device cuda`, `migraphx` or `directml` to require
   that provider. An explicit GPU request fails if the provider cannot initialize; `--gpu`
@@ -161,6 +166,7 @@ The heavy dependencies are extras, chosen at install time:
 - `gpu` / `gpu-nvidia` / `gpu-directml` / `gpu-rocm` — the GPU execution
   provider and the vendor's monitoring library
 - `frontend` — Flet, for the YOLO viewer (window and `--web`) and the benchmark viewer
+- `backend` — psycopg, the PostgreSQL driver; no module imports it yet
 - `test`, `docs`, `packaging`
 
 ## References

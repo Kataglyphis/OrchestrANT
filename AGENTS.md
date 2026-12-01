@@ -40,7 +40,7 @@ allows ≥ 3.11, but the lanes test only `PYTHON_VERSION` from the hub's `linux/
 | `*.allow` at the root | The lint ratchets' freeze files (`function-size`, `file-size`, `code-complexity`, `comment-size`, `dead-functions`), seeded from the first `--ratchets` run. Each file's header states its format and what makes a row go stale. A budget only shrinks: growth fails the lint lane, which `quality-ratchet-mutations.yml` proves by growing one function, one file and one complexity count (`scripts/linux/tests/quality-ratchet-mutations.json`). Retire a row by splitting the code, never by raising its number. `doc-dupes-hub.allow` lists the passages a page here must share with a hub page; a row whose overlap is gone fails |
 | `third_party/ANTfrastructure` | The submodule owning every reusable script, module and doc |
 | `third_party/OxidANT` | The Rust engine: its `crates/py_bridge` holds OmniAccelerANT's devices and tasks as plain Rust, tested there |
-| `native/` | `orchestrant._oxidant`, the PyO3 module over OxidANT's `kataglyphis_py_bridge`, with its own `Cargo.lock` (OxidANT has no Cargo features, owner 2026-10-20, so the Python binding lives here). Every wheel carries it (`setup.py`, wherever the submodule and cargo are); an editable sync, which tests the source, builds it only with `ORCHESTRANT_OXIDANT=1`, which `scripts/linux/ci_tests.sh` sets with `ORCHESTRANT_REQUIRE_OXIDANT=1`; `0` leaves it out. Without it the mutation recipes' fresh venvs compiled Rust past their 300 s |
+| `native/` | `orchestrant._oxidant`, the PyO3 module over OxidANT's `kataglyphis_py_bridge`, with its own `Cargo.lock`; it lives here because OxidANT has no Cargo features. Wheels build it when the submodule and cargo exist, except the arm64 cross wheel (`setup.py`). An editable sync builds it only with `ORCHESTRANT_OXIDANT=1`, which `scripts/linux/ci_tests.sh` sets with `ORCHESTRANT_REQUIRE_OXIDANT=1` (off riscv64); `0` skips it |
 | `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone: the CLI imports it, and suites that fake numpy import the CLI |
 | `orchestrant/oxidant.py` | The adapter: `RustDetector` behind the monitor's `Detector` interface, `RustGenaiEngine` behind `GenaiEngine`'s `generate` and `cancel`. `--engine auto`, the default of `yolo-monitor` and `orchestrant-chat` (owner 2026-11-30), is oxidant wherever the build carries the module and python with `engine_fallback` elsewhere (the Windows arm64 cross wheel, riscv64, an sdist); `--engine python` keeps ONNX Runtime from Python |
 | `build_support/kataglyphis_wheel.py` | The hub-owned, manifest-checked wheel rewriter; `MANIFEST.in` includes it in the sdist |
@@ -97,8 +97,8 @@ What the wrappers keep locally:
 - **`ci_packaging.sh`** runs the hub's `fetch-data-lock.py` first, since the packages ship
   the model (§ 4), then the hub driver in a subshell, then the hub's
   `test-free-threaded-wheel.sh` (since 2026-10-12; a local script until then). The
-  driver's free-threaded proof creates each cp314t module but never runs its body. The
-  second step installs the proved `cp314-cp314t` wheel into a fresh 3.14t venv, with the
+  driver's free-threaded proof creates each cp3XYt module but never runs its body. The
+  second step installs the proved `cp3XY-cp3XYt` wheel into a fresh free-threaded venv, with the
   lock's set and the `test` extra, and runs `tests/unit/test_thread_safety.py` against it
   from a directory outside the checkout, under `python -I`. With
   `ORCHESTRANT_REQUIRE_COMPILED=1` the test fails when a module under test came from
@@ -107,10 +107,7 @@ What the wrappers keep locally:
   `[tool.antfrastructure.free-threaded-wheel-tests]`, which the Windows x64 build and the
   `windows-11-arm` stage (`wheel-tests-ft.cmd`) read too; the step itself is the hub's
   (`docs/python-ci.md` § The suite on the installed wheel).
-- **`ci_static_analysis.sh`** was a local fork until upstream gated; why, and what moved:
-  [`CHANGELOG.md`](CHANGELOG.md) *[Unreleased] > Fixed* and
-  [`docs/python-ci.md`](third_party/ANTfrastructure/docs/python-ci.md). What it keeps is
-  in § 4.
+- **`ci_static_analysis.sh`** keeps only the exports § 4 lists.
 - **`serve-stack.sh`** keeps the directory of the pinned tools prompt
   (`benchmarks/prompts/`), which the hub's gateway renderer cannot know, and
   `LLM_BACKENDS`, passed on as the registry to render, so the gateway and the lab read one
@@ -221,9 +218,9 @@ written out rather than linked.
   Every package ships it at its root (issue #21). The same package checks fail when a built
   tar or zip carries a distribution, license text or native binary the notice does not list, so
   a lock bump, a new hub image or a new native library turns them red until it is regenerated
-  from that round's four package artifacts (`linux-x86_64`/`linux-aarch64` tar.gz,
-  `windows-x64`/`windows-arm64` zip):
-  `python scripts/third_party_notices.py generate <the four packages>`. A native binary no
+  from that round's four CPU archives (`linux-x86_64`/`linux-aarch64` tar.gz,
+  `windows-x64`/`windows-arm64` zip) plus one per GPU variant shipped:
+  `python scripts/third_party_notices.py generate <those archives>`. A native binary no
   row of `packaging/third-party-native.toml` covers stops generation; add its component there
   with license and source. A wheel without its own license text gets the upstream text in
   `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also
@@ -277,8 +274,6 @@ written out rather than linked.
   creates but never activates (with `UV_NO_SYNC=1`), `STATIC_ANALYSIS_EXTRA_PATHS` and
   `BANDIT_EXCLUDES`, kept equal to `ExtraPaths` and `BanditExcludes` in
   `scripts/windows/python-ci.psd1`.
-  It no longer clears `VIRTUAL_ENV`: the family image stopped exporting
-  `VIRTUAL_ENV=/opt/venv` and `UV_PYTHON` with hub CON18 (`:latest` of 2026-09-29).
 - **`WORKSPACE_ROOT` is pinned by `antfrastructure_exec`; a wrapper that stops going
   through it loses the export silently.** `ci_static_analysis.sh` needs the root before
   that call, so it falls back to `KATAGLYPHIS_REPO_ROOT`; see
@@ -296,21 +291,16 @@ written out rather than linked.
     built against ROCm 10 (the hub's Windows rocm image compiles its own since
     2026-09-29). That wheel pulls `rocm[device-all,libraries]`, whose packages the extra
     lists only so `[tool.uv.sources]` can route them (uv ignores sources on transitive
-    dependencies). It was `pytorch-rocm71` up to v0.0.28.
+    dependencies).
 - **The hub's images build this repo's `develop`.** Since 2026-09-29 the hub's `APP_REF`
   is `develop`, resolved to its current commit when an image build starts. A push here is
   what the next image contains, with no release tag in between, so a fix the image build
   needs goes to `develop` directly. The image's `org.opencontainers.image.version` label
   names the commit it was built from.
-- **riscv64 is in the lock since 2026-10-02.** `[tool.uv] environments` names it as a
-  real environment, and every non-riscv64 row also says `platform_machine != 'riscv64'`:
-  without that the riscv64 row forks win32/darwin into impossible riscv64 cross-products
-  and `uv lock` fails on `onnxruntime-directml` (no cp314 wheel). torch/torchvision
-  resolve through the `pytorch-cpu`/`pytorch-cu130`/`pytorch-rocm10` git sources;
-  `pytorch-custom` stays **empty** on riscv64 on purpose (a git source would shadow a
-  local wheel, and no PyPI wheel exists). `uv sync` does not resolve fresh for an
-  uncovered platform, as was once claimed: with uv 0.12.17 every mode (`--locked`,
-  `--frozen`, plain) errors on the lock's environment check.
+- **riscv64 is a `[tool.uv] environments` entry**; every other row adds
+  `platform_machine != 'riscv64'`, or `uv lock` forks win32/darwin into riscv64 and fails on
+  `onnxruntime-directml`. Torch comes from the git sources; `pytorch-custom` is empty there
+  on purpose. `uv sync` (any mode) refuses an unlisted platform.
 - **The registry's lane models are the served models.** The `model` of `geniex-npu`,
   `geniex-gpu` and `geniex-cpu-9b` in the hub's `backends.json` is what `--backend`
   measures and what the gateway pins for its lanes, and a gitlink bump can move one.
@@ -334,16 +324,16 @@ written out rather than linked.
   [`benchmarks/README.md`](benchmarks/README.md#through-the-gateway-lab--backends). A
   transparency comparison sends its direct baseline with sorted keys, or first shows key
   order does not matter.
-- **Every module is compiled, and the cp314t build runs it with the GIL off.**
+- **Every module is compiled, and the free-threaded build runs it with the GIL off.**
   `setup.py` cythonizes each `.py` under `orchestrant/` with
   `freethreading_compatible=True`, so module-level mutable state is shared across threads
   without a GIL. A process-wide tally, a lazy singleton or a check-then-act on a queue
   needs a lock or an atomic operation. The ones the 2026-10-11 audit found are fixed and
   driven from eight threads by `tests/unit/test_thread_safety.py`: `gateway._SERVED`,
   `openai_api.gpu_probe()`, the GStreamer reader's frame buffer, queue and `process`,
-  the `LatestSlot` behind `FrameCapture`'s and the Flet viewer's frames (pure Python, so the
-  free-threaded leg drives it; the two classes' own tests need cv2 and Flet), `log_buffer_lines` and
-  the Flet viewer's trend history; `plugin_ep`'s registration record is driven there too. Extend that file when you add such state. The 3.14t test leg runs it against the source, and `ci_packaging.sh`'s wheel
+  the `LatestSlot` behind the Flet viewer's frames (pure Python, so the
+  free-threaded leg drives it; the viewer's own tests need Flet), `log_buffer_lines` and
+  the Flet viewer's trend history; `plugin_ep`'s registration record is driven there too. Extend that file when you add such state. The free-threaded test leg runs it against the source, and `ci_packaging.sh`'s wheel
   step against the wheel (§ 2).
 - **Every test must also pass on the compiled wheel**: `windows-11-arm`'s free-threaded leg
   runs the whole suite on it (§ 5). There a module's `__file__` is its `.pyd` (read the `.py`
@@ -446,8 +436,7 @@ a model immune (`docs/source/language-models.md` § Documents are data). The doc
 nothing to the tree; a NAS is a path argument, never a host. The tiny model proves plumbing: claim no quality figure from it.
 `benchmarks/nas_census.py` stays standard-library-only by loading `orchestrant/documents/extract.py` by path; keep that file free of third-party imports.
 
-The Linux GPU inventory and Windows DirectML candidate workflows accept dispatch and reusable calls; keep hardware profiling default-off and inventory outputs distinct.
-Linux and Windows GPU uploads and their package-check and profile consumers use the same run-attempt-specific, validated invocation-scope name, without overwrite; partial matrix failures must not suppress checks for successful candidates.
+GPU workflows: profiling stays default-off, uploads are per run attempt and invocation scope and never overwritten, and a failed matrix row must not skip checks of the rows that passed.
 
 ```bash
 uv sync --extra pytorch-cpu          # or pytorch-cu130 / pytorch-rocm10 / pytorch-custom
@@ -516,7 +505,7 @@ four lanes each attached their own files, so a red lane still left a release wit
 | `.github/workflows/linux-x64.yml`, `.github/workflows/linux-arm64.yml` | native x86-64 and arm64, one `arches` row each |
 | `.github/workflows/linux-riscv64.yml` | the riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
 | `.github/workflows/windows-x64.yml` | the container build and, through the `lint-powershell: true` input, the PowerShell gate (parse + AST traps + PSScriptAnalyzer over `scripts/windows`) as a second job that runs even when the build fails; the standalone `powershell-lint.yml` it replaced is gone |
-| `.github/workflows/windows-arm64-cross.yml` | "Windows arm64 · cross build + test" (2026-10-01; the badge name moved from "… + run" on 2026-10-02, the day the device pytest came in), below |
+| `.github/workflows/windows-arm64-cross.yml` | "Windows arm64 · cross build + test", below |
 | `.github/workflows/powershell-quality.yml` | the hub's PowerShell lint and complexity scan over `scripts/windows` on every push and PR, complexity strict (15 cyclomatic, 5 nesting, 80 lines per function): split a script into named functions, never raise a limit; a dispatch without `strict` only measures |
 | `.github/workflows/lint-gates.yml` | the hub lint aggregator: the gates the `third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh` header names, plus `ratchets: true` and `agents-drift: true` |
 | `.github/workflows/benchmarks.yml` | the lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`, owner 2026-10-20); the lab's offline suite, `benchmarks/tests`, is in `testpaths` since 2026-10-06, so every lane runs it |
@@ -541,8 +530,8 @@ arm64 `python.exe`, so the shipped package is what it tests, and under the free-
 - `scripts/windows/Stage-Arm64Tests.ps1` stages the tests, `pytest`, `pytest-timeout`, `requests`,
   coverage and the report plugins, offline from the image's wheel store
   `PYTHON_WHEELS` (hub CON67, `:winarm64` since 2026-10-10; PyPI is never asked). They are
-  resolved against a `+gil` interpreter: a bare `3.14` can pick a free-threaded build,
-  whose cp314t `.pyd` wheels refuse to load in the bundle's plain-3.14 runtime (the hub's
+  resolved against a `+gil` interpreter: a bare `3.Y` can pick a free-threaded build,
+  whose cp3XYt `.pyd` wheels refuse to load in the bundle's GIL runtime (the hub's
   `uv_python_request` rule).
 - The free-threaded leg (`run-pytest-ft.cmd`, CON111, 2026-10-20) gets `site-ft`: the
   cross lane's cp3XYt wheel and the lock's core and `test` set, as x64's free-threaded leg
@@ -560,9 +549,8 @@ arm64 `python.exe`, so the shipped package is what it tests, and under the free-
   since the `-tests` artifact is uploaded before the device runs.
 
 **Workflow names follow the fleet convention**
-([`adopting-in-a-new-project.md` § *Workflow file names and display names*](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#workflow-file-names-and-display-names));
-the last file named the old way, `ubuntu-26.04-amd64-arm64.yml`, became `linux-x64.yml` +
-`linux-arm64.yml` on 2026-10-01. Every lane file sets a top-level `permissions: contents: read`;
+([`adopting-in-a-new-project.md` § *Workflow file names and display names*](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#workflow-file-names-and-display-names)).
+Every lane file sets a top-level `permissions: contents: read`;
 `on-request.yml` and `release.yml` start from `{}` and grant per job; only `release.yml`'s two
 calls of `release-publish.yml` get `contents: write`, which GitHub checks against every job of the
 called file, its read-only check job included. `.github/actionlint.yaml` only adds the

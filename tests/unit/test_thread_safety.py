@@ -260,7 +260,7 @@ def test_offering_frames_from_many_threads_never_blocks_or_overflows() -> None:
 
 
 def test_every_reader_of_a_latest_slot_gets_the_newest_value_and_none_is_lost() -> None:
-    """The frame slot of FrameCapture and FletViewer, with no cv2: each thread publishes and reads it at once."""
+    """The frame slot of FletViewer, with no Flet: each thread publishes and reads it at once."""
     slot: LatestSlot[tuple[int, int]] = LatestSlot()
 
     def stream() -> None:

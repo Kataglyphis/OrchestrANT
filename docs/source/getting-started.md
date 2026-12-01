@@ -61,33 +61,33 @@ For the inventory round, dispatch the workflow with `inventory-only` selected. I
 separately named ZIPs and an `INVENTORY-ONLY.txt` warning, with no MSI or MSIX and no
 claim that the notice is complete. Generate the new notice from the matching CPU and GPU
 archives, then rerun the normal candidate and check each vendor's ZIP independently.
-Candidate and inventory uploads include the run-attempt number and cannot be overwritten;
-the licence and GPU jobs select the candidate from their own attempt. Choose **Re-run all jobs**
-to rebuild the candidates for a new attempt; rerunning only failed or downstream jobs can
-leave no candidate for that attempt and fails instead of using an older upload.
-Attempt names alone do not prove that every successful check used the same package bytes.
-A hosted build does not prove GPU execution. Select `verify-gpu` to run additional profiles on self-hosted
-Windows x64 runners labelled `directml-gpu-nvidia` and `directml-gpu-amd`; each requires a
-matching physical adapter and profiles the production session with explicit `directml`,
-the packaged defaults and explicit `auto`. All three profiles must record operators on DirectML. The profile
-also checks that the package's default selects that vendor and adapter on a multi-GPU machine.
+Both GPU workflows (this one and the Linux inventory below) run on dispatch or as a reusable
+workflow call, and neither promotes its outputs to a release:
+
+- **Uploads** carry the run-attempt number and are never overwritten; each check takes the
+  package from its own attempt. Use **Re-run all jobs**: rerunning only failed or downstream
+  jobs leaves the attempt without a package, and its checks fail rather than use an older
+  upload. Attempt names alone do not prove that every check saw the same bytes.
+- **`verify-gpu`** (default off). A hosted build does not prove GPU execution; this profiles
+  on self-hosted Windows x64 runners labelled `directml-gpu-nvidia` and `directml-gpu-amd`,
+  each with a matching physical adapter: explicit `directml`, the packaged defaults and
+  explicit `auto` must all record operators on DirectML, and the default must select that
+  vendor and adapter on a multi-GPU machine.
+- **`inventory-only`** (Windows, default off): the inventory round above.
+- **`gpu-vendor`** (Windows): `all` (default), `amd` or `nvidia`. **`gpu-tuple`** (Linux):
+  `all` (default), `nvidia-x64`, `nvidia-arm64` or `amd-x64`.
+- **`invocation-scope`**: give each overlapping call in one parent workflow its own scope,
+  1–32 lowercase ASCII letters, digits or hyphens, starting with a letter. `default` keeps
+  the plain artifact names; any other scope adds a suffix. Two calls with the same scope are
+  not isolated. An invalid scope or target fails before an image is pulled.
+- **A failed matrix row** does not skip the clean-host or licence checks of the rows that
+  passed; a missing upload fails its own checks.
+- **Profiling** needs every prerequisite job: to profile one tuple after another failed,
+  run that tuple alone.
+
 On your own GPU, unpack the ZIP and run `scripts/diagnostics/detector_parity.py --device directml`
 with the bundle's `runtime\python.exe`; its [README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/scripts/diagnostics/README.md)
 has the capture and comparison steps.
-The candidate is not added to the
-release workflow. The Windows candidate and Linux inventory workflows also accept reusable
-workflow calls with the same default-off `verify-gpu` input; Windows retains the separate
-`inventory-only` input. Calling either workflow does not promote its outputs to a release.
-Set Windows `gpu-vendor` to `amd` or `nvidia`, or keep `all` for both. Linux `gpu-tuple`
-accepts `nvidia-x64`, `nvidia-arm64`, `amd-x64`, or `all`. For overlapping calls in one
-parent workflow, pass a distinct `invocation-scope` to each call; use 1–32 lowercase ASCII
-letters, digits or hyphens, starting with a letter. `default` keeps the existing artifact
-names; another scope appends a validated suffix. The jobs validate before using it and never
-replace an upload. Invalid scopes or unsupported target choices fail before pulling an image.
-Successful candidates still receive their clean-host or licence checks if a different selected
-matrix row fails; missing uploads fail their own checks. Hardware profiling remains gated on
-the overall prerequisite jobs, so select a single tuple to profile it independently after a
-different tuple fails. Duplicate calls with the same scope are not isolated.
 
 ### Linux GPU inventory candidates
 
@@ -124,7 +124,8 @@ A complete new-round third-party notice and finished-package licence checks are 
 required before these candidates can ship.
 
 Use `yolo-monitor --self-test --device cpu` to test CPU inference, or choose `cuda`,
-`migraphx`, or `directml` to require the corresponding ONNX Runtime provider. `--gpu 1`
+`migraphx`, or `directml` to require the corresponding ONNX Runtime provider (`--engine`, the
+Rust engine and its extra devices: [overview.md](overview.md#yolo-monitor)). `--gpu 1`
 selects a different device index. CUDA needs a compatible NVIDIA driver and CUDA/cuDNN
 runtime; MIGraphX needs a compatible AMD driver and ROCm/MIGraphX runtime; DirectML needs
 a compatible Windows GPU and driver. MIGraphX is AMD's plugin module
@@ -314,7 +315,8 @@ the detector's letterbox preprocess of a 1280x720 frame, the decode of a YOLOv8-
 and its `[1, 300, 6]` output decoded by the named layout), and `orchestrant-serve`'s
 chat-completions body check (`orchestrant.genai.server.parse_request`). Each runs 3 warm-up and 30 timed calls on
 synthetic inputs and asserts its output, so a wrong result fails before a slow one is recorded.
-`postprocess` has no suppression (NMS) step, so none is timed.
+The YOLOv8-shaped decode's time includes its 0.45-IoU overlap suppression (NMS); the
+`[1, 300, 6]` rows are one per object and have none.
 
 ```bash
 uv run pytest bench/

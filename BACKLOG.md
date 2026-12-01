@@ -1,17 +1,20 @@
 # Backlog
 
 - [ ] **LAI-P3: the rest of the NAS document AI** (L, ★★). Hub language-AI milestone 2. `orchestrant-docs` indexes, searches
-  and answers from a tree's text with no network (`docs/source/language-models.md` § The NAS document AI). Left: a run on a
-  real share (only a synthetic tree has run), OCR and the VLM lane for `needs_ocr` pages, images, tables and layout, chunked
-  summaries of long documents, and semantic search. For that last one the owner chooses only after recall@k and MRR on real German
-  chunks for `bge-m3` and `multilingual-e5-large-instruct`, before the re-crawl (`benchmarks/docs/nas-document-ai.md` § 10; no real
-  chunks on the build host). It also needs a released model with `hidden_states` for hub LAI-O5's `embed`, or an endpoint. No answer quality has been measured: the tiny model proves plumbing.
-  Before the run on a real share: the index commits in batches (200 files or 5 s, each file whole in a savepoint) and
-  `orchestrant-docs index` prints a progress line on stderr since 2026-11-17, and takes `--max-file-mb` since
-  2026-11-28. Left: record files per second and peak memory on a synthetic tree (10,000 small files, a 200 MB text
-  file, a spreadsheet with a 200 MB sheet, a 2,000-page PDF) and decide about `iterparse` and a child process from the
-  numbers. None of this is measured.
-  Lowering the 256 MiB default changes a documented status and is the owner's call.
+  and answers from a tree's text with no network (`docs/source/language-models.md` § The NAS document AI).
+  - Open:
+    - A run on a real share (only a synthetic tree has run). First record files per second and peak memory on a synthetic
+      tree (10,000 small files, a 200 MB text file, a spreadsheet with a 200 MB sheet, a 2,000-page PDF), and decide about
+      `iterparse` and a child process from the numbers.
+    - OCR and the VLM lane for `needs_ocr` pages, images, tables and layout.
+    - Chunked summaries of long documents.
+    - Semantic search. The owner chooses only after recall@k and MRR on real German chunks for `bge-m3` and
+      `multilingual-e5-large-instruct`, before the re-crawl (`benchmarks/docs/nas-document-ai.md` § 10; no real chunks on
+      the build host). It needs a released model with `hidden_states` for hub LAI-O5's `embed`, or an endpoint.
+    - Answer quality: none measured; the tiny model proves plumbing.
+  - Done: the index commits in batches (200 files or 5 s, each file whole in a savepoint) and `orchestrant-docs index`
+    prints a progress line on stderr (2026-11-17); it takes `--max-file-mb` (2026-11-28). Lowering its 256 MiB default
+    changes a documented status and is the owner's call.
 
 - **Recorded probe, llguidance on the hub's tiny GenAI model (ai-fleet clause 12).** GenAI 0.17.0 in
   `:latest` (index `7d4d4129`) ACCEPTS the tiny model's byte-level tokenizer: `set_guidance("json_schema", ...)`
@@ -72,7 +75,7 @@
   `CUDAExecutionProvider`, a root variable, `libonnxruntime_providers_cuda.so`) and takes the path MIGraphX takes.
 
 - [ ] **Stale frames are reported but not yet measured on a camera** (M, ★★). Steps 1 and 2 are done (2026-11-15):
-  one `LatestSlot` behind `FrameCapture` and `FletViewer`, and the GStreamer backend counts delivered and dropped
+  a `LatestSlot` behind the Flet viewer's frames, and the GStreamer backend counts delivered and dropped
   frames and stamps each one, so `yolo-monitor`'s session summary prints `Frame age at read: p50, p95` and `Dropped
   frames: N of M the camera delivered` (OpenCV: `not counted by this backend`, as it has no reader thread). Left,
   only if the numbers show stale frames: run `yolo-monitor --no-display` for 10 s on a camera no service holds
@@ -117,7 +120,7 @@
   Python-to-Rust binding) was reversed by the owner on 2026-11-30: OmniAccelerANT's devices and tasks come through
   OxidANT's `kataglyphis_py_bridge` and this repository's `native/` PyO3 crate, since OxidANT has no Cargo features.
   D10's costs are the item above. Left:
-  the fourth stream reader goes as the item above says, which needs a live run before and after. The ORT-profile
+  the fourth stream reader goes as *The rest of the lab's copied wire logic* says, which needs a live run before and after. The ORT-profile
   counter is the hub's since 2026-11-23 (hub CON289; 3abd84e, ce48210), and `orchestrant-stream` went on 2026-11-21
   (D11).
 
@@ -125,8 +128,8 @@
 
 The top 5 of `logs/code-quality/queue.md` (`bash scripts/linux/quality-report.sh`), leaving out `doc-dupes-hub.allow`, which the owner keeps in every AGENTS.md; re-sync when it moves.
 
-- [ ] `file-size.allow:16` budget 3059 (allow_budget_total)
-- [ ] `file-size.allow:17` budget 2490 (allow_budget_total)
-- [ ] `file-size.allow:18` budget 1759 (allow_budget_total)
-- [ ] `file-size.allow:15` budget 1377 (allow_budget_total)
-- [ ] `file-size.allow:19` budget 1195 (allow_budget_total)
+- [ ] `file-size.allow:16` budget 2797, `benchmarks/bench_coding.py` (allow_budget_total)
+- [ ] `file-size.allow:17` budget 2490, `benchmarks/bench_tasks.py` (allow_budget_total)
+- [ ] `file-size.allow:18` budget 1746, `benchmarks/bench_tools.py` (allow_budget_total)
+- [ ] `file-size.allow:15` budget 1444, `benchmarks/bench_agent.py` (allow_budget_total)
+- [ ] `file-size.allow:19` budget 1207, `benchmarks/tests/test_bench_agent.py` (allow_budget_total)

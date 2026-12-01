@@ -56,6 +56,9 @@ orchestrant-bench speed --backend chain-genai --stream --prompts 10
 `orchestrant-chat` streams the answer to stdout and the figures to stderr. Without `--prompt` each
 stdin line is one turn of a single conversation. `--seed N`, `--json-schema FILE` and `--stop TEXT`
 (repeatable) set the options above.
+`--engine auto|python|oxidant` (default `auto`) picks the engine as `yolo-monitor`'s does: oxidant,
+the same GenAI through OxidANT's Rust engine, where this build carries it, else onnxruntime-genai from
+Python ([overview.md](overview.md#yolo-monitor)).
 
 `orchestrant-serve` answers `GET /v1/models` and `POST /v1/chat/completions`, whole or as a
 server-sent stream with `stream_options.include_usage`. Each answer carries a `timings` object with
