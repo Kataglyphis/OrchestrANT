@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-01 — tool calls replay the hub's contract (CON308)
+
+- `orchestrant/benchmark/answers.py` reads tool calls: a whole answer's in order, a stream's deltas joined by index,
+  and a call without a name raises. Before, `read_stream` dropped every call. `test_tool_calls_contract.py` replays
+  the hub's `shared/contracts/openai-tool-calls.json` (hub at `b8de1516`).
+- `geniex_toolcall_shim.py` reads Qwen3's JSON form, `<tool_call>{"name": …, "arguments": …}</tool_call>`, beside the
+  coder form, and replays the file's template cases; every whole answer it re-streams reads back call for call.
+
 ## 2026-12-01 — the amd package's Rust engine loads the wheel's ORT
 
 - The amd bundle's `capi` also holds the MIGraphX plugin's core `libonnxruntime.so.1`, which sorts first, so

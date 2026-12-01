@@ -1140,6 +1140,8 @@ python3 geniex_toolcall_shim.py --upstream http://localhost:18184 --port 18190
 # then point the agent's provider at 18190
 ```
 
+It reads Qwen3's JSON call form too.
+
 The shim translates the template into real `tool_calls` and sets `finish_reason`
 accordingly. It never invents a call from markdown code fences: a model that writes a
 bash fence (```` ```bash ````) is not requesting execution, and guessing there runs

@@ -3,8 +3,11 @@
 import json
 import os
 import sys
+from pathlib import Path
 
 import pytest
+
+from orchestrant.benchmark.answers import read_stream
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -195,3 +198,43 @@ class TestThinking:
     def test_an_unclosed_opening_tag_is_left_alone(self):
         # Still open: deleting to the end would throw the answer away with it.
         assert shim.strip_thinking("answer <think>a") == "answer <think>a"
+
+
+# The hub's tool-call contract (ANTfrastructure CON308): the shim reads templates and re-streams answers.
+CONTRACT = json.loads(
+    (
+        Path(__file__).resolve().parents[2]
+        / "third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json"
+    ).read_text(encoding="utf-8")
+)
+WHOLE = [c for c in CONTRACT["answers"] if "error" not in c["expect"]]
+
+
+class TestSharedToolCallContract:
+    @pytest.mark.parametrize(
+        "case", CONTRACT["template"], ids=[c["name"] for c in CONTRACT["template"]]
+    )
+    def test_every_template_case_reads_as_the_hub_file_says(self, case):
+        text, calls = shim.parse_tool_calls(case["text"])
+        got = [
+            {
+                "id": c["id"],
+                "name": c["function"]["name"],
+                "arguments": json.loads(c["function"]["arguments"]),
+            }
+            for c in calls
+        ]
+        assert {"text": text, "tool_calls": got} == case["expect"]
+
+    @pytest.mark.parametrize("case", WHOLE, ids=[c["name"] for c in WHOLE])
+    def test_the_rendered_stream_keeps_every_call_of_a_shared_answer(self, case):
+        # The stream a client asked for must carry what the whole answer did, call for call.
+        sse = shim.as_sse(shim.convert_response(json.loads(case["body"])))
+        reply = read_stream(sse.splitlines())
+        assert reply.tool_calls == case["expect"]["tool_calls"]
+        assert reply.content == case["expect"]["text"]
+        assert reply.finish_reason == case["expect"]["finish"]
+
+    def test_the_file_still_holds_its_template_cases(self):
+        assert len(CONTRACT["template"]) >= 5
+        assert len(WHOLE) >= 5

@@ -9,7 +9,7 @@ README.md | long-share | 13.0
 README.md | ids-per-k | 1.0
 README.md | bold-per-k | 7.0
 benchmarks/README.md | avg-sentence | 23.6
-benchmarks/README.md | long-share | 26.5
+benchmarks/README.md | long-share | 26.4
 benchmarks/README.md | ids-per-k | 1.5
 benchmarks/README.md | bold-per-k | 9.3
 benchmarks/benchmark_results/2026-09-07-benchdocs-probe/regrade-notes.md | avg-sentence | 18.5

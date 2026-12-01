@@ -130,6 +130,40 @@ class Reply:
         self.first_token_at: float | None = None
         self.first_answer_at: float | None = None  # first visible answer token
         self.chunks = 0
+        self._calls: dict[int, dict[str, Any]] = {}
+
+    @property
+    def tool_calls(self) -> list[dict[str, Any]]:
+        """The calls received so far, each {id, name, arguments}, in the server's index order."""
+        return [dict(self._calls[i]) for i in sorted(self._calls)]
+
+    def add_call(self, position: int, piece: object) -> None:
+        """Join one call or call delta into the call at its `index`, else at `position` (ANTfrastructure CON308)."""
+        if not isinstance(piece, dict):
+            msg = f"a tool call that is not an object: {json.dumps(piece)[:200]}"
+            raise TypeError(msg)
+        index = piece.get("index", position)
+        call = self._calls.setdefault(
+            index, {"id": None, "name": None, "arguments": ""}
+        )
+        function = piece.get("function") or {}
+        if not isinstance(function, dict):
+            msg = f"a tool call whose function is not an object: {json.dumps(piece)[:200]}"
+            raise TypeError(msg)
+        call["id"] = call["id"] or piece.get("id")
+        call["name"] = call["name"] or function.get("name")
+        arguments = function.get("arguments")
+        if arguments is not None:
+            call["arguments"] += (
+                arguments if isinstance(arguments, str) else json.dumps(arguments)
+            )
+
+    def check_calls(self) -> None:
+        """Raise on a call whose name never arrived: run as nothing, it would silently drop the call."""
+        for call in self._calls.values():
+            if not isinstance(call["name"], str) or not call["name"]:
+                msg = f"a tool call with no name: {json.dumps(call)[:200]}"
+                raise RuntimeError(msg)
 
     @property
     def content(self) -> str:
@@ -203,8 +237,12 @@ def read_stream(
         if not choices:
             continue
         reply.finish_reason = choices[0].get("finish_reason") or reply.finish_reason
-        answer, thought = delta_pieces(choices[0].get("delta") or {})
+        delta = choices[0].get("delta") or {}
+        answer, thought = delta_pieces(delta)
         reply.add(answer, thought, clock())
+        for position, piece in enumerate(delta.get("tool_calls") or []):
+            reply.add_call(position, piece)
+    reply.check_calls()
     return reply
 
 
@@ -218,7 +256,13 @@ def from_body(body: object) -> Reply:
         raise RuntimeError(msg)
     reply = Reply()
     choice = (body.get("choices") or [{}])[0]
-    reply.add(*delta_pieces(choice.get("message") or {}))
+    message = choice.get("message") or {}
+    reply.add(*delta_pieces(message))
+    for position, call in enumerate(message.get("tool_calls") or []):
+        reply.add_call(
+            position, dict(call, index=position) if isinstance(call, dict) else call
+        )
+    reply.check_calls()
     # A whole body is no streamed chunk: counted as one, a reply without usage read as "1 token (estimated)".
     reply.chunks = 0
     reply.finish_reason = choice.get("finish_reason")
