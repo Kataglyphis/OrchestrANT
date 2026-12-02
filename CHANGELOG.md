@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-02 — the linux/x64 bundle passes again on today's image (hub `edeb9307`)
+
+- The hub moves from `93750af2` to `edeb9307` (4 commits). At `93750af2` the hub's `python-app-bundle.sh`
+  refused the image's DNNL EP, whose `libdnnl.so.3` only an image built after hub CON191 carries; `edeb9307` allows
+  it to stay unresolved until then.
+
 ## 2026-12-02 — Flet 1.1.4, the release the image's `flet build apk` uses (hub CON321)
 
 - `flet[desktop]`, `flet-web` and the benchmark viewer jobs' `--with "flet=="` move from 1.0.5 to 1.1.4 with the
