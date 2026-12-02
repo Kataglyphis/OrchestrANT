@@ -222,7 +222,7 @@ pytorch-cpu = [
   "torch==2.14.1; platform_machine != 'riscv64'",
   "torchvision==0.29.1; platform_machine != 'riscv64'",
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.14.1 ; platform_machine == \"riscv64\"",
-  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.1 ; platform_machine == \"riscv64\""
+  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # CUDA 13.0: the cu130 index ships Linux/Windows wheels only, hence the darwin exclusion.
 pytorch-cu130 = [
@@ -230,7 +230,7 @@ pytorch-cu130 = [
   "torch==2.14.1; platform_machine != 'riscv64' and sys_platform != 'darwin'",
   "torchvision==0.29.1; platform_machine != 'riscv64' and sys_platform != 'darwin'",
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.14.1 ; platform_machine == \"riscv64\"",
-  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.1 ; platform_machine == \"riscv64\""
+  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # ROCm 10: no torch 2.14 is built against it, so wheels come from pytorch.org's rocm7.14 line.
 pytorch-rocm10 = [
@@ -268,7 +268,7 @@ pytorch-rocm10 = [
   "rocm-sdk-device-gfx1201; sys_platform == 'linux' and platform_machine != 'riscv64'",
   "rocm-sdk-device-gfx1250; sys_platform == 'linux' and platform_machine != 'riscv64'",
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.14.1 ; platform_machine == \"riscv64\"",
-  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.1 ; platform_machine == \"riscv64\""
+  "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # Your own wheels via --find-links: no [tool.uv.sources] entry on purpose, so a local wheel wins; riscv64 keeps the extra empty (a git source would shadow one).
 pytorch-custom = [
