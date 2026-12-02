@@ -47,16 +47,14 @@
 
 - [ ] **AMD's MIGraphX plugin has not run on a card** (S, ★★★). Hub CON231 step 2. Since hub `ffdbcf1c` the ROCm image
   has no in-tree MIGraphX provider, and `--device migraphx` registers AMD's module `libmigraphx-ep.so`
-  (`docs/source/getting-started.md` § AMD's MIGraphX plugin). No AMD package of that form has been built, and nothing
-  here has run with AMD's module: the build host is arm64 without an AMD GPU and the ROCm image is x64 only. Under WSL
+  (`docs/source/getting-started.md` § AMD's MIGraphX plugin). The hosted `gpu-lin` inventory builds an unverified AMD
+  candidate of that form and its self-test passes without a card (it accepts AMD's HIP error 100 where `/dev/kfd` is
+  missing, hub c9e6e8574; green on ea00cd3), but nothing has run inference with AMD's module: the build host is arm64
+  without an AMD GPU and hosted runners have none. Under WSL
   on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so this takes native Linux: the owner runs it
   under Ubuntu on that machine. Done when a package built from `:latest-rocm` passes `compare_detector_parity.py`
   against the CPU and `orchestrant-smoke --ort-profile migraphx --verify-default` counts model operators on
   `MIGraphX`; the hub's `docs/gpu-artifact-receipts.md` has the commands. What is most likely to stop the first run:
-  - The hub's bundle gate requires `MIGraphX` in the self-test's `registered_plugin_eps`, and the hub also says AMD's
-    registration fails without a GPU (HIP error 100). If that holds, the hosted AMD build is red at the gate and only
-    a builder with a card passes; the report's `plugin_ep_errors` then gives the reason. AMD's registration without a
-    card was not run.
   - Three things read in AMD's source and never observed: the session and the profile say `MIGraphX`, `device_id` is
     the only option needed, and the N-th device offered is HIP device N.
   - The hub's `shared/python/verify_ort_profile.py` expects `MIGraphX` for `--device migraphx` since hub 366b8259,
@@ -102,7 +100,7 @@
   (`determinism.determinism_extra`). Left: `benchmarks/bench_coding_stream.py:19-41` is a fourth stream reader. Last, as one
   batch: `bench_coding.ask` on `answers.read_stream` and `bench_coding_stream.py` removed, with a live run before and
   after as Phase 4b did. Done when a source test holds SSE parsing and `urlopen` to `client.py` and `answers.py`, with
-  a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py:251-253`, `geniex_toolcall_shim.py`). Shared
+  a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py`'s `_get_json`, `geniex_toolcall_shim.py`). Shared
   flags and one ranking table are left out: cosmetic.
 
 - [ ] **OxidANT's Rust engine: what is not yet proven** (M, ★★★; owner 2026-11-30). `--engine auto`, the default,
