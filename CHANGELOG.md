@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-02 — Flet 1.1.4, the release the image's `flet build apk` uses (hub CON321)
+
+- `flet[desktop]`, `flet-web` and the benchmark viewer jobs' `--with "flet=="` move from 1.0.5 to 1.1.4 with the
+  hub's `FLET_VERSION`, so the app's Python side matches the Flutter client in an APK the image builds. The lock
+  moved only the three Flet packages (`uv lock --upgrade-package`, Python 3.14 in the CI image); the rest of its
+  diff is uv's marker form. In the CI image on 3.15 the frontend, viewer, YOLO CLI and thread-safety suites pass
+  (108 passed, 5 skipped).
+- The hub moves from `b8de1516` to `93750af2` (32 commits).
+
 ## 2026-12-01 — tool calls replay the hub's contract (CON308)
 
 - `orchestrant/benchmark/answers.py` reads tool calls: a whole answer's in order, a stream's deltas joined by index,
