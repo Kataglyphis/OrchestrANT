@@ -4,10 +4,10 @@ AGENTS.md | long-share | 8.7
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 6.6
 AGENTS.md | words | 2994
-README.md | avg-sentence | 18.0
-README.md | long-share | 13.0
-README.md | ids-per-k | 1.0
-README.md | bold-per-k | 7.0
+README.md | avg-sentence | 14.9
+README.md | long-share | 0.0
+README.md | ids-per-k | 0.0
+README.md | bold-per-k | 5.0
 benchmarks/README.md | avg-sentence | 23.6
 benchmarks/README.md | long-share | 26.4
 benchmarks/README.md | ids-per-k | 1.5

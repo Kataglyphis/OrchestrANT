@@ -24,41 +24,20 @@
 OrchestrANT is the family's Python AI package and its LLM benchmark lab. The `orchestrant`
 package orchestrates AI workloads: camera pipelines, detection with `yolo-monitor`,
 and system and GPU metrics. Beside it live the lab (`benchmarks/` and the `orchestrant-bench`
-runner), the Flet viewer for its results, and the template a new Python AI project copies its
-`uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring from. The four stay in one
-repository by owner decision (2026-09-15).
-
-Dependency updates: run `bash scripts/linux/renovate-local.sh` to report, `--apply --dry-run` to plan,
-and `--apply` to update. A real apply initializes a missing pinned hub and follows each direct
-submodule's remote default branch. CI checks the wrapper and config; see
-[the shared Renovate guide](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/dependency-updates.md).
-Torch/vision updates require the accepted hub pair to be pinned and committed first.
+runner) and the Flet viewer for its results. It is also the template a new Python AI project copies
+its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring from. The four stay in one
+repository by owner decision.
 
 ## Highlights
 
 - **Installable packages with their own Python**: MSI, MSIX and zip for Windows x64/arm64; `.deb`, AppImage and
-  tarball for Linux x86_64/arm64, with the model's locked licence and notice, and a third-party notice for every
-  bundled component, checked in each package.
-- **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, and on CUDA or DirectML where ONNX Runtime
-  provides them; `--device migraphx` goes through AMD's plugin provider on Linux, which has not run on a card yet;
-  `--self-test` needs no camera; `--engine` picks OxidANT's Rust engine or Python's
-  ([overview](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md#yolo-monitor)).
+  tarball for Linux x86_64/arm64. Each carries the model's licence and a checked notice for every bundled component.
+- **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, CUDA, DirectML or AMD's MIGraphX, through
+  OxidANT's Rust engine or Python's; `--self-test` needs no camera.
 - **`orchestrant-bench`** measures throughput, time-to-first-token, decode rate and correctness of any OpenAI-compatible endpoint.
 - **GPU monitoring for two vendors** through one `GPUProbe`: NVML for NVIDIA, ADL or amdgpu sysfs for AMD.
-- **Windows DirectML candidate**: run the on-request `Windows x64 DirectML candidate` workflow for packages built with
-  the registry's NVIDIA and AMD images. The optional GPU profiles need self-hosted Windows runners labelled
-  `directml-gpu-nvidia` and `directml-gpu-amd`; a candidate built without them has not been hardware-tested.
 - **The shipped wheels compile every module with Cython**; the free-threaded wheel runs them with the GIL off.
 - **Static analysis is a gate**: ruff, ty, bandit, vulture and codespell fail CI on any finding.
-
-## GPU package candidates
-
-The on-demand [Linux GPU inventory](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/linux-gpu-inventory.yml) and
-[Windows DirectML](https://github.com/Kataglyphis/OrchestrANT/actions/workflows/windows-directml.yml) workflows build
-unverified NVIDIA and AMD candidates, not release packages; download them from a run's **Artifacts** (sign-in
-required).
-They need matching host GPU drivers; formats, inputs and the checks still open:
-[getting started](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#windows-directml-candidate).
 
 ## Quick start
 
@@ -77,7 +56,9 @@ The packages, the library install, a camera, the tests and the development setup
 | Topic | Read |
 | --- | --- |
 | Packages, library, demos, tests, development | [getting-started.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md) |
-| The package, `yolo-monitor`, the model and the extras | [overview.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md) |
+| The package, `yolo-monitor`, the model | [overview.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md#yolo-monitor) |
+| GPU package candidates | [Getting started](https://orchestr-ant-ion.jonasheinle.de/getting-started.html#windows-directml-candidate) |
+| Renovate | [getting-started.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#development-setup) |
 | Language models: the `orchestrant-*` CLIs | [language-models.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/language-models.md) |
 | `orchestrant-bench`, the LLM endpoint runner | [benchmark.rst](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/benchmark.rst) |
 | System and GPU monitoring | [monitoring.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/monitoring.md) |
@@ -88,6 +69,7 @@ The packages, the library install, a camera, the tests and the development setup
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
 | Windows stage reuse test, submodule checkout | [Tests](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#tests) |
 | Rules for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md) |
+| Known work | [BACKLOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/BACKLOG.md) |
 | Changes | [CHANGELOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/CHANGELOG.md) |
 
 ## Contributing and contact
