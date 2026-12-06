@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-05 — the README keeps to the family's README rule
+
+- The README is one paragraph, six highlights, quick start and the documentation table again. The Renovate
+  paragraph and the *GPU package candidates* section leave it: `docs/source/getting-started.md` already held both,
+  and the table links them, `BACKLOG.md` and the docs site's candidate section. The DirectML highlight, a procedure,
+  goes the same way.
+
 ## 2026-12-02 — the linux/x64 bundle passes again on today's image (hub `edeb9307`)
 
 - The hub moves from `93750af2` to `edeb9307` (4 commits). At `93750af2` the hub's `python-app-bundle.sh`
