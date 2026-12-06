@@ -1,6 +1,7 @@
 """verify() runs the repository a model edited as a coding candidate runs: in sandbox.launch."""
 
 import os
+import platform
 import shutil
 import sys
 
@@ -76,6 +77,7 @@ def test_the_self_test_rows_hold(capsys):
     assert len(rows) == 3 and all(ln.split()[-1] == "OK" for ln in rows), rows
 
 
+@pytest.mark.skipif(platform.machine() == "riscv64", reason="the riscv64 image's clang cannot link a CMake test (no -lgcc_s_asneeded); ANTfrastructure#276")
 def test_a_failed_cmake_step_names_its_reason():
     # The step's log goes to a file; without its tail the verdict was empty and the riscv64 leg unreadable.
     task = next(t for t in ba.TASKS if t["name"] == "fix_cmake_link")
