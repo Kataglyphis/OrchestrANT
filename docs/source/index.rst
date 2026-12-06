@@ -1,6 +1,50 @@
 OrchestrANT Documentation
 ==============================
 
+.. rst-class:: hero-section
+
+The family's Python AI package and its LLM benchmark lab: camera pipelines, detection and system
+metrics, and the template a new Python AI project copies its setup from.
+
+.. grid:: 2
+   :gutter: 2
+
+   .. grid-item-card:: Getting started
+      :link: getting-started
+      :link-type: doc
+
+      Install a package or the source, then run the tests and the static analysis.
+
+   .. grid-item-card:: Overview
+      :link: overview
+      :link-type: doc
+
+      What the package, the lab and the viewer each do, and how the repository is laid out.
+
+   .. grid-item-card:: LLM endpoint benchmarking
+      :link: benchmark
+      :link-type: doc
+
+      Run the benchmark lab against an endpoint and read its results.
+
+   .. grid-item-card:: Language models
+      :link: language-models
+      :link-type: doc
+
+      The models the lab measures, and how each is served.
+
+   .. grid-item-card:: System monitoring
+      :link: monitoring
+      :link-type: doc
+
+      System and GPU metrics, and their plots.
+
+   .. grid-item-card:: Development and CI
+      :link: development
+      :link-type: doc
+
+      Development notes, and the lanes CI runs (see also :doc:`ci`).
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents
