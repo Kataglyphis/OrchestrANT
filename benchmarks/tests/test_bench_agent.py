@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import platform
 import shutil
 import stat
 import subprocess
@@ -21,6 +22,9 @@ if sys.platform == "win32":
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import bench_agent as ba
+
+RISCV64 = platform.machine() == "riscv64"
+RISCV64_LINK = "the riscv64 image's clang cannot link a CMake test (no -lgcc_s_asneeded); ANTfrastructure#276"
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
@@ -147,6 +151,8 @@ class TestVerification:
     @pytest.mark.parametrize("task", ba.TASKS, ids=lambda t: t["name"])
     def test_reference_solution_passes(self, task):
         _skip_without_tools(task)
+        if RISCV64 and task["name"] == "fix_cmake_link":
+            pytest.skip(RISCV64_LINK)
         ws, _ = solved_workspace(task["name"])
         try:
             passed, detail = ba.verify(ws, task)
@@ -540,6 +546,7 @@ class TestEventSummary:
 
 
 class TestCli:
+    @pytest.mark.skipif(RISCV64, reason=RISCV64_LINK)
     def test_self_test_passes(self):
         # What makes every report row readable: fixtures red-then-green, cheats refused.
         r = subprocess.run(
