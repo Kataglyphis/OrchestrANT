@@ -34,7 +34,7 @@ jobs:
     services:
       ollama:
         # Digest-pinned for a hermetic run; bump by re-resolving the digest on purpose.
-        image: ollama/ollama@sha256:20d1bbfbabe1c97ba4b16301f08a20d8484bcf77047742a3cb71c613d8e12d0b
+        image: ollama/ollama@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
         ports:
           - 11434:11434
     steps:
