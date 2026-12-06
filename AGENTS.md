@@ -174,6 +174,8 @@ The why and the detail: [`docs/source/development.md`](docs/source/development.m
 
 ## 5. Build, run, test
 
+Prefer local runs: [how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first).
+
 Console scripts (`pyproject.toml`): `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`,
 `orchestrant-chat`, `orchestrant-serve`, `orchestrant-text` and `orchestrant-docs`.
 
