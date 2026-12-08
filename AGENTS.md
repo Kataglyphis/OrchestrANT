@@ -143,7 +143,7 @@ The why and the detail: [`docs/source/development.md`](docs/source/development.m
   `scripts/windows/python-ci.psd1`.
 - `WORKSPACE_ROOT` is pinned by `antfrastructure_exec`; a wrapper that stops going through it loses
   the export silently ([`shared/linux/templates/README.md`](third_party/ANTfrastructure/shared/linux/templates/README.md)).
-- The torch backend is an extra (`pytorch-cpu`, `pytorch-cu130`, `pytorch-rocm10`, `pytorch-custom`),
+- The torch backend is an extra (`pytorch-cpu`, `pytorch-cu134`, `pytorch-rocm10`, `pytorch-custom`),
   pinned equal to the hub's `PYTORCH_VERSION` / `TORCHVISION_VERSION`: a torch bump starts in `versions.env`.
 - riscv64 is a `[tool.uv] environments` entry; every other row adds `platform_machine != 'riscv64'`.
   `uv sync` refuses an unlisted platform.
@@ -180,7 +180,7 @@ Console scripts (`pyproject.toml`): `yolo-monitor`, `orchestrant-smoke`, `orches
 `orchestrant-chat`, `orchestrant-serve`, `orchestrant-text` and `orchestrant-docs`.
 
 ```bash
-uv sync --extra pytorch-cpu          # or pytorch-cu130 / pytorch-rocm10 / pytorch-custom
+uv sync --extra pytorch-cpu          # or pytorch-cu134 / pytorch-rocm10 / pytorch-custom
 
 bash scripts/linux/ci_tests.sh           # pytest + coverage; CI legs fail below 60 %
 uv run pytest bench/                     # gates Linux x64; hot-path timings; ORCHESTRANT_BENCH_JSON names the report
