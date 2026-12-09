@@ -53,43 +53,63 @@ require_all_texts = true
 
 [[component]]
 name = "PCRE2 10.46 (Ubuntu image)"
-license = "BSD-3-Clause WITH PCRE2-exception"
+license = "BSD-3-Clause WITH PCRE2-exception (Owner zu prüfen)"
 source = "https://github.com/PCRE2Project/pcre2/tree/pcre2-10.46 and https://launchpad.net/ubuntu/+source/pcre2"
 files = ["runtime/lib/libpcre2-8.so.0"]
 text = ["licenses/pcre2-10.46-LICENSE.txt", "licenses/pcre2-10.46-COPYRIGHT.txt"]
 require_all_texts = true
+archive = "https://archive.ubuntu.com/ubuntu/pool/main/p/pcre2/libpcre2-8-0_10.46-1ubuntu0.1_amd64.deb"
+archive_sha256 = "44ebbeb6493eacffbc460ca71446959ba86a00b2e23515e4cfb1a5cc317d6672"
+archive_member = "usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.14.0"
+archive_texts = { "licenses/pcre2-10.46-COPYRIGHT.txt" = "usr/share/doc/libpcre2-8-0/copyright" }
 
 [[component]]
 name = "libICE 1.1.1 (Ubuntu libice6 2:1.1.1-1build1)"
-license = "X11"
+license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
 source = "http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libice"
 files = ["runtime/lib/libICE.so.6"]
 text = ["licenses/libice-1.1.1-COPYRIGHT.txt"]
 require_all_texts = true
+archive = "https://archive.ubuntu.com/ubuntu/pool/main/libi/libice/libice6_1.1.1-1build1_amd64.deb"
+archive_sha256 = "d755a3f99a4895165703aad60ff15cf931e04da41b35facb15393d7d4b2c0242"
+archive_member = "usr/lib/x86_64-linux-gnu/libICE.so.6.3.0"
+archive_texts = { "licenses/libice-1.1.1-COPYRIGHT.txt" = "usr/share/doc/libice6/copyright" }
 
 [[component]]
 name = "libSM 1.2.6 (Ubuntu libsm6 2:1.2.6-1build1)"
-license = "X11"
+license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
 source = "https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libsm"
 files = ["runtime/lib/libSM.so.6"]
 text = ["licenses/libsm-1.2.6-COPYRIGHT.txt"]
 require_all_texts = true
+archive = "https://archive.ubuntu.com/ubuntu/pool/main/libs/libsm/libsm6_1.2.6-1build1_amd64.deb"
+archive_sha256 = "8f0d18029ed6918c8a422c8108d5efe6bc3a0e264dc65844b47132aad426536c"
+archive_member = "usr/lib/x86_64-linux-gnu/libSM.so.6.0.1"
+archive_texts = { "licenses/libsm-1.2.6-COPYRIGHT.txt" = "usr/share/doc/libsm6/copyright" }
 
 [[component]]
 name = "libX11 1.8.13 (Ubuntu libx11-6 2:1.8.13-1ubuntu0.1)"
-license = "MIT, X11 and other permissive notices"
+license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung (Kopf: MIT, MIT/X11)"
 source = "https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libx11"
 files = ["runtime/lib/libX11.so.6"]
 text = ["licenses/libx11-1.8.13-COPYRIGHT.txt"]
 require_all_texts = true
+archive = "https://archive.ubuntu.com/ubuntu/pool/main/libx/libx11/libx11-6_1.8.13-1ubuntu0.1_amd64.deb"
+archive_sha256 = "495363a728a03c9a9eee73439ec15a6ea78d6ec544a696c2e97dc5f3559547ae"
+archive_member = "usr/lib/x86_64-linux-gnu/libX11.so.6.4.0"
+archive_texts = { "licenses/libx11-1.8.13-COPYRIGHT.txt" = "usr/share/doc/libx11-6/copyright" }
 
 [[component]]
 name = "libXext 1.3.4 (Ubuntu libxext6 2:1.3.4-1build3)"
-license = "MIT, X11 and other permissive notices"
+license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
 source = "http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libxext"
 files = ["runtime/lib/libXext.so.6"]
 text = ["licenses/libxext-1.3.4-COPYRIGHT.txt"]
 require_all_texts = true
+archive = "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxext/libxext6_1.3.4-1build3_amd64.deb"
+archive_sha256 = "b867ba9daa9437ba3f18cba9646d9e3db55e5197bd4feb53184b1414c05210ca"
+archive_member = "usr/lib/x86_64-linux-gnu/libXext.so.6.4.0"
+archive_texts = { "licenses/libxext-1.3.4-COPYRIGHT.txt" = "usr/share/doc/libxext6/copyright" }
 
 [[component]]
 name = "CPython"
