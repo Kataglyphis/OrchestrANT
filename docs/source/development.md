@@ -14,7 +14,7 @@ The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without 
 riscv64 git `opencv-python` (4.13) on win32.
 
 The model is fetched, never tracked. `resources/models/models.lock` pins the `.onnx`, its LICENSE
-and its NOTICE in OxidANT's format and entries. The hub's `linux/scripts/lib/fetch-data-lock.py` is
+and its NOTICE in OxidANT's format and entries. The hub's `third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py` is
 the only way in. A checkout has no model until it runs, so every packaging entry point runs it
 first: `ci_packaging.sh`, the hub's Windows driver (`DataLocks` in `scripts/windows/python-ci.psd1`)
 and `Build-WindowsArm64.ps1`. The two Windows ones use the interpreter `Find-UvPython` resolves.
@@ -73,15 +73,15 @@ and `BANDIT_EXCLUDES`. The last two stay equal to `ExtraPaths` and `BanditExclud
 
 ## Torch and the platforms
 
-The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--extra pytorch-cu130`
-(CUDA 13.0, Linux and Windows wheels only, hence the darwin exclusion), `--extra pytorch-rocm10`, or
+The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--extra pytorch-cu134`
+(CUDA 13.4, Linux and Windows wheels only, hence the darwin exclusion), `--extra pytorch-rocm10`, or
 `--extra pytorch-custom` with `--find-links` at your own wheelhouse.
 
-- All of them pin `torch==2.14.1` and `torchvision==0.29.1`, equal to the hub's `PYTORCH_VERSION` and
+- All of them pin `torch==2.15.0` and `torchvision==0.29.2`, equal to the hub's `PYTORCH_VERSION` and
   `TORCHVISION_VERSION`. The hub's image force-installs those over this lock, and the consumer-pins
   gate fails when they differ, so a torch bump starts in `versions.env`.
 - `pytorch-rocm10` is for ROCm 10 systems but takes pytorch.org's `rocm7.14` wheel line, as the hub's
-  Linux ROCm image does. No published torch 2.14 wheel is built against ROCm 10. That wheel pulls
+  Linux ROCm image does. No published torch wheel is built against ROCm 10. That wheel pulls
   `rocm[device-all,libraries]`, whose packages the extra lists only so `[tool.uv.sources]` can route
   them: uv ignores sources on transitive dependencies.
 - riscv64 is a `[tool.uv] environments` entry. Every other row adds `platform_machine != 'riscv64'`,
@@ -114,7 +114,7 @@ After `setup.py` cythonizes, each `.py` under `orchestrant/` has its `.c` beside
 keeps out of git. Tooling that globs the package directory must not treat them as source.
 
 `pythonpath = ["."]` in `pyproject.toml` is load-bearing. The `pytest` console script does not put the
-repo root on `sys.path`, and a `tests/__init__.py` would clash with `benchmarks/tests` as the `tests`
+repo root on `sys.path`, and a `tests/__init__` would clash with `benchmarks/tests` as the `tests`
 package.
 
 ## Flet
@@ -152,7 +152,7 @@ first, so `gpu_index=0` is the discrete GPU on an APU and dGPU host.
 The `model` of `geniex-npu`, `geniex-gpu` and `geniex-cpu-9b` in the hub's `backends.json` is what
 `--backend` measures and what the gateway pins for its lanes. A gitlink bump can move one, so compare
 reports by the `model` they recorded, not by the backend name. Change a lane's model in the hub's
-`linux/llm-stack/backends.json`, never here: push it there, then bump the gitlink.
+`third_party/ANTfrastructure/linux/llm-stack/backends.json`, never here: push it there, then bump the gitlink.
 
 `Start-GeniexServers.ps1` warms each lane by compute name: the models of `geniex-npu` and `geniex-gpu`,
 but the 4B of `geniex-cpu` on the CPU lane. The gateway's `agent` lane (`geniex-cpu-9b`) therefore needs

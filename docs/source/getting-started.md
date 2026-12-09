@@ -171,7 +171,7 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime since hub commit
 
 - **Where the module is looked for.** `$ORT_AMDGPU_EP_ROOT/lib/libmigraphx-ep.so` when the
   variable is not empty; a root without the module fails, it never falls back. With the variable
-  empty, `onnxruntime/capi/libmigraphx-ep.so` beside the loaded ONNX Runtime, where the hub's builder
+  empty, `libmigraphx-ep.so` beside the loaded ONNX Runtime, where the hub's builder
   puts it in an AMD package. The policy is the hub's `orchestrant/ort_plugin_eps.py`.
 - **Registration.** The module is registered once per process under the name `MIGraphX`
   (`orchestrant/yolo/plugin_ep.py`); a registration another library of the process made is used. AMD's module takes that name as its provider name, so the
@@ -199,7 +199,7 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime since hub commit
   it as `licenses/onnxruntime-ep-amdgpu-*`; `packaging/native-license-provenance.md` names the
   source of each. The tracked `THIRD-PARTY-NOTICES.txt` still describes the AMD package of the
   old form and is generated again from the first package that carries the module.
-- **The hub's profile checker.** `shared/python/verify_ort_profile.py` expects the provider
+- **The hub's profile checker.** `third_party/ANTfrastructure/shared/python/verify_ort_profile.py` expects the provider
   `MIGraphX` for `--device migraphx`; no trace from a card has been checked with it.
 
 ## Install the Python library

@@ -84,10 +84,10 @@ is one the other consumers never get.
 
 | Wrapper | Upstream driver (under `third_party/ANTfrastructure/linux/scripts/`) |
 | --- | --- |
-| `ci_tests.sh` | `02-toolchain/python/ci_tests.sh` |
-| `ci_static_analysis.sh` | `02-toolchain/python/ci_static_analysis.sh` |
-| `ci_build_docs.sh` | `02-toolchain/python/ci_build_docs.sh` |
-| `ci_packaging.sh` | `lib/fetch-data-lock.py` over `resources/models/models.lock`, then `02-toolchain/python/ci_packaging.sh`, then `02-toolchain/python/test-free-threaded-wheel.sh` |
+| `ci_tests.sh` | `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_tests.sh` |
+| `ci_static_analysis.sh` | `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_static_analysis.sh` |
+| `ci_build_docs.sh` | `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_build_docs.sh` |
+| `ci_packaging.sh` | `third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py` over `resources/models/models.lock`, then `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_packaging.sh`, then `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/test-free-threaded-wheel.sh` |
 | `run-lint-gates.sh` | `run-lint-gates.sh` (passes this repo's root) |
 | `ci-image-ref.sh` | `ci-image-ref.sh` |
 | `renovate-local.sh` | `renovate-local.sh` (passes this repo's root) |
@@ -114,7 +114,7 @@ What the wrappers keep locally:
 ## The Windows lanes
 
 There are no local PowerShell modules and no local x64 build script. `python-ci-windows.yml` runs the hub's
-`windows/scripts/python/Invoke-PythonCiBuild.ps1`, which takes this repo's values from
+`third_party/ANTfrastructure/windows/scripts/python/Invoke-PythonCiBuild.ps1`, which takes this repo's values from
 `scripts/windows/python-ci.psd1`. `Build-WindowsArm64.ps1` imports the one hub module it calls,
 `WindowsPythonWheel.Common`. `Stage-Arm64Tests.ps1` adds `WindowsPythonApp.Common` for the free-threaded site.
 It calls `Initialize-PythonAppDirectory -Empty` before staging, so stale output and allocation errors cannot

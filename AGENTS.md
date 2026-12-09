@@ -16,12 +16,12 @@ what would be true in another project is linked in § 2, the rest is written out
 Four things in one repository, never split, with no code moving between them: the package for AI
 workload orchestration, the family's LLM benchmark lab, the template a new Python AI project starts
 from, and the Flet viewer for the lab's results ([`overview.md`](docs/source/overview.md)). It is Python, managed with `uv`; `requires-python`
-allows ≥ 3.12, but the lanes test only `PYTHON_VERSION` from the hub's `linux/scripts/01-core/versions.env`.
+allows ≥ 3.12, but the lanes test only `PYTHON_VERSION` from the hub's `third_party/ANTfrastructure/linux/scripts/01-core/versions.env`.
 
 | Path | What lives there |
 | --- | --- |
 | `orchestrant/` | The package: `pipeline/`, `yolo/`, `monitoring/`, `smoke/`, `benchmark/`, `genai/` (the GenAI engine behind `orchestrant-chat`, `-serve` and `-text`), `documents/` (`orchestrant-docs`) |
-| `orchestrant/yolo/` | `yolo-monitor`: `monitor.py` the entry point, `cli.py` its flags, `startup.py` the model, camera and viewer, `loop.py` the detection loop, `self_test.py` the install check, `core/detector.py` the one wiring of preprocess, run and decode |
+| `orchestrant/yolo/` | `yolo-monitor`: `monitor.py` the entry point, `cli.py` its flags, `startup.py` the model, camera and viewer, `loop.py` the detection loop, `self_test.py` the install check, `orchestrant/yolo/core/detector.py` the one wiring of preprocess, run and decode |
 | `orchestrant/benchmark/` | The LLM endpoint runner behind `orchestrant-bench` |
 | `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone: the CLI imports it, and suites that fake numpy import the CLI |
 | `orchestrant/oxidant.py` | `RustDetector` behind the monitor's `Detector`, `RustGenaiEngine` behind `GenaiEngine`. `--engine auto`, the default of `yolo-monitor` and `orchestrant-chat`, is oxidant wherever the build carries the module, else python with `engine_fallback`; `--engine python` keeps ONNX Runtime from Python |
@@ -32,7 +32,7 @@ allows ≥ 3.12, but the lanes test only `PYTHON_VERSION` from the hub's `linux/
 | `bench/` | The profiling demos and hot-path timings, not the lab |
 | `examples/` | Example scripts (`monitoring.py`), run from [`getting-started.md` § Demos](docs/source/getting-started.md#demos) |
 | `scripts/linux/` | Eight thin wrappers over hub drivers ([`docs/source/ci.md`](docs/source/ci.md#the-wrappers)): the four Python CI lanes, `run-lint-gates.sh`, `ci-image-ref.sh`, `renovate-local.sh` and `serve-stack.sh`. Beside them this repo's own `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
-| `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows build driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the `Resolve-BuildModule.ps1` bootstrap, `Invoke-Lint.ps1`, `Initialize-HubScript.ps1` (the dot-sourced prologue; callers set `$ErrorActionPreference = 'Stop'` first) and `tests/WindowsSuite.Fixture.psm1` |
+| `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows build driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the `Resolve-BuildModule.ps1` bootstrap, `Invoke-Lint.ps1`, `Initialize-HubScript.ps1` (the dot-sourced prologue; callers set `$ErrorActionPreference = 'Stop'` first) and `scripts/windows/tests/WindowsSuite.Fixture.psm1` |
 | `build_support/kataglyphis_wheel.py` | The hub-owned, manifest-checked wheel rewriter; `MANIFEST.in` keeps it in the sdist |
 | `resources/models/` | `models.lock` (ModelANT's DEIM-D-FINE-N with its LICENSE and NOTICE) and `llm.lock` (SmolLM2-135M), by SHA-256 and URL: [`resources/models/README.md`](resources/models/README.md) |
 | `docs/` | Sphinx documentation |
@@ -51,15 +51,15 @@ topic → owning document.
 
 | Topic | Where |
 | --- | --- |
-| Wiring this repo to ANTfrastructure — resolver, actions, libraries | `docs/adopting-in-a-new-project.md` |
-| Linux container builds | `docs/linux-build-basics.md` |
-| Running Linux containers on a Windows host | `docs/rancher-desktop-linux-containers.md` |
-| The Windows image, its entrypoint and known traps | `docs/windows-builds.md` |
-| Bind mount vs tar-pipe, Dev Drive filter setup, container reuse | `docs/windows-container-build-performance.md` |
-| Which CI lanes run when, `[ci <lane>]` in a commit message, and the release on a push to `main` | [`docs/branch-and-release-strategy.md`](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), `docs/ci-build-triggers.md` |
+| Wiring this repo to ANTfrastructure — resolver, actions, libraries | `third_party/ANTfrastructure/docs/adopting-in-a-new-project.md` |
+| Linux container builds | `third_party/ANTfrastructure/docs/linux-build-basics.md` |
+| Running Linux containers on a Windows host | `third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md` |
+| The Windows image, its entrypoint and known traps | `third_party/ANTfrastructure/docs/windows-builds.md` |
+| Bind mount vs tar-pipe, Dev Drive filter setup, container reuse | `third_party/ANTfrastructure/docs/windows-container-build-performance.md` |
+| Which CI lanes run when, `[ci <lane>]` in a commit message, and the release on a push to `main` | [`third_party/ANTfrastructure/docs/branch-and-release-strategy.md`](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), `third_party/ANTfrastructure/docs/ci-build-triggers.md` |
 | Dependency upgrades — Renovate as a local CLI, and what `--apply` moves | `third_party/ANTfrastructure/docs/dependency-updates.md` |
-| Python CI lanes and the uv traps | [`docs/python-ci.md`](third_party/ANTfrastructure/docs/python-ci.md) |
-| The installable packages, `packaging/app.json`'s keys, how each is started in CI | [`docs/python-app-bundles.md`](third_party/ANTfrastructure/docs/python-app-bundles.md) |
+| Python CI lanes and the uv traps | [`third_party/ANTfrastructure/docs/python-ci.md`](third_party/ANTfrastructure/docs/python-ci.md) |
+| The installable packages, `packaging/app.json`'s keys, how each is started in CI | [`third_party/ANTfrastructure/docs/python-app-bundles.md`](third_party/ANTfrastructure/docs/python-app-bundles.md) |
 | The five shell-safety bug classes | `third_party/ANTfrastructure/AGENTS.md` § *Shell safety conventions* |
 | Code comments: one line, only the why; API docs short; gated | `third_party/ANTfrastructure/AGENTS.md` § *Comments: one line, only the why* |
 | Searching the tree: `rg`, not `grep -r` | `third_party/ANTfrastructure/AGENTS.md` § *Searching the tree: ripgrep (`rg`)* |
@@ -77,7 +77,7 @@ topic → owning document.
 - `scripts/windows/Resolve-BuildModule.ps1` and `scripts/linux/lib/antfrastructure.sh` find the
   submodule, so they cannot live upstream. Both are copies of the hub's templates: re-copy them after an
   upstream change, never edit them here
-  ([`shared/config/README.md`](third_party/ANTfrastructure/shared/config/README.md#the-template-trees-are-owners-too)).
+  ([`third_party/ANTfrastructure/shared/config/README.md`](third_party/ANTfrastructure/shared/config/README.md#the-template-trees-are-owners-too)).
 - No local PowerShell modules, no local x64 build script:
   [`python-ci.md` § *The Windows build driver*](third_party/ANTfrastructure/docs/python-ci.md#the-windows-build-driver).
 - On the Windows-on-ARM lab host § 5's `run-in-ci-image.sh` runs from WSL, on rootless `nerdctl`.
@@ -118,7 +118,7 @@ The why and the detail: [`docs/source/development.md`](docs/source/development.m
 - **One owner per fact.** The default model's file name lives only in `models.lock`: code calls
   `orchestrant.paths.default_model_name()`, `packaging/app.json` ships the lock through a `lock` data
   row. The COCO names live only in the synced `orchestrant/yolo/core/coco-classes.txt`; edit them in
-  the hub's `shared/config/coco-classes.txt`.
+  the hub's `third_party/ANTfrastructure/shared/config/coco-classes.txt`.
 - The model is fetched, never tracked, only through the hub's `fetch-data-lock.py`, and every
   packaging entry point fetches it first. A new model goes into ModelANT; only the lock moves here.
 - **`packaging/THIRD-PARTY-NOTICES.txt` is generated from built packages, never edited**; a native
@@ -142,13 +142,13 @@ The why and the detail: [`docs/source/development.md`](docs/source/development.m
   `BANDIT_EXCLUDES` in `ci_static_analysis.sh` equal to `ExtraPaths` and `BanditExcludes` in
   `scripts/windows/python-ci.psd1`.
 - `WORKSPACE_ROOT` is pinned by `antfrastructure_exec`; a wrapper that stops going through it loses
-  the export silently ([`shared/linux/templates/README.md`](third_party/ANTfrastructure/shared/linux/templates/README.md)).
-- The torch backend is an extra (`pytorch-cpu`, `pytorch-cu130`, `pytorch-rocm10`, `pytorch-custom`),
+  the export silently ([`third_party/ANTfrastructure/shared/linux/templates/README.md`](third_party/ANTfrastructure/shared/linux/templates/README.md)).
+- The torch backend is an extra (`pytorch-cpu`, `pytorch-cu134`, `pytorch-rocm10`, `pytorch-custom`),
   pinned equal to the hub's `PYTORCH_VERSION` / `TORCHVISION_VERSION`: a torch bump starts in `versions.env`.
 - riscv64 is a `[tool.uv] environments` entry; every other row adds `platform_machine != 'riscv64'`.
   `uv sync` refuses an unlisted platform.
 - The hub's images build this repo's `develop`, so a fix the image build needs goes to `develop` directly.
-- Change a lab lane's model in the hub's `linux/llm-stack/backends.json`, never here, and compare
+- Change a lab lane's model in the hub's `third_party/ANTfrastructure/linux/llm-stack/backends.json`, never here, and compare
   reports by the `model` they recorded, not the backend name ([development § The lab](docs/source/development.md#the-lab)).
 - Hold serving during a lab campaign: `bash scripts/linux/serve-stack.sh down` before a direct
   campaign and `up` after it.
@@ -166,7 +166,7 @@ The why and the detail: [`docs/source/development.md`](docs/source/development.m
   argument, and the viewer draws from a `page.run_thread` pump.
 - The packages have no Flet; `--ui auto` falls back to OpenCV's window.
 - Tooling that globs `orchestrant/` must not treat the Cython `.c` files as source.
-- `pythonpath = ["."]` in `pyproject.toml` is load-bearing; add no `tests/__init__.py`.
+- `pythonpath = ["."]` in `pyproject.toml` is load-bearing; add no `tests/__init__`.
 - The viewer's Flet is pinned exactly, in three places (the `frontend` extra, `uv.lock`,
   `benchmarks.yml`'s viewer job); a bump moves all three.
 - `flet-web` is left out on Windows, on purpose, until the CUDA and DirectML extras exclude Windows' `ARM64`.
@@ -180,7 +180,7 @@ Console scripts (`pyproject.toml`): `yolo-monitor`, `orchestrant-smoke`, `orches
 `orchestrant-chat`, `orchestrant-serve`, `orchestrant-text` and `orchestrant-docs`.
 
 ```bash
-uv sync --extra pytorch-cpu          # or pytorch-cu130 / pytorch-rocm10 / pytorch-custom
+uv sync --extra pytorch-cpu          # or pytorch-cu134 / pytorch-rocm10 / pytorch-custom
 
 bash scripts/linux/ci_tests.sh           # pytest + coverage; CI legs fail below 60 %
 uv run pytest bench/                     # gates Linux x64; hot-path timings; ORCHESTRANT_BENCH_JSON names the report
@@ -227,7 +227,7 @@ pwsh -NoProfile -File .\scripts\windows\Invoke-Lint.ps1
 or `--compare previous-develop` grades it (exit 0 ok, 1 regressed, 2 incomplete). A regressed verdict on
 develop is fixed or recorded in `BACKLOG.md` before new feature work. `--perf-host` grades two-cats and
 SmolLM2-135M latency against `perf/baseline-<cpu>.json`; it refuses a dirty tree, a loaded host or a
-running image chain, so run it as a `systemd-run --user` unit (hub `docs/fleet-health.md` § perf-host).
+running image chain, so run it as a `systemd-run --user` unit (hub `third_party/ANTfrastructure/docs/fleet-health.md` § perf-host).
 
 **Language models** ([`language-models.md`](docs/source/language-models.md)): `seed`, `json_schema` and
 `stop` must reach GenAI. Schema tests assert `json_schema_unsupported` where GenAI lacks llguidance, never
