@@ -56,7 +56,7 @@ Commands
    `Details <https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md#how-fast-is-it-once-the-context-is-deep-orchestrant-bench-depth>`__.
 
 Endpoints are named in the serving stack's registry (ANTfrastructure's
-``linux/llm-stack/backends.json``):
+``third_party/ANTfrastructure/linux/llm-stack/backends.json``):
 `resolution order and lookup <https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md#backends>`__.
 A report taken through the llm-stack gateway (a ``lab-*`` backend):
 `Through the gateway <https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md#through-the-gateway-lab--backends>`__.
