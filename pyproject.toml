@@ -232,41 +232,11 @@ pytorch-cu134 = [
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
-# ROCm 10: no torch build targets it, so wheels come from pytorch.org's rocm7.14 line.
+# ROCm 10.2: no index carries it; wheels come from our own build via --find-links (see pytorch-custom).
 pytorch-rocm10 = [
   "captum; platform_machine != 'riscv64'",
   "torch==2.15.0; sys_platform == 'linux' and platform_machine != 'riscv64'",
   "torchvision==0.29.2; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "triton-rocm; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  # Listed only so [tool.uv.sources] can route them: uv ignores sources on transitive dependencies.
-  "rocm[device-all,libraries]; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-core; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-libraries; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx908; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx90a; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx942; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx950; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1010; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1011; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1012; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1030; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1031; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1032; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1033; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1034; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1035; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1036; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1100; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1101; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1102; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1103; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1150; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1151; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1152; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1153; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1200; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1201; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "rocm-sdk-device-gfx1250; sys_platform == 'linux' and platform_machine != 'riscv64'",
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
@@ -448,6 +418,8 @@ unused-ignore-comment = "ignore"
 
 # uv: one PyTorch index per extra keeps CPU/CUDA/ROCm installs mutually exclusive
 [tool.uv]
+# opencv-python's git build uses skbuild's CMaker, which scikit-build 1.0 removed
+build-constraint-dependencies = ["scikit-build<1.0"]
 # A lower bound, not the hub's pin: lock revision 5 (first written by uv 0.12.22) is read by every uv of lock version 1; 0.11.3 syncs it --locked.
 required-version = ">=0.11.3"
 # riscv64 is a real environment: its torch/torchvision come from git sources, so the lock covers it.
@@ -531,45 +503,11 @@ conflicts = [
 torch = [
   { index = "pytorch-cpu", extra = "pytorch-cpu", marker = "platform_machine != 'riscv64'" },
   { index = "pytorch-cu134", extra = "pytorch-cu134", marker = "platform_machine != 'riscv64'" },
-  { index = "pytorch-rocm714", extra = "pytorch-rocm10", marker = "platform_machine != 'riscv64'" },
 ]
 torchvision = [
   { index = "pytorch-cpu", extra = "pytorch-cpu", marker = "platform_machine != 'riscv64'" },
   { index = "pytorch-cu134", extra = "pytorch-cu134", marker = "platform_machine != 'riscv64'" },
-  { index = "pytorch-rocm714", extra = "pytorch-rocm10", marker = "platform_machine != 'riscv64'" },
 ]
-"triton-rocm" = [
-  { index = "pytorch-rocm714", extra = "pytorch-rocm10", marker = "platform_machine != 'riscv64' and sys_platform == 'linux'" },
-]
-# torch 2.15.0+rocm7.14's ROCm runtime (see the pytorch-rocm10 extra).
-rocm = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-core = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-libraries = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx908 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx90a = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx942 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx950 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1010 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1011 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1012 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1030 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1031 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1032 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1033 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1034 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1035 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1036 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1100 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1101 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1102 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1103 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1150 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1151 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1152 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1153 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1200 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1201 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
-rocm-sdk-device-gfx1250 = { index = "pytorch-rocm714", extra = "pytorch-rocm10" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -579,11 +517,6 @@ explicit = true
 [[tool.uv.index]]
 name = "pytorch-cu134"
 url = "https://download.pytorch.org/whl/cu134"
-explicit = true
-
-[[tool.uv.index]]
-name = "pytorch-rocm714"
-url = "https://download.pytorch.org/whl/rocm7.14"
 explicit = true
 
 [tool.uv.extra-build-variables]
