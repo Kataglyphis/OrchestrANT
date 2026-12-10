@@ -80,10 +80,10 @@ The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--e
 - All of them pin `torch==2.15.0` and `torchvision==0.29.2`, equal to the hub's `PYTORCH_VERSION` and
   `TORCHVISION_VERSION`. The hub's image force-installs those over this lock, and the consumer-pins
   gate fails when they differ, so a torch bump starts in `versions.env`.
-- `pytorch-rocm10` is for ROCm 10 systems but takes pytorch.org's `rocm7.14` wheel line, as the hub's
-  Linux ROCm image does. No published torch wheel is built against ROCm 10. That wheel pulls
-  `rocm[device-all,libraries]`, whose packages the extra lists only so `[tool.uv.sources]` can route
-  them: uv ignores sources on transitive dependencies.
+- `pytorch-rocm10` is for ROCm 10.2 systems. No index carries a torch wheel built against ROCm 10, so the
+  extra has no index: its wheels come from our own build through `--find-links`, as `pytorch-custom` does.
+  It lists no ROCm runtime packages: on PyPI, `rocm` and `rocm-sdk-*` hold one 0.1.0 release each and
+  `triton-rocm` holds 3.0.0rc1, none of them the ROCm runtime.
 - riscv64 is a `[tool.uv] environments` entry. Every other row adds `platform_machine != 'riscv64'`,
   or `uv lock` forks win32 and darwin into riscv64 and fails on `onnxruntime-directml`. Torch comes from
   the git sources there, and `pytorch-custom` is empty there on purpose.
