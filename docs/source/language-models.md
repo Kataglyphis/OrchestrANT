@@ -2,7 +2,7 @@
 
 `orchestrant/genai/` runs a GenAI model directory on the chain's ONNX Runtime GenAI wheel and follows
 the family's text contract,
-[ANTfrastructure's `docs/language-ai.md` § The text contract](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/language-ai.md#the-text-contract):
+[ANTfrastructure's `third_party/ANTfrastructure/docs/language-ai.md` § The text contract](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/language-ai.md#the-text-contract):
 messages in, decoded pieces out as they are generated, a cancel from any thread, and the speed figures.
 `orchestrant-chat` and `orchestrant-serve` sit on it, and `orchestrant-bench` measures the second like any
 other endpoint. `orchestrant-text`, `orchestrant-docs` and `yolo-monitor --describe` use it for

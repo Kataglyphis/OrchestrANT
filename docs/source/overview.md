@@ -70,7 +70,7 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
   the CPUs this process may use but one, at most 8, because ORT's own count ignores the affinity mask
   and is slower on this small model. The CPUs it may use are the affinity mask capped by the smallest
   cgroup v2 `cpu.max` quota from its own cgroup up to the root (`orchestrant/cpus.py`, the hub's
-  `shared/contracts/usable-cpus.json`); the describe engine's text rule counts the same CPUs. `0` keeps ORT's choice; a negative or non-integer value is
+  `third_party/ANTfrastructure/shared/contracts/usable-cpus.json`); the describe engine's text rule counts the same CPUs. `0` keeps ORT's choice; a negative or non-integer value is
   refused before any session is created. `quality-report.sh --perf-host` measures both.
 - **`yolo-monitor --self-test`** loads the model, runs one inference on a blank
   frame and prints a JSON report with the runtime's available providers and the
@@ -158,7 +158,7 @@ The heavy dependencies are extras, chosen at install time:
 - `app` — exactly what `yolo-monitor` imports beyond the core (numpy, OpenCV,
   ONNX Runtime); the packaged app's lean set, so it excludes every `ml-ai*`
   extra, which brings its own OpenCV and ONNX Runtime
-- `pytorch-cpu` / `pytorch-cu130` / `pytorch-rocm10` / `pytorch-custom` — one
+- `pytorch-cpu` / `pytorch-cu134` / `pytorch-rocm10` / `pytorch-custom` — one
   torch backend, mutually exclusive (`pytorch-custom` takes your own wheelhouse
   via `--find-links`; `pytorch-rocm10` was `pytorch-rocm71` up to v0.0.28)
 - `ml-ai` / `ml-ai-webgpu` / `ml-ai-nvidia` / `ml-ai-rocm` — ONNX Runtime for

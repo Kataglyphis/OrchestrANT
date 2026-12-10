@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-08 — consumer pins follow versions.env; torch 2.15.0 for cp315 (#624, #626)
+
+- The hub's `consumer pins` gate passes again. `pyproject.toml` takes the hub's values: torch and the riscv64
+  `pytorch.git` tag at `v2.15.0`, torchvision and the riscv64 `vision.git` tag at `v0.29.2`, and the CUDA extra
+  moves from `pytorch-cu130` to `pytorch-cu134` (the hub's `PYTORCH_CUDA_INDEX`). `uv.lock` is relocked with
+  uv 0.13.13 (the hub's `UV_VERSION`) in the family image, through the hub's `uv-lock-in-image.sh`.
+- The Python 3.15 venv needs a cp315 torch wheel. torch 2.14.1 has none on PyPI. torch 2.15.0 has one there, and on
+  the pytorch.org cpu, cu134 and rocm7.14 lines. torchvision 0.29.2 ships `py3-none` wheels, so it installs on 3.15
+  too. The hub's pins already name these versions and are unchanged.
+
 ## 2026-12-05 — the README keeps to the family's README rule
 
 - The README is one paragraph, six highlights, quick start and the documentation table again. The Renovate
