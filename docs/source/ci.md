@@ -77,7 +77,7 @@ Wilson interval and the sign test. The `amd.*` recipes hold the MIGraphX rules b
 
 ## The wrappers
 
-Eight scripts in `scripts/linux/` are wrappers, not implementations. Each sources
+Nine scripts in `scripts/linux/` are wrappers, not implementations. Each sources
 `scripts/linux/lib/antfrastructure.sh` and calls `antfrastructure_exec` into the submodule;
 `renovate-local.sh` calls `antfrastructure_renovate_exec`. Change behaviour upstream: a fix made in a wrapper
 is one the other consumers never get.
@@ -88,6 +88,7 @@ is one the other consumers never get.
 | `ci_static_analysis.sh` | `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_static_analysis.sh` |
 | `ci_build_docs.sh` | `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_build_docs.sh` |
 | `ci_packaging.sh` | `third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py` over `resources/models/models.lock`, then `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_packaging.sh`, then `third_party/ANTfrastructure/linux/scripts/02-toolchain/python/test-free-threaded-wheel.sh` |
+| `run-in-container.sh` | `run-in-ci-image.sh` (this repo's uv cache and sccache volumes) |
 | `run-lint-gates.sh` | `run-lint-gates.sh` (passes this repo's root) |
 | `ci-image-ref.sh` | `ci-image-ref.sh` |
 | `renovate-local.sh` | `renovate-local.sh` (passes this repo's root) |
@@ -104,6 +105,11 @@ What the wrappers keep locally:
   is on once every module is imported. The step skips where the driver builds no twin. Its knobs are
   `[tool.antfrastructure.free-threaded-wheel-tests]` in `pyproject.toml`. The Windows x64 build and the
   `windows-11-arm` stage (`wheel-tests-ft.cmd`) read them too.
+- `ci_packaging.sh` defaults `PYTHON_BUILD_COMPILER_CACHE` to `on` and `CC`/`CXX` to clang, so the packaging's
+  C compiles go through sccache, under the
+  [two-level standard](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/sccache-standard.md).
+- `ci_tests.sh`, `ci_static_analysis.sh` and `ci_packaging.sh` refuse a host run: start them through
+  `run-in-container.sh`.
 - `ci_static_analysis.sh` keeps only the exports of the AGENTS.md pitfalls.
 - `serve-stack.sh` keeps the directory of the pinned tools prompt (`benchmarks/prompts/`), which the hub's
   gateway renderer cannot know. It passes `LLM_BACKENDS` on as the registry to render, so the gateway and the

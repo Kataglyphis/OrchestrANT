@@ -31,7 +31,7 @@ allows ≥ 3.12, but the lanes test only `PYTHON_VERSION` from the hub's `third_
 | `frontend/` | The Flet benchmark viewer (the `frontend` extra), `python -m frontend.frontend [--web]` from the root |
 | `bench/` | The profiling demos and hot-path timings, not the lab |
 | `examples/` | Example scripts (`monitoring.py`), run from [`getting-started.md` § Demos](docs/source/getting-started.md#demos) |
-| `scripts/linux/` | Eight thin wrappers over hub drivers ([`docs/source/ci.md`](docs/source/ci.md#the-wrappers)): the four Python CI lanes, `run-lint-gates.sh`, `ci-image-ref.sh`, `renovate-local.sh` and `serve-stack.sh`. Beside them this repo's own `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
+| `scripts/linux/` | Nine thin wrappers over hub drivers ([`docs/source/ci.md`](docs/source/ci.md#the-wrappers)): the four Python CI lanes, `run-in-container.sh`, `run-lint-gates.sh`, `ci-image-ref.sh`, `renovate-local.sh` and `serve-stack.sh`. Beside them this repo's own `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
 | `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows build driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the `Resolve-BuildModule.ps1` bootstrap, `Invoke-Lint.ps1`, `Initialize-HubScript.ps1` (the dot-sourced prologue; callers set `$ErrorActionPreference = 'Stop'` first) and `scripts/windows/tests/WindowsSuite.Fixture.psm1` |
 | `build_support/kataglyphis_wheel.py` | The hub-owned, manifest-checked wheel rewriter; `MANIFEST.in` keeps it in the sdist |
 | `resources/models/` | `models.lock` (ModelANT's DEIM-D-FINE-N with its LICENSE and NOTICE) and `llm.lock` (SmolLM2-135M), by SHA-256 and URL: [`resources/models/README.md`](resources/models/README.md) |
@@ -52,7 +52,7 @@ topic → owning document.
 | Topic | Where |
 | --- | --- |
 | Wiring this repo to ANTfrastructure — resolver, actions, libraries | `third_party/ANTfrastructure/docs/adopting-in-a-new-project.md` |
-| Linux container builds | `third_party/ANTfrastructure/docs/linux-build-basics.md` |
+| Linux container builds; local runs with both sccache levels | `third_party/ANTfrastructure/docs/linux-build-basics.md`, [`sccache-standard.md`](third_party/ANTfrastructure/docs/sccache-standard.md) |
 | Running Linux containers on a Windows host | `third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md` |
 | The Windows image, its entrypoint and known traps | `third_party/ANTfrastructure/docs/windows-builds.md` |
 | Bind mount vs tar-pipe, Dev Drive filter setup, container reuse | `third_party/ANTfrastructure/docs/windows-container-build-performance.md` |
@@ -80,7 +80,7 @@ topic → owning document.
   ([`third_party/ANTfrastructure/shared/config/README.md`](third_party/ANTfrastructure/shared/config/README.md#the-template-trees-are-owners-too)).
 - No local PowerShell modules, no local x64 build script:
   [`python-ci.md` § *The Windows build driver*](third_party/ANTfrastructure/docs/python-ci.md#the-windows-build-driver).
-- On the Windows-on-ARM lab host § 5's `run-in-ci-image.sh` runs from WSL, on rootless `nerdctl`.
+- On the Windows-on-ARM lab host § 5's `run-in-container.sh` runs from WSL, on rootless `nerdctl`.
 
 ## 3. Critical invariant: submodule pins
 
@@ -180,21 +180,17 @@ Console scripts (`pyproject.toml`): `yolo-monitor`, `orchestrant-smoke`, `orches
 `orchestrant-chat`, `orchestrant-serve`, `orchestrant-text` and `orchestrant-docs`.
 
 ```bash
-uv sync --extra pytorch-cpu          # or pytorch-cu134 / pytorch-rocm10 / pytorch-custom
-
-bash scripts/linux/ci_tests.sh           # pytest + coverage; CI legs fail below 60 %
-uv run pytest bench/                     # gates Linux x64; hot-path timings; ORCHESTRANT_BENCH_JSON names the report
-bash scripts/linux/ci_static_analysis.sh # lint + type check (GATING: exits 1 on any finding)
-bash scripts/linux/ci_build_docs.sh      # Sphinx
-bash scripts/linux/ci_packaging.sh       # wheel + sdist
+# In the CI image with both sccache levels (third_party/ANTfrastructure/docs/sccache-standard.md); a host run is refused.
+c="bash scripts/linux/run-in-container.sh"
+$c bash scripts/linux/ci_tests.sh             # pytest + coverage; CI legs fail below 60 %
+$c uv run pytest bench/                       # gates Linux x64; hot-path timings; ORCHESTRANT_BENCH_JSON names the report
+$c bash scripts/linux/ci_static_analysis.sh   # lint + type check (GATING: exits 1 on any finding)
+$c bash scripts/linux/ci_build_docs.sh        # Sphinx
+$c bash scripts/linux/ci_packaging.sh         # wheel + sdist
 
 # The wrapper passes --ratchets unconditionally, lint-gates.yml passes ratchets: true: one aggregator.
-bash scripts/linux/run-lint-gates.sh     # the hub's gates, plus ratchets and agents drift
-bash scripts/linux/tests/test-quality-ratchets.sh  # only the size and complexity ratchets
-
-# The Linux test step by hand in the family CI image; the named volume keeps uv's cache.
-bash third_party/ANTfrastructure/linux/scripts/run-in-ci-image.sh . \
-  --volume orchestrant-uv-cache:/root/.cache/uv -- bash scripts/linux/ci_tests.sh
+$c bash scripts/linux/run-lint-gates.sh       # the hub's gates, plus ratchets and agents drift
+$c bash scripts/linux/tests/test-quality-ratchets.sh  # only the size and complexity ratchets
 bash scripts/linux/ci-image-ref.sh       # [--windows] for the Windows tag
 
 # The lab's gateway: APISIX in front of the GenieX lanes, from WSL (rootless nerdctl).
