@@ -17,6 +17,9 @@ setup_theme(
     myst_enable_extensions=["dollarmath", "amsmath", "colon_fence", "deflist"],
 )
 
+# The docs build copies README.md in; the start page says the same, so the copy is no page.
+exclude_patterns = ["README.md"]
+
 # The repository's own logo, in place of setup_theme()'s shared default.
 html_logo = "../../images/logo.svg"
 html_favicon = html_logo

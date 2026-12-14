@@ -12,9 +12,7 @@ request: `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` in a commit 
 
 A push to `main` releases the `VERSION.txt` version with every lane's `packages/`. `release.yml` calls the
 hub's `release-publish.yml`, which collects them with its `collect` options and tags `v<version>`.
-`gh workflow run release.yml --ref develop -f dry-run=true` collects and lists them and tags nothing. The
-release replaced pushed `v*` tags, whose lanes each attached their own files. A red lane then still left a
-release without its packages.
+`gh workflow run release.yml --ref develop -f dry-run=true` collects and lists them and tags nothing.
 
 ## The lanes
 
@@ -24,14 +22,22 @@ release without its packages.
 | `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
 | `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
-| `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict; a dispatch without `strict` only measures |
+| `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict (15 cyclomatic, 5 nesting, 80 lines per function: split a script, never raise a limit); a dispatch without `strict` only measures |
 | `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true` |
 | `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`) |
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
-| `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail |
+| `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail; `bash scripts/linux/tests/test-quality-ratchets.sh` runs the budgets alone |
 | `code-quality-report.yml` | `quality-report.sh` on every push and PR; uploads `code-quality-measurements` |
 | `security-audit.yml` | The hub's lockfile audit, below |
+| `submodule-pins.yml` | The hub's pin suite over `.gitmodules` and `third_party/` |
+| `python-static.yml` | The hub's strict Ruff and ty lane |
+| `python-refactor.yml` | An on-demand refactor preview; publishes nothing |
+| `renovate-entrypoint.yml` | Checks the Renovate wrapper and config; runs no upgrade |
+| `on-request.yml` | Starts the lanes a commit message's `[ci ...]` tokens name |
+| `release.yml` | A push to `main`: every lane, then `v<version>` |
+| `retry-disk-refusal.yml` | Re-runs one job refused for runner disk, below |
+| `linux-gpu-inventory.yml`, `windows-directml.yml` | Dispatch-only, unverified GPU and DirectML candidates ([getting started](getting-started.md#install-a-package)) |
 
 All but the benchmarks lane are configuration for ANTfrastructure's reusable workflows. The lab's offline
 suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.

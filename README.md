@@ -26,7 +26,7 @@ package orchestrates AI workloads: camera pipelines, detection with `yolo-monito
 and system and GPU metrics. Beside it live the lab (`benchmarks/` and the `orchestrant-bench`
 runner) and the Flet viewer for its results. It is also the template a new Python AI project copies
 its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring from. The four stay in one
-repository by owner decision.
+repository.
 
 ## Highlights
 
@@ -67,8 +67,8 @@ The packages, the library install, a camera, the tests and the development setup
 | Connecting a model to the NAS | [nas-document-ai.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/docs/nas-document-ai.md) |
 | The model weights and their lock | [resources/models/README.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/resources/models/README.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
-| Windows stage reuse test, submodule checkout | [Tests](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#tests) |
-| Rules for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md) |
+| CI lanes, wrappers and the Windows lanes | [ci.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/ci.md) |
+| Rules and commands for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/BACKLOG.md) |
 | Changes | [CHANGELOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/CHANGELOG.md) |
 
