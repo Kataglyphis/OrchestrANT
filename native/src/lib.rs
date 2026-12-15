@@ -168,6 +168,7 @@ mod text {
                 seed: seed.or(defaults.seed),
                 json_schema: json_schema.or(defaults.json_schema),
                 stop: stop.unwrap_or(defaults.stop),
+                ..defaults
             };
             py.detach(|| lock(&self.inner).start(&messages, &options))
                 .map_err(|e| failure(&e))
