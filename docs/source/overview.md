@@ -2,7 +2,7 @@
 
 ## Four things in one repository
 
-By owner decision (2026-09-15), with no split and no code moves:
+They stay together, with no split and no code moving between them:
 
 - **The package.** AI workload orchestration: camera pipelines, YOLO
   monitoring, and system/GPU metrics.
@@ -113,8 +113,8 @@ Downloads are kept by checksum in `$KATAGLYPHIS_MODEL_CACHE`, else `~/.cache/kat
 (shared with OxidANT's `fetch-models.sh`) or, on Windows,
 `%LOCALAPPDATA%\kataglyphis-models`. The packages ship all three files in
 `share/orchestrant/models/`, because Apache-2.0 asks for the NOTICE to travel
-with the model. The files, their shapes, and why it replaced Ultralytics YOLO26 on
-2026-10-17: [`resources/models/README.md`](https://github.com/Kataglyphis/OrchestrANT/blob/develop/resources/models/README.md).
+with the model. The files, their shapes, and why it replaced Ultralytics YOLO26:
+[`resources/models/README.md`](https://github.com/Kataglyphis/OrchestrANT/blob/develop/resources/models/README.md).
 
 The model's metadata asks for a plain resize to 640x640 (`kataglyphis.preprocess=stretch`),
 which `yolo-monitor` follows; any other model passed with `--model` (a YOLO export of your
@@ -160,7 +160,7 @@ The heavy dependencies are extras, chosen at install time:
   extra, which brings its own OpenCV and ONNX Runtime
 - `pytorch-cpu` / `pytorch-cu134` / `pytorch-rocm10` / `pytorch-custom` — one
   torch backend, mutually exclusive (`pytorch-custom` takes your own wheelhouse
-  via `--find-links`; `pytorch-rocm10` was `pytorch-rocm71` up to v0.0.28)
+  via `--find-links`)
 - `ml-ai` / `ml-ai-webgpu` / `ml-ai-nvidia` / `ml-ai-rocm` — ONNX Runtime for
   that backend plus OpenCV, scikit-learn, mlflow, optuna, IREE and LiteRT
 - `gpu` / `gpu-nvidia` / `gpu-directml` / `gpu-rocm` — the GPU execution
@@ -168,6 +168,28 @@ The heavy dependencies are extras, chosen at install time:
 - `frontend` — Flet, for the YOLO viewer (window and `--web`) and the benchmark viewer
 - `backend` — psycopg, the PostgreSQL driver; no module imports it yet
 - `test`, `docs`, `packaging`
+
+## Repository layout
+
+| Path | What lives there |
+| --- | --- |
+| `orchestrant/yolo/` | `yolo-monitor`: `monitor.py` the entry point, `cli.py` its flags, `startup.py` the model, camera and viewer, `loop.py` the detection loop, `self_test.py` the install check, `orchestrant/yolo/core/detector.py` the one wiring of preprocess, run and decode |
+| `orchestrant/benchmark/` | The LLM endpoint runner behind `orchestrant-bench` |
+| `orchestrant/genai/`, `orchestrant/documents/` | The GenAI engine behind `orchestrant-chat`, `-serve` and `-text`; `orchestrant-docs` |
+| `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone. The CLI imports it, and suites that fake numpy import the CLI |
+| `orchestrant/oxidant.py` | `RustDetector` behind the monitor's `Detector`, `RustGenaiEngine` behind `GenaiEngine`. `--engine auto`, the default of `yolo-monitor` and `orchestrant-chat`, is oxidant where the build carries the module, else python with `engine_fallback` |
+| `native/` | `orchestrant._oxidant`, the PyO3 module over OxidANT's `kataglyphis_py_bridge`, with its own `Cargo.lock`. Wheels build it when the submodule and cargo exist, except the arm64 cross wheel (`setup.py`). An editable sync builds it only with `ORCHESTRANT_OXIDANT=1`, which `ci_tests.sh` sets with `ORCHESTRANT_REQUIRE_OXIDANT=1` (off riscv64); `0` skips it |
+| `tests/` | `unit/`, `integration/` |
+| `benchmarks/` | The LLM benchmark lab: `bench_*.py`, `nas_census.py`, prompts, tracked results, `docs/` ([README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md)) |
+| `frontend/` | The Flet benchmark viewer (the `frontend` extra): `python -m frontend.frontend [--web]` from the root |
+| `bench/` | The profiling demos and hot-path timings, not the lab |
+| `examples/` | Example scripts, run as [getting started § Demos](getting-started.md#demos) shows |
+| `scripts/linux/` | The hub wrappers ([ci.md § The wrappers](ci.md#the-wrappers)), and this repo's `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
+| `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the DirectML candidate scripts, `Invoke-Lint.ps1` and `Initialize-HubScript.ps1`, the dot-sourced prologue (callers set `$ErrorActionPreference = 'Stop'` first) |
+| `build_support/kataglyphis_wheel.py` | The hub's manifest-checked wheel rewriter; `MANIFEST.in` keeps it in the sdist, so an isolated source build needs no submodule |
+| `resources/models/` | `models.lock` (ModelANT's DEIM-D-FINE-N with its LICENSE and NOTICE) and `llm.lock` (SmolLM2-135M), by SHA-256 and URL |
+| `*.allow` | The ratchets' freeze files. `doc-dupes-hub.allow` lists the passages a page must share with a hub page |
+| `third_party/OxidANT` | The Rust engine; its `crates/py_bridge` holds OmniAccelerANT's devices and tasks as plain Rust |
 
 ## References
 
