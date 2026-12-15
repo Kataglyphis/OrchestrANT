@@ -1,18 +1,5 @@
 # Getting started
 
-Package CI checks the ModelANT licence and notice in each built DEB, tarball, AppImage, ZIP, MSI and MSIX against the original texts pinned in `resources/models/models.lock`.
-Every package also carries `THIRD-PARTY-NOTICES.txt` at its root: each bundled open-source component, its license and where its original texts are inside the package. CI fails a package whose contents the notice does not match.
-
-For a package round, generate the notice from its four CPU archives and one archive for
-each GPU variant being shipped. CPU and GPU inventories have separate platform labels,
-and generation rejects duplicate labels. The Windows DirectML AMD and NVIDIA builds
-have distinct package names and inventory labels, so include both when generating the
-notice and check each finished ZIP independently.
-All variants carry the original NVIDIA CUDA 13.4 and cuDNN 9.27.0.42 license texts;
-the component inventory names them when an image's OpenCV closure includes those
-runtime libraries. The NVIDIA candidate checks the DLLs and texts against the image's
-matching SDKs before packaging.
-
 Two ways in: a ready-made package that carries its own Python, or the `orchestrant` library in
 an environment of your own. What the package, `yolo-monitor` and the extras are is
 [overview.md](overview.md); how to contribute to any of the family's repositories is
@@ -22,7 +9,7 @@ ANTfrastructure's [`repository-family.md`](https://github.com/Kataglyphis/ANTfra
 
 **Ready-made packages: no Python needed.** Every lane run builds them as CI artifacts, and every
 push to `main` publishes them as the `v<version>` GitHub release once every lane is green
-(`release.yml`, since 2026-10-16). Each one carries its own CPython, the locked dependencies,
+(`release.yml`). Each one carries its own CPython, the locked dependencies,
 ONNX Runtime and the detection model with its LICENSE and NOTICE, and CI starts each one once
 (`yolo-monitor --self-test`) before it ships. On a bare Ubuntu runner the Linux tarball also runs
 `--self-test --self-test-image two_cats.jpg`, whose report then carries what it found (`detected`, the
@@ -40,7 +27,7 @@ that golden:
 
 ### Windows DirectML candidate
 
-The on-request **Windows x64 DirectML candidate** workflow builds ZIP, MSI and MSIX packages
+The on-request Windows x64 DirectML candidate workflow builds ZIP, MSI and MSIX packages
 in the NVIDIA and AMD Windows x64 registry images and uploads distinct candidates. Both use
 the images' DirectML-capable ONNX Runtime. The build checks that the provider is present
 and runs the bundled model explicitly on CPU through the launcher, including when testing
@@ -67,7 +54,7 @@ workflow call, and neither promotes its outputs to a release:
 - **Uploads** carry the run-attempt number and are never overwritten; each check takes the
   package from its own attempt. Use **Re-run all jobs**: rerunning only failed or downstream
   jobs leaves the attempt without a package, and its checks fail rather than use an older
-  upload. Attempt names alone do not prove that every check saw the same bytes.
+  upload.
 - **`verify-gpu`** (default off). A hosted build does not prove GPU execution; this profiles
   on self-hosted Windows x64 runners labelled `directml-gpu-nvidia` and `directml-gpu-amd`,
   each with a matching physical adapter: explicit `directml`, the packaged defaults and
@@ -91,7 +78,7 @@ has the capture and comparison steps.
 
 ### Linux GPU inventory candidates
 
-The **Linux GPU inventory candidates** workflow uses the registry's
+The Linux GPU inventory candidates workflow uses the registry's
 NVIDIA image for x64 and arm64 and its ROCm image for x64. Its separately named
 `unverified-gpu-*` artifacts are for collecting package inventories; they are not
 release packages and have not been proven on GPU hardware. The packages need the
@@ -100,8 +87,6 @@ Package and test artifacts include the run-attempt number and are not overwritte
 The clean-host and optional GPU jobs require the package from their own attempt;
 choose **Re-run all jobs** so each candidate is rebuilt for that attempt. Rerunning only
 failed or downstream jobs can leave no package for that attempt and fails.
-This prevents a later attempt from replacing the package under the same name, but
-does not itself establish that every successful check used the same artifact.
 The inventory builds test the pinned GIL interpreter and skip free-threaded wheels;
 the separate CPU lanes retain their free-threaded checks.
 Each candidate's DEB, tarball and AppImage also run the packaged model with
@@ -141,10 +126,9 @@ For a Linux bundle, run `bin/orchestrant-smoke --ort-profile cuda` or
 another device. The JSON report gives the model, runtime and counts by provider; for
 `migraphx` the provider is `MIGraphX` and `plugin_module` is the bundle's module.
 
-**The Linux packages carry the image's glibc and the family's own GStreamer** (since
-2026-10-18), so they start on Debian 13 and Ubuntu 24.04 too, and CI installs and starts them on
-a bare `ubuntu-26.04` runner. Releases up to v0.0.32 still need glibc 2.43 (Ubuntu 26.04 or
-newer), which their bundled ONNX Runtime asks for. On Windows, OpenCV is the build without Media
+The Linux packages carry the image's glibc and the family's own GStreamer, so they start on
+Debian 13 and Ubuntu 24.04 too; CI installs and starts them on a bare `ubuntu-26.04` runner. Which
+release first did so: `CHANGELOG.md`. On Windows, OpenCV is the build without Media
 Foundation, so it also runs on Windows N and Server Core.
 
 The MSIX is signed with a test certificate, not a trusted publisher, so Windows
@@ -161,13 +145,11 @@ ANTfrastructure's
 
 ### AMD's MIGraphX plugin
 
-**Not proven on a card.** No line of this path has run with AMD's module: the build host is
-arm64 without an AMD GPU, and the ROCm image is x64 only. The tests run the real ONNX Runtime
-with no module, with a file that is no library and, in the arm64 image, with Qualcomm's plugin
-module under the name `MIGraphX`. The card proof is an open `BACKLOG.md` entry.
+Not proven on a card: the tests run the real ONNX Runtime with no module, with a file that is no
+library and with another vendor's plugin module under the name `MIGraphX`. The card proof is an open
+`BACKLOG.md` entry.
 
-The ROCm image has no MIGraphX provider built into ONNX Runtime since hub commit `ffdbcf1c`.
-`--device migraphx` loads AMD's plugin module `libmigraphx-ep.so` instead, on Linux only:
+The ROCm image has no MIGraphX provider built into ONNX Runtime. `--device migraphx` loads AMD's plugin module `libmigraphx-ep.so` instead, on Linux only:
 
 - **Where the module is looked for.** `$ORT_AMDGPU_EP_ROOT/lib/libmigraphx-ep.so` when the
   variable is not empty; a root without the module fails, it never falls back. With the variable
@@ -175,8 +157,7 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime since hub commit
   puts it in an AMD package. The policy is the hub's `orchestrant/ort_plugin_eps.py`.
 - **Registration.** The module is registered once per process under the name `MIGraphX`
   (`orchestrant/yolo/plugin_ep.py`); a registration another library of the process made is used. AMD's module takes that name as its provider name, so the
-  session's providers, the self-test report and ONNX Runtime profiles say `MIGraphX`, no longer
-  `MIGraphXExecutionProvider`. The device name on the command line stays `migraphx`.
+  session's providers, the self-test report and ONNX Runtime profiles say `MIGraphX`. The device name on the command line stays `migraphx`.
 - **Device.** The session gets one device, the one `--gpu` counts to among those the module
   offers, with the option `device_id` and no other: AMD's module fails on an option it does not
   list. The copy to the GPU described above runs before the registration, which calls HIP.
@@ -206,7 +187,7 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime since hub commit
 
 Three ways to use OrchestrANT as a library:
 
-1. **pip, from GitHub:**
+1. pip, from GitHub:
    ```bash
    pip install OrchestrANT@git+https://github.com/Kataglyphis/OrchestrANT
    ```
@@ -215,7 +196,7 @@ Three ways to use OrchestrANT as a library:
    pip install OrchestrANT@git+https://github.com/Kataglyphis/OrchestrANT@v0.0.1
    ```
 
-2. **From a clone:**
+2. From a clone:
    ```bash
    git clone --recurse-submodules https://github.com/Kataglyphis/OrchestrANT
    pip install .
@@ -235,8 +216,7 @@ The heavy dependencies are extras, chosen at install time: [overview.md § Extra
 
 `yolo-monitor --web` below is this repository's camera page. The Raspberry Pi camera's own live
 page is ObservANT's (OxidANT `crates/observant`, packaged by OmniAccelerANT as `omni-observant`),
-which also serves it to phones on the network; `orchestrant-stream` went for it on 2026-11-21
-(owner decision D11 of the oxidation review).
+which also serves it to phones on the network.
 
 ## Demos
 
@@ -253,7 +233,7 @@ extra) installs. `uv run --extra app yolo-monitor --self-test` is the check with
 ## Development setup
 
 A virtual environment on the pinned CPython, `PYTHON_VERSION` in
-`third_party/ANTfrastructure/linux/scripts/01-core/versions.env`; `requires-python` allows `>=3.11`,
+`third_party/ANTfrastructure/linux/scripts/01-core/versions.env`; `requires-python` allows `>=3.12`,
 but the lanes test the pin alone:
 
 ```bash
@@ -261,8 +241,10 @@ uv venv --python 3.15    # 3.15t for the free-threaded build
 ```
 
 `pyproject.toml` asks for uv 0.11.3 or newer (`[tool.uv] required-version`). An older uv stops with
-`Required uv version ... does not match the running version` before it reads `uv.lock`. 0.11.3 is the oldest
-release seen reading the lock, not a proven first one; the lanes run `UV_VERSION` from the same `versions.env`.
+`Required uv version ... does not match the running version` before it reads `uv.lock`. The lanes run
+`UV_VERSION` from the same `versions.env`.
+
+On the Windows-on-ARM lab host, `run-in-ci-image.sh` runs from WSL, on rootless `nerdctl`.
 
 The ruff configuration behind `pre-commit run`, the static-analysis gate, binary-only wheels and the tools are shared with
 WebDavClient: [ANTfrastructure `python-ci.md` § Working on a Python consumer locally](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-ci.md#working-on-a-python-consumer-locally).
@@ -273,8 +255,14 @@ options; the helper owns source/signature removal, compression and `RECORD` rege
 `MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Change the
 canonical helper in ANTfrastructure and refresh the copy rather than editing it locally.
 
-Dependency upgrades go through Renovate as a local CLI, never by hand: the commands are in
-[`AGENTS.md` § 5](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md#5-build-run-test).
+Dependency upgrades go through Renovate as a local CLI, never by hand:
+
+```bash
+bash scripts/linux/renovate-local.sh                           # what is behind, every manager
+bash scripts/linux/renovate-local.sh --managers pep621,regex   # pyproject pins and tagged Git lookups
+bash scripts/linux/renovate-local.sh --apply --dry-run         # the plan; --apply writes it
+```
+
 The copied wrapper initializes an absent pinned hub only for a real `--apply`; a report or
 `--apply --dry-run` needs that checkout initialized or an existing hub supplied explicitly.
 The driver updates the direct hub gitlink to its remote default branch tip regardless of its
@@ -285,13 +273,7 @@ the wheel pins and `uv.lock` only for the pair accepted by that pinned hub versi
 
 ## Tests
 
-The requested Windows x64 lane also runs `scripts/windows/tests/StageDirectoryReuse.Tests.ps1`
-through ANTfrastructure's Pester action. It checks that the arm64 test stage starts empty and
-fails when its output directory cannot be created. The shared
-`WindowsStageDirectory.Fixture.psm1` owns the AST and filesystem checks; this repo supplies
-its script, reset command and callback. Its job has a 20-minute timeout. Both Windows
-build checkouts initialize direct submodules only, so they do not descend through the
-ANTfrastructure/DocumANTation cycle.
+The Windows lanes' own tests: [ci.md § The Windows lanes](ci.md#the-windows-lanes).
 
 ```bash
 # In the CI image, with sccache's disk and S3 levels; ci_tests.sh refuses a host run.

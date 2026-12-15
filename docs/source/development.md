@@ -36,6 +36,11 @@ plus one per GPU variant shipped:
 python scripts/third_party_notices.py generate <those archives>
 ```
 
+CPU and GPU inventories have separate platform labels, and generation rejects a duplicate label. The
+Windows DirectML AMD and NVIDIA builds have distinct labels, so include both and check each ZIP on its own.
+Every variant carries the original NVIDIA CUDA and cuDNN licence texts, which the inventory names when an
+image's OpenCV closure includes those libraries.
+
 A native binary that no row of `packaging/third-party-native.toml` covers stops generation; add its
 component there with licence and source. A wheel without its own licence text gets the upstream text
 in `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also prove the

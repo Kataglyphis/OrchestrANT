@@ -3,8 +3,12 @@ OrchestrANT Documentation
 
 .. rst-class:: hero-section
 
-The family's Python AI package and its LLM benchmark lab: camera pipelines, detection and system
-metrics, and the template a new Python AI project copies its setup from.
+OrchestrANT is the family's Python AI package and its LLM benchmark lab: camera pipelines, detection
+with ``yolo-monitor``, system and GPU metrics, and language models on ONNX Runtime GenAI. It is also
+the template a new Python AI project copies its setup from.
+
+New here? :doc:`getting-started` installs a ready-made package or the library. The :doc:`overview`
+explains the four parts and the repository layout.
 
 .. grid:: 2
    :gutter: 2
@@ -47,9 +51,8 @@ metrics, and the template a new Python AI project copies its setup from.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents
+   :hidden:
 
-   README
    getting-started
    overview
    benchmark
@@ -75,13 +78,6 @@ View detailed test results for the image's Python, GIL and free-threaded:
 
 * `Test Report <_static/test_results/pytest-report.html>`_
 * `Free-threaded Test Report <_static/test_results/pytest-report-free-threaded.html>`_
-
-The test reports include:
-
-* Pass/fail status for each test
-* Test duration
-* Error messages and tracebacks
-* Test summary statistics
 
 Latest Markdown Test Report
 ---------------------------
