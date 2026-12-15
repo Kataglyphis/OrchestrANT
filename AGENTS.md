@@ -33,7 +33,7 @@ reuse the hub first, one-line why-comments, `rg`, PRs against `develop`, Renovat
 | Wiring this repo to the hub; the bootstrap copies | [adopting-in-a-new-project](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md), [shared config](third_party/ANTfrastructure/shared/config/README.md) |
 | Python CI lanes, the uv traps, the Windows build driver | [python-ci](third_party/ANTfrastructure/docs/python-ci.md) |
 | The installable packages and `packaging/app.json` | [python-app-bundles](third_party/ANTfrastructure/docs/python-app-bundles.md) |
-| Container builds | [Linux](third_party/ANTfrastructure/docs/linux-build-basics.md), [Linux on Windows](third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md), [Windows](third_party/ANTfrastructure/docs/windows-builds.md) |
+| Container builds | [Linux](third_party/ANTfrastructure/docs/linux-build-basics.md), [Linux on Windows](third_party/ANTfrastructure/docs/linux-containers-on-windows.md), [Windows](third_party/ANTfrastructure/docs/windows-builds.md) |
 | Branches, CI rounds, releases | [branch-and-release-strategy](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), [ci-build-triggers](third_party/ANTfrastructure/docs/ci-build-triggers.md) |
 | Dependency upgrades | [dependency-updates](third_party/ANTfrastructure/docs/dependency-updates.md) |
 
