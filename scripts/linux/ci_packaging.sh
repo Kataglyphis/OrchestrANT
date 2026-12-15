@@ -4,6 +4,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/antfrastructure.sh"
+source "${SCRIPT_DIR}/lib/container-guard.sh"
+require_container_run
+
+# The hub's cached build takes CC and CXX as single executables; setup.py defaults both to clang.
+export CC="${CC:-clang}" CXX="${CXX:-clang}"
+# The Cython and setuptools-rust compiles go through sccache with both levels: docs/source/ci.md#the-wrappers.
+export PYTHON_BUILD_COMPILER_CACHE="${PYTHON_BUILD_COMPILER_CACHE:-on}"
 
 # The packages ship the model, which no checkout tracks: fetched by checksum before the hub copies app.json's data.
 fetcher="$(antfrastructure_path linux/scripts/lib/fetch-data-lock.py)"

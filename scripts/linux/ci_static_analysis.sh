@@ -3,6 +3,8 @@
 set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/antfrastructure.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/container-guard.sh"
+require_container_run
 
 # Upstream derives it from the distribution name (OrchestrANT), which is not the module directory.
 export PACKAGE_NAME="${PACKAGE_NAME:-orchestrant}"

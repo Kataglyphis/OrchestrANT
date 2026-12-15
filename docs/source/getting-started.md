@@ -276,9 +276,9 @@ the wheel pins and `uv.lock` only for the pair accepted by that pinned hub versi
 The Windows lanes' own tests: [ci.md § The Windows lanes](ci.md#the-windows-lanes).
 
 ```bash
-uv sync --extra pytorch-cpu --extra test
-uv run pytest tests/unit
-bash scripts/linux/ci_tests.sh   # what the Linux lane runs: pytest + coverage
+# In the CI image, with sccache's disk and S3 levels; ci_tests.sh refuses a host run.
+bash scripts/linux/run-in-container.sh bash scripts/linux/ci_tests.sh   # what the Linux lane runs: pytest + coverage
+bash scripts/linux/run-in-container.sh uv run pytest tests/unit
 ```
 
 Each stable Linux test leg (x64 and arm64, GIL and free-threaded) fails below 60 % of package
@@ -301,8 +301,8 @@ The YOLOv8-shaped decode's time includes its 0.45-IoU overlap suppression (NMS);
 `[1, 300, 6]` rows are one per object and have none.
 
 ```bash
-uv run pytest bench/
-ORCHESTRANT_BENCH_JSON=/tmp/hot-paths.json uv run pytest bench/
+bash scripts/linux/run-in-container.sh uv run pytest bench/
+bash scripts/linux/run-in-container.sh env ORCHESTRANT_BENCH_JSON=logs/hot-paths.json uv run pytest bench/
 ```
 
 The report goes to `ORCHESTRANT_BENCH_JSON`, default
@@ -323,7 +323,7 @@ and present. Its session summary prints p50 and p95 of each, over the last 10,00
 ## Static analysis
 
 ```bash
-./scripts/linux/ci_static_analysis.sh > "ci_analysis_$(date +%Y%m%d_%H%M%S).log" 2>&1
+bash scripts/linux/run-in-container.sh bash scripts/linux/ci_static_analysis.sh > "ci_analysis_$(date +%Y%m%d_%H%M%S).log" 2>&1
 ```
 
 The CI gate on both lanes: `ruff check --no-fix`, `ruff format --check`, `ty`, `bandit`,

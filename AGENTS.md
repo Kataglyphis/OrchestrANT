@@ -97,7 +97,7 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 
 ## 5. Build, run, test
 
-"CI image" means `bash third_party/ANTfrastructure/linux/scripts/run-in-ci-image.sh . --volume orchestrant-uv-cache:/root/.cache/uv -- <command>`.
+"CI image" means `bash scripts/linux/run-in-container.sh <command>` ([sccache](third_party/ANTfrastructure/docs/sccache-standard.md)).
 
 | Task | Command | Runs in |
 | --- | --- | --- |

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-14 — local runs go through the CI image, with both sccache levels
+
+- `scripts/linux/run-in-container.sh` runs a command in the CI image through the hub's `run-in-ci-image.sh`, with
+  the `orchestrant-uv-cache` and `orchestrant-sccache` volumes. The runner adds the S3 level from the host's key
+  file, `RUSTC_WRAPPER` and `KATAGLYPHIS_IN_CONTAINER=1` by default.
+- `ci_tests.sh`, `ci_static_analysis.sh` and `ci_packaging.sh` refuse a host run (`scripts/linux/lib/container-guard.sh`,
+  tested by `scripts/linux/tests/test-require-container-run.sh`). `pre-push-checks.sh` re-execs through the wrapper.
+- `ci_packaging.sh` defaults `CC`/`CXX` to clang and `PYTHON_BUILD_COMPILER_CACHE` to `on`, so the Cython and
+  setuptools-rust compiles go through sccache (carried over from #56).
+- ANTfrastructure moves to 0aa933283, whose runner holds these defaults, whose container action sets the marker in
+  CI, and whose git hooks run the lint gates through `scripts/linux/run-in-container.sh`.
+
 ## 2026-12-10 — ROCm 10 takes our own wheels, not the rocm7.14 line
 
 - `pytorch-rocm10` has no index now. No published torch wheel is built against ROCm 10.2, so the extra takes its torch and torchvision pins from our own build, through `--find-links`, as `pytorch-custom` does.
