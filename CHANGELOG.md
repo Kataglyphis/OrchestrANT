@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-15 — ruff 0.17.7, the hub's RUFF_VERSION
+
+- ANTfrastructure moves 8ae12fa50 -> 796f8beab, which carries `RUFF_VERSION=0.17.7` (hub #798). `pyproject.toml`
+  pins `ruff==0.17.7` and `.pre-commit-config.yaml` takes ruff-pre-commit `v0.17.7`, so the consumer-pins gate passes.
+- `uv.lock` is relocked in the CI image (uv 0.13.7) through the hub's `uv-lock-in-image.sh`; only ruff's entries change.
+- `ruff check` and `ruff format --check` 0.17.7 are clean over the tree, and the lint gates pass at the new pin.
+
 ## 2026-12-14 — local runs go through the CI image, with both sccache levels
 
 - `scripts/linux/run-in-container.sh` runs a command in the CI image through the hub's `run-in-ci-image.sh`, with
