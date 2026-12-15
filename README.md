@@ -3,9 +3,9 @@
     <img src="https://raw.githubusercontent.com/Kataglyphis/OrchestrANT/develop/images/logo.svg" alt="An ant conducting with a baton" width="200" />
   </a>
 
-# OrchestrANT
+  <h1>OrchestrANT</h1>
 
-  <h4>👨🏻‍💻 Fast python AI prototyping 🐍 </h4>
+  <h4>Fast Python AI prototyping: cameras, language models, benchmarks.</h4>
 </div>
 
 <!-- readme-badges:start -->
@@ -22,11 +22,10 @@
 [**Docs site**](https://orchestr-ant-ion.jonasheinle.de/)
 
 OrchestrANT is the family's Python AI package and its LLM benchmark lab. The `orchestrant`
-package orchestrates AI workloads: camera pipelines, detection with `yolo-monitor`,
+package runs camera pipelines, detection with `yolo-monitor`,
 and system and GPU metrics. Beside it live the lab (`benchmarks/` and the `orchestrant-bench`
-runner) and the Flet viewer for its results. It is also the template a new Python AI project copies
-its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring from. The four stay in one
-repository.
+runner) and the Flet viewer for its results. It is also the template for a new Python AI project.
+Copy its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring.
 
 ## Highlights
 
@@ -67,6 +66,7 @@ The packages, the library install, a camera, the tests and the development setup
 | Connecting a model to the NAS | [nas-document-ai.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/docs/nas-document-ai.md) |
 | The model weights and their lock | [resources/models/README.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/resources/models/README.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| Measurements, traps, the lab's sandbox | [development.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/development.md) |
 | CI lanes, wrappers and the Windows lanes | [ci.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/ci.md) |
 | Rules and commands for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/BACKLOG.md) |

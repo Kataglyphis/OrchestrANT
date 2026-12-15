@@ -156,3 +156,10 @@ free-threaded kit's `python3.Yt.exe` with the cp3XYt wheel.
 - `test-results-path: results/*` uploads the device's coverage, junit, html and md reports as the
   `-test-results` artifact. Without it they exist only in the job log, since the `-tests` artifact is uploaded
   before the device runs.
+
+## The published reports
+
+The Linux x64 lane publishes its reports with the docs:
+[coverage](https://orchestr-ant-ion.jonasheinle.de/_static/coverage/index.html),
+[tests](https://orchestr-ant-ion.jonasheinle.de/_static/test_results/pytest-report.html) and
+[free-threaded tests](https://orchestr-ant-ion.jonasheinle.de/_static/test_results/pytest-report-free-threaded.html).

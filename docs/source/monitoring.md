@@ -1,7 +1,7 @@
-﻿# System Monitoring & Plotting
+# System Monitoring & Plotting
 
-`orchestrant.monitoring` records CPU, memory and GPU (NVIDIA and AMD) metrics while Python code
-runs, summarises them and plots them.
+`orchestrant.monitoring` records CPU, memory and GPU metrics while Python code runs. It
+summarises and plots them.
 
 - **Metrics:** CPU and RAM usage; GPU utilization, memory, temperature and power draw (NVIDIA
   everywhere, AMD on Linux or via ADL PMLog).

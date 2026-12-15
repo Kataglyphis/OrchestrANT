@@ -13,8 +13,12 @@ help:
 theme:
 	uv pip install --quiet --no-deps -e "$(THEME)"
 
-.PHONY: help theme Makefile
+# The start page, the sidebar and the project pages, from the root README.md.
+sources:
+	python3 ../third_party/ANTfrastructure/linux/scripts/stage_markdown_site.py --beside --root .. "$(SOURCEDIR)"
+
+.PHONY: help theme sources Makefile
 
 # Catch-all: unknown targets go to Sphinx's make mode; $(O) is short for $(SPHINXOPTS).
-%: Makefile theme
+%: Makefile theme sources
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)

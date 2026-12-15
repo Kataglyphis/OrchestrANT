@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-15 — the docs site has the family's one structure
+
+- The hub writes the start page and the sidebar from the README's
+  documentation table, so `docs/source/index.rst` is gone. The links to the published test and coverage reports moved to `docs/source/ci.md`.
+
 ## 2026-12-14 — local runs go through the CI image, with both sccache levels
 
 - `scripts/linux/run-in-container.sh` runs a command in the CI image through the hub's `run-in-ci-image.sh`, with
