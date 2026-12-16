@@ -5,19 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2026-12-15 — the docs site has the family's one structure
+## [Unreleased]
+
+## [0.0.33] - 2026-12-16
+
+### 2026-12-15 — the docs site has the family's one structure
 
 - The hub writes the start page and the sidebar from the README's
   documentation table, so `docs/source/index.rst` is gone. The links to the published test and coverage reports moved to `docs/source/ci.md`.
 
-## 2026-12-15 — ruff 0.17.7, the hub's RUFF_VERSION
+### 2026-12-15 — ruff 0.17.7, the hub's RUFF_VERSION
 
 - ANTfrastructure moves 8ae12fa50 -> 796f8beab, which carries `RUFF_VERSION=0.17.7` (hub #798). `pyproject.toml`
   pins `ruff==0.17.7` and `.pre-commit-config.yaml` takes ruff-pre-commit `v0.17.7`, so the consumer-pins gate passes.
 - `uv.lock` is relocked in the CI image (uv 0.13.7) through the hub's `uv-lock-in-image.sh`; only ruff's entries change.
 - `ruff check` and `ruff format --check` 0.17.7 are clean over the tree, and the lint gates pass at the new pin.
 
-## 2026-12-14 — local runs go through the CI image, with both sccache levels
+### 2026-12-14 — local runs go through the CI image, with both sccache levels
 
 - `scripts/linux/run-in-container.sh` runs a command in the CI image through the hub's `run-in-ci-image.sh`, with
   the `orchestrant-uv-cache` and `orchestrant-sccache` volumes. The runner adds the S3 level from the host's key
@@ -29,13 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ANTfrastructure moves to 0aa933283, whose runner holds these defaults, whose container action sets the marker in
   CI, and whose git hooks run the lint gates through `scripts/linux/run-in-container.sh`.
 
-## 2026-12-10 — ROCm 10 takes our own wheels, not the rocm7.14 line
+### 2026-12-10 — ROCm 10 takes our own wheels, not the rocm7.14 line
 
 - `pytorch-rocm10` has no index now. No published torch wheel is built against ROCm 10.2, so the extra takes its torch and torchvision pins from our own build, through `--find-links`, as `pytorch-custom` does.
 - The extra no longer lists `triton-rocm`, `rocm` or the `rocm-sdk-*` packages. On PyPI those names hold one release each (`rocm` and `rocm-sdk-*` 0.1.0, `triton-rocm` 3.0.0rc1), so uv would have locked them instead of the ROCm runtime.
 - `uv.lock` is relocked with uv 0.13.13, the hub's `UV_VERSION`, on the host.
 
-## 2026-12-08 — consumer pins follow versions.env; torch 2.15.0 for cp315 (#624, #626)
+### 2026-12-08 — consumer pins follow versions.env; torch 2.15.0 for cp315 (#624, #626)
 
 - The hub's `consumer pins` gate passes again. `pyproject.toml` takes the hub's values: torch and the riscv64
   `pytorch.git` tag at `v2.15.0`, torchvision and the riscv64 `vision.git` tag at `v0.29.2`, and the CUDA extra
@@ -45,20 +49,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the pytorch.org cpu, cu134 and rocm7.14 lines. torchvision 0.29.2 ships `py3-none` wheels, so it installs on 3.15
   too. The hub's pins already name these versions and are unchanged.
 
-## 2026-12-05 — the README keeps to the family's README rule
+### 2026-12-05 — the README keeps to the family's README rule
 
 - The README is one paragraph, six highlights, quick start and the documentation table again. The Renovate
   paragraph and the *GPU package candidates* section leave it: `docs/source/getting-started.md` already held both,
   and the table links them, `BACKLOG.md` and the docs site's candidate section. The DirectML highlight, a procedure,
   goes the same way.
 
-## 2026-12-02 — the linux/x64 bundle passes again on today's image (hub `edeb9307`)
+### 2026-12-02 — the linux/x64 bundle passes again on today's image (hub `edeb9307`)
 
 - The hub moves from `93750af2` to `edeb9307` (4 commits). At `93750af2` the hub's `python-app-bundle.sh`
   refused the image's DNNL EP, whose `libdnnl.so.3` only an image built after hub CON191 carries; `edeb9307` allows
   it to stay unresolved until then.
 
-## 2026-12-02 — Flet 1.1.4, the release the image's `flet build apk` uses (hub CON321)
+### 2026-12-02 — Flet 1.1.4, the release the image's `flet build apk` uses (hub CON321)
 
 - `flet[desktop]`, `flet-web` and the benchmark viewer jobs' `--with "flet=="` move from 1.0.5 to 1.1.4 with the
   hub's `FLET_VERSION`, so the app's Python side matches the Flutter client in an APK the image builds. The lock
@@ -67,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (108 passed, 5 skipped).
 - The hub moves from `b8de1516` to `93750af2` (32 commits).
 
-## 2026-12-01 — tool calls replay the hub's contract (CON308)
+### 2026-12-01 — tool calls replay the hub's contract (CON308)
 
 - `orchestrant/benchmark/answers.py` reads tool calls: a whole answer's in order, a stream's deltas joined by index,
   and a call without a name raises. Before, `read_stream` dropped every call. `test_tool_calls_contract.py` replays
@@ -75,7 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `geniex_toolcall_shim.py` reads Qwen3's JSON form, `<tool_call>{"name": …, "arguments": …}</tool_call>`, beside the
   coder form, and replays the file's template cases; every whole answer it re-streams reads back call for call.
 
-## 2026-12-01 — the amd package's Rust engine loads the wheel's ORT
+### 2026-12-01 — the amd package's Rust engine loads the wheel's ORT
 
 - The amd bundle's `capi` also holds the MIGraphX plugin's core `libonnxruntime.so.1`, which sorts first, so
   `orchestrant.oxidant` gave OxidANT that file instead of the wheel's `libonnxruntime.so.1.31.1` that Python loads.
@@ -85,7 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`plugin_ep.probe`), so the amd gate sees it registered or why it has no device. On `85e4501` the Rust engine named
   no plugin and the gate failed.
 
-## 2026-12-01 — the packaged Rust engine finds the chain wheel's ORT
+### 2026-12-01 — the packaged Rust engine finds the chain wheel's ORT
 
 - The chain wheel ships its core as `libonnxruntime.so.1.31.1`, so `orchestrant.oxidant` looked for
   `libonnxruntime.so` and `libonnxruntime.so.1` in its `capi` in vain. Outside the image, nothing pointed OxidANT at
@@ -95,7 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to that file and proves to be the chain's. The bundle census failed on `1ad76e9` as UNRESOLVED; with the hub at the
   census fix, the module built in `:latest` beside the wheel's `capi` passes.
 
-## 2026-12-01 — choosing the engine imports neither engine
+### 2026-12-01 — choosing the engine imports neither engine
 
 - `orchestrant/engines.py` decides what `--engine auto` means from `find_spec` alone. The CLI imported it through
   `orchestrant.oxidant`, which loads `yolo.core.constants` and its `np.random`, so `test_ort_profile.py`, whose
@@ -103,7 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mutation gates' two `amd.profile-*` recipes on `2bbc242`.
   `test_choosing_the_engine_imports_neither_engine` holds the CLI to that.
 
-## 2026-11-30 — an editable sync builds the Rust engine only when asked
+### 2026-11-30 — an editable sync builds the Rust engine only when asked
 
 - Every recipe of the package-licence and inventory mutation gates timed out at 300 s on `572ee94`: each fresh
   editable venv compiled `orchestrant._oxidant` in release with fat LTO, though `recipe-pytest.sh` imports the
@@ -129,7 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dpkg-deb` and `mksquashfs` its package suites build with (hub CON323); a worktree is refused there, so push from a
   clone.
 
-## 2026-11-30 — OxidANT's Rust engine, OmniAccelerANT's devices, is the default
+### 2026-11-30 — OxidANT's Rust engine, OmniAccelerANT's devices, is the default
 
 - `yolo-monitor` and `orchestrant-chat` run on OxidANT's Rust engine (`--engine oxidant`, the default by owner
   decision of 2026-11-30) through `orchestrant._oxidant`, the PyO3 module in `native/` over OxidANT's
@@ -147,7 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tract`, `auto` and `cpu` (`tests/unit/detector/test_oxidant_two_cats.py`); `xnnpack` and `dnnl` skip there, since
   that image's ORT lacks them (hub CON319).
 
-## 2026-11-30 — fleet-health regressions fixed in code (hub issue #364)
+### 2026-11-30 — fleet-health regressions fixed in code (hub issue #364)
 
 - The arm64 stage installs pytest-timeout from the image's wheel store, which carries it since the `:winarm64` of
   2026-11-24 (hub CON238), so `test_pytest_timeout` no longer skips without it.
@@ -155,7 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sandbox._candidate_rlimits` refuses a platform without rlimits by name; four tests narrow their optional values,
   which brings ty back to its 2026-11-23 count.
 
-## 2026-11-28 — `orchestrant-docs index --max-file-mb`
+### 2026-11-28 — `orchestrant-docs index --max-file-mb`
 
 - `orchestrant-docs index --max-file-mb N` sets the size above which a file is indexed as `too_large`, unread; the
   default stays 256 MiB, and 0, a negative or a fraction is refused with exit 2. A file stored as `too_large` was
@@ -164,7 +168,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `test_index_takes_its_size_limit_in_mib` fail without the re-read, without the option reaching the limits, and
   with 0 accepted. A smaller limit does not drop a file already indexed.
 
-## 2026-11-28 — four error paths answer as their contracts say
+### 2026-11-28 — four error paths answer as their contracts say
 
 - `orchestrant-serve` dropped the connection without a status on `top_k: 1e400`, which JSON reads as infinity, on a
   `temperature` too large for a float, and on a body nested 100 000 deep: `int()` and `float()` raised
@@ -191,7 +195,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   undone alone, fails a case. The guard case reads the `lanes.py` beside the module, not `inspect.getsource`, so it
   also passes on the compiled wheel, where `inspect` finds no source.
 
-## 2026-11-28 — the thread rules count the cgroup quota, as the hub's cases say
+### 2026-11-28 — the thread rules count the cgroup quota, as the hub's cases say
 
 - The detector's shipped thread count and the describe engine's text rule counted only the affinity mask, so a
   container run with `--cpus 3` on an eight-CPU host took seven threads for three CPUs. Both now take
@@ -201,13 +205,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   count instead of the mask, so a host's own quota cannot move them. Reading only the own cgroup fails the walk
   test; the mutation gate's bounded-count case still finds its line.
 
-## 2026-11-28 — the stage suite runs under Pester 6.2.0
+### 2026-11-28 — the stage suite runs under Pester 6.2.0
 
 - `windows-x64.yml` runs `StageDirectoryReuse.Tests.ps1` under Pester 6.2.0, the hub's `:latest` copy, instead of
   3.4.0, through the hub's `run-pester-suite`, which runs Pester 5 and later since hub 4b8353a00. Its setup moved
   into `BeforeAll`, which Pester 5 and 6 run after discovering a file. 3 of 3 pass under 6.2.0, as under 3.4.0.
 
-## 2026-11-28 — the hosted AMD inventory proves the bundle's own MIGraphX module without a GPU
+### 2026-11-28 — the hosted AMD inventory proves the bundle's own MIGraphX module without a GPU
 
 - The hub pin moves to 84c5eec00. With 5f8bc07ae the inventory got past the closure and stopped at the self-test
   (run 46072754506): AMD's module asks HIP for its devices while it registers, so the hosted runner answered
@@ -216,7 +220,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   copy. Where `/dev/kfd` is missing it accepts that one HIP error from a module under the bundle in place of the
   registration (hub c9e6e8574, develop-red #276). `getting-started.md` says so instead of predicting the failure.
 
-## 2026-11-27 — the AMD inventory finds its plugin's core; the package checks use the hub's helpers
+### 2026-11-27 — the AMD inventory finds its plugin's core; the package checks use the hub's helpers
 
 - The hub pin moves to 5f8bc07ae. Its `python-app-bundle.sh` copies the chain's `libonnxruntime.so.1` beside the
   plugin MIGraphX EP in `onnxruntime/capi` and puts capi on the launchers' library path, so `gpu-lin / inventory
@@ -225,7 +229,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `Test-DirectMLRuntime.ps1` checks the ZIP, MSI and MSIX provider sets with `Assert-PackageOrtProviderSet`;
   the local copies of both checks are gone (hub #364).
 
-## 2026-11-27 — the lab imports on Windows again; the arm64 stage and the DirectML notice catch up
+### 2026-11-27 — the lab imports on Windows again; the arm64 stage and the DirectML notice catch up
 
 - `benchmarks/sandbox.py` imports `resource` only where it exists. Since the sandbox move every Windows test leg failed
   to import `bench_agent` (`ModuleNotFoundError: resource`); the sandbox run itself stays POSIX only.
@@ -234,7 +238,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The notice's two DirectML rows name ONNX Runtime 1.31.1, which their candidate packages carry on the new images
   (run 45643582264, the only difference it reported); the licence files are the ones compared for 427324a.
 
-## 2026-11-27 — the Windows legs pass the plugin, source and timeout tests again
+### 2026-11-27 — the Windows legs pass the plugin, source and timeout tests again
 
 - The MIGraphX plugin tests placed `libmigraphx-ep.so` under an advertised root's `lib/`, which only Linux reads: on
   Windows the shared lookup wants `migraphx-ep.dll` in the root itself, so about 40 tests failed on both Windows legs
@@ -245,7 +249,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   there by name instead of failing or scanning nothing; the viewer collection check runs its inner pytest without
   `addopts`, and the timeout test skips where pytest-timeout is not installed (hub CON238).
 
-## 2026-11-25 — AMD's MIGraphX plugin registers through the hub's shared policy (ANTfrastructure CON231)
+### 2026-11-25 — AMD's MIGraphX plugin registers through the hub's shared policy (ANTfrastructure CON231)
 
 - The exact `orchestrant/ort_plugin_eps.py` decides the module path and the registration; `plugin_ep.py` only adapts
   it and keeps its messages and `--self-test` report. A registration another library of the process made is still
@@ -253,7 +257,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the RX 9070 XT a session over the plugin runs `MIGraphX` operators and matches the CPU within 1e-3; detector
   parity is still the open CON224 item.
 
-## 2026-11-23 — ModelANT's full-size frames and raw heads replay here (ANTfrastructure CON288 (e))
+### 2026-11-23 — ModelANT's full-size frames and raw heads replay here (ANTfrastructure CON288 (e))
 
 - `ai-regression.lock` pins ModelANT f845b60, whose `inference-v1.json` adds `digest_cases` and `raw_decode`.
   `test_modelant_contracts.py` builds each full-size frame byte by byte, padding and offset included, runs the
@@ -261,7 +265,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   output to the production `postprocess` and matches the classes, scores and boxes in score order, the suppression
   in model-input pixels among them (owner D6). `decoded` and `assert_detections` serve the old decode cases too.
 
-## 2026-11-23 — the think split's final, the fixture's refusals and the hub's ORT count (ANTfrastructure CON288, CON289)
+### 2026-11-23 — the think split's final, the fixture's refusals and the hub's ORT count (ANTfrastructure CON288, CON289)
 
 - The hub pin moves to 7b1e32d2. `answers.final_answer` is the lab's text after the last `</think>`, cut at a block that
   opens after it and never closes (owner, 2026-11-23): such a reply was graded on `X<think>b`. `split_answer` and the
@@ -273,7 +277,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ort_profile.operator_counts` calls it, so the bundle counts by the hub's one rule and keeps no copy (owner,
   2026-11-23).
 
-## 2026-11-22 — the benchmark readers follow owner decision D8 (ANTfrastructure CON288)
+### 2026-11-22 — the benchmark readers follow owner decision D8 (ANTfrastructure CON288)
 
 - The hub pin moves to 44d37673. `answers.stream_chunks` fails the stream on any non-null `error`, `false`, `""` and
   `{}` among them, with the message or else the error's JSON (`error_text`), and on a chunk that is not an object,
@@ -284,7 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `openai-chat-answers.json`; one recipe is re-pointed and three guard the chunk that is not an object, the
   error in a whole answer and the negative count.
 
-## 2026-11-21 — orchestrant-stream retired (owner decision D11)
+### 2026-11-21 — orchestrant-stream retired (owner decision D11)
 
 - The `orchestrant-stream` console script, `orchestrant.streaming` (the Picamera2 Flet page and its `FrameCapture`),
   `tests/unit/test_streaming.py` and the streaming case of `test_thread_safety.py` are gone. ObservANT serves the
@@ -292,16 +296,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `yolo-monitor --web` stays this repository's camera page. `orchestrant.pipeline.latest.LatestSlot`, which the page
   shared with the pipeline, stays with its own tests. The decision is D11 of the oxidation review.
 
-## [Unreleased]
+### Earlier in this cycle
 
-### Security (2026-12-01)
+#### Security (2026-12-01)
 - The README shows the newest release in its Release row, by the
   [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - Close Dependabot #147-#151: oauthlib 4.0.1, opentelemetry-api/-sdk 1.45.2, soupsieve 4.1.3. soupsieve 3.0.2+ needs
   Python 3.11.5, so `requires-python` rises to `>=3.12` (owner 2026-12-01); the lanes test only the hub's pinned 3.15,
   and the lock drops its 3.11-only forks (numpy, scipy, networkx, sphinx). No shipped package changes, so the notice stays.
 
-### Changed (2026-11-27, fewer Ruff findings behind the frozen benchmark codes: ANTfrastructure #364)
+#### Changed (2026-11-27, fewer Ruff findings behind the frozen benchmark codes: ANTfrastructure #364)
 
 - `orchestrant/benchmark/answers.py` is fully annotated and raises each error through a named message, and
   `thinking_share` takes `cut` by keyword only; its two positional callers pass `cut=`. No message or result changes;
@@ -310,7 +314,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and reads its path through `pathlib`, and `sandbox.py`'s import block is sorted.
 - `ruff_hidden_by_frozen_codes` falls from 14428 to 14335; the 2026-11-16 record was 14394.
 
-### Fixed (2026-11-24, the docs match the tree again)
+#### Fixed (2026-11-24, the docs match the tree again)
 
 - The docs drop what the tree no longer has: `streaming/` and its stream page, the FastAPI cap, a pin that blocks
   the GPU workflows, a notice without DirectML labels, `.c` files in a fresh checkout and a count of eight lint gates.
@@ -319,73 +323,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the two variables `ci_tests.sh` sets.
 - The host name is gone from the tracked files.
 
-### Changed (2026-11-20, the riscv64 free-threaded leg)
+#### Changed (2026-11-20, the riscv64 free-threaded leg)
 
 - `linux-riscv64.yml` tests `pinned pinnedt`: the free-threaded leg runs beside the GIL one from the hub's seeded
   cache (ANTfrastructure CON110).
 
-### Changed (2026-11-20, the genai suite replays the hub's fixture cases)
+#### Changed (2026-11-20, the genai suite replays the hub's fixture cases)
 
 - `tests/unit/genai/test_engine.py` replays every case of the hub tiny model's `fixture.json` (pin `14ea0aaf`,
   ANTfrastructure CON237), the list OxidANT and AccelerANTgine replay too.
 - `GenaiEngine` names a schema object llguidance cannot build a grammar from `generation_failed`, as C++ and Rust do
   (owner decision 2026-11-13); a GenAI without guidance still answers `json_schema_unsupported`.
 
-### Changed (2026-11-19, stream lines read as the hub's shared cases say)
+#### Changed (2026-11-19, stream lines read as the hub's shared cases say)
 
 - `benchmark/answers.stream_chunks` fails on a stream chunk that is no JSON; it skipped it, and the chunk's text was
   lost in silence (owner decision 2026-11-19, ANTfrastructure CON237). `test_stream_lines_contract.py` replays every
   case of the hub's `shared/contracts/openai-stream-lines.json` (pin `7e45cff3`), which OxidANT's reader replays too.
   3422 passed in the image.
 
-### Changed (2026-11-19, the golden tests read ModelANT's lossless photo)
+#### Changed (2026-11-19, the golden tests read ModelANT's lossless photo)
 
 - `tests/unit/detector`'s two golden cases read ModelANT's `contracts/fixtures/two_cats.png`, the lossless decode of
   `two_cats.jpg`, so this detector, OxidANT's and AccelerANTgine's get the same pixels (ANTfrastructure CON234).
   `scripts/linux/ai-regression.lock` pins ModelANT `bd4094a` and gains the PNG's row. `two_cats_golden.json` stays:
   OpenCV's JPEG decode already matched the PNG, and AccelerANTgine's re-recorded run now matches it too.
 
-### Changed (2026-11-19, the local test step runs through the hub's run-in-ci-image.sh)
+#### Changed (2026-11-19, the local test step runs through the hub's run-in-ci-image.sh)
 
 - AGENTS.md gave the CI image by hand as a commented `nerdctl run`. It names
   `run-in-ci-image.sh . --volume orchestrant-uv-cache:/root/.cache/uv -- bash scripts/linux/ci_tests.sh` now
   (ANTfrastructure CON242), so uv's cache survives between runs. Run once on 2026-11-19 on a Raspberry Pi 5 in the
   same image and volume: 3410 passed, 37 skipped, package coverage 85.18 %, 579 s.
 
-### Added (2026-11-18, a perf-host baseline for the Raspberry Pi 5)
+#### Added (2026-11-18, a perf-host baseline for the Raspberry Pi 5)
 
 - `perf/baseline-cortex-a76.json`: the perf-host latency baseline of a Raspberry Pi 5 (Cortex-A76, all four CPUs),
   recorded at night on a quiet host with the text thread rule; every collected metric's spread was under 5 %.
   DNNL is not collected there, as the aarch64 chain ONNX Runtime does not carry it.
 
-### Changed (2026-11-17, perf-host's text model takes the text thread rule)
+#### Changed (2026-11-17, perf-host's text model takes the text thread rule)
 
 - `scripts/linux/perf-host.sh setup` copies the text model with `genai-model-threads.py --threads text` (half the
   ORT pool, 1 to 4) instead of a fixed 7, so a baseline times what ships and a 4-CPU host is not oversubscribed.
   The hub pin moves to 47eac65c for that flag. Text figures in an older baseline are not comparable until it is
   re-recorded.
 
-### Changed (2026-11-17, the document index commits in batches and says how far it is)
+#### Changed (2026-11-17, the document index commits in batches and says how far it is)
 - `DocumentIndex.update` commits every 200 files or 5 seconds instead of once per file, each file whole inside a
   savepoint, and commits what it stored when interrupted, so the next walk skips those files as unchanged. A
   `progress` hook hears each batch; `orchestrant-docs index` prints `<n> files, <n> read, <n> unchanged` on stderr
   while stdout keeps the JSON report. Tests: a batch is visible to a second connection when progress hears it, and
   a Ctrl-C mid-walk keeps the finished files.
 
-### Changed (2026-11-17, a GenAI decoder without a cap takes the text thread rule)
+#### Changed (2026-11-17, a GenAI decoder without a cap takes the text thread rule)
 - `GenaiEngine` without `threads` lays half the detector's pool, 1 to 4 intra-op threads, over the decoder
   (`text_threads`), where GenAI's own default ignored the affinity mask (hub CON218, owner decision on a Pi 5
   measurement: one text thread slowed a DEIM detector beside it by 36-44 % and answered fastest, three by 87 %).
   A model whose `genai_config.json` names its own count keeps it; the describe engine keeps its one thread.
 
-### Changed (2026-11-17, one determinism_extra for the three benches)
+#### Changed (2026-11-17, one determinism_extra for the three benches)
 - `bench_tools.py` and `bench_coding.py` each held the same `_determinism_extra`; it is now
   `orchestrant/benchmark/determinism.py`'s `determinism_extra`, which both import under the old name (so does
   `bench_chat`, through `bench_tools`). `determinism.py` is in every lane's `tool_sha256`, so the lab baselines
   re-record at the next lab session, as already owed. Package tests cover the empty run, the first candidate and a
   missing key; the bench tests patch `determinism.determinism_probe`.
 
-### Changed (2026-11-16, the agent lane's verify() runs in the coding lane's sandbox)
+#### Changed (2026-11-16, the agent lane's verify() runs in the coding lane's sandbox)
 - The sandbox (resource limits, the bounded read, the process-group kill, `unshare -rn`) moved from `bench_coding.py`
   to `benchmarks/sandbox.py` (`launch(cmd, cwd, timeout, ..., tmp=None)`), and `bench_agent.verify()` runs the
   repository a model edited through it: only `PATH`, the locale and its own `TMPDIR`, no network, 1 MiB of output, the
@@ -394,19 +398,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same and more, and the recipes `bench.verify-env-scrubbed` and `bench.verify-kills-the-tree` are caught. Both lanes
   hash `sandbox.py`, so their `tool_sha256` changes (re-record with the lab baselines).
 
-### Added (2026-11-16, the graders in benchmarks/ have their own coverage floor)
+#### Added (2026-11-16, the graders in benchmarks/ have their own coverage floor)
 - Hub pin 3c39fac6 -> 090ce458, whose `ci_tests.sh` measures `PYTHON_COVERAGE_EXTRA` trees with their own report and
   floor. `linux-x64.yml` passes `coverage-extra: 'benchmarks=88'`; `pyproject.toml` leaves `benchmarks/tests/` out of
   the measurement. Measured with the hub driver: the package alone 85.14 % (floor 60), `benchmarks/` 91.19 % (floor
   88); the package's floor no longer reads a number that `benchmarks/` could hold up.
 
-### Added (2026-11-15, a recipe that proves the in-image lane reaps, hub CON274)
+#### Added (2026-11-15, a recipe that proves the in-image lane reaps, hub CON274)
 - `bench.agent-tree-survives-timeout` drops the timed-out agent's process-group kill, and its test runs with
   `ORCHESTRANT_REQUIRE_REAPED=1`, under which `_gone` counts a zombie as alive. Its unmutated run therefore passes
   only where PID 1 reaps: in the hub's in-image lane, which starts the container with `docker run --init` since
   2026-11-15. Checked here: it bites in `pi-ci`, and the strict test fails under a Python PID 1 without an init.
 
-### Added (2026-11-15, the monitor reports frame age and dropped frames)
+#### Added (2026-11-15, the monitor reports frame age and dropped frames)
 - The GStreamer capture counts the frames it delivers and the ones its two-frame queue drops unread, and stamps each
   frame (`frame_stats()`, also on `CameraCapture`); the start's first frame is not counted twice. `yolo-monitor`
   records each frame's age at read and its session summary prints `Frame age at read: p50 ..., p95 ...` and
@@ -414,13 +418,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   offered faster than read give the newest last and dropped = produced - consumed; the summary lines for both
   backends; the tracker's age percentiles.
 
-### Fixed (2026-11-15, the rlimit tests in a rootless container)
+#### Fixed (2026-11-15, the rlimit tests in a rootless container)
 - `TestCandidateRlimits` takes root as exempt from `RLIMIT_NPROC` only in the initial user namespace
   (`/proc/self/uid_map` is `0 0 4294967295`): the kernel checks `CAP_SYS_RESOURCE` there, so a rootless container's
   root is charged, and the probe read 160 tasks where the test expected 0. `CapEff` cannot tell, since a user
   namespace shows every capability. The whole suite passes in the Pi's `pi-ci` without a deselect.
 
-### Changed (2026-11-15, one context-overflow rule for the lab's lanes)
+#### Changed (2026-11-15, one context-overflow rule for the lab's lanes)
 - `orchestrant/benchmark/failures.py`'s `classify_failure` decides whether a raised request is an `overflow` (a 4xx
   whose body says the prompt did not fit; never a 429, a 5xx or a rate limit, quota or billing body) or `errored`,
   reading an HTTP body once and keeping it. `bench_coding` and `bench_chat` drop their two copies of the rule;
@@ -429,31 +433,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fingerprints, so the lab baselines are re-recorded at the next lab session (owner decision). Tests in
   `tests/unit/benchmark/test_failures.py` and two tools cases; the coding tests read the shared rule.
 
-### Changed (2026-11-15, one frame slot for the camera and the Flet viewer)
+#### Changed (2026-11-15, one frame slot for the camera and the Flet viewer)
 - `orchestrant/pipeline/latest.py`'s `LatestSlot` is the "newest value, number, Condition" slot `FrameCapture` and
   `FletViewer` each wrote themselves. It needs no cv2, so `test_thread_safety.py` drives it from eight threads on the
   free-threaded leg too (the two classes' own tests still skip without cv2 and Flet), and a closed slot wakes its
   reader at once. `AGENTS.md` § 4 says so.
 
-### Added (2026-11-15, the scored lanes run over HTTP every week)
+#### Added (2026-11-15, the scored lanes run over HTTP every week)
 - `ai-regression.sh` runs `bench_chat`, `bench_tools` and `bench_coding --task-set classic` against the SmolLM2
   `orchestrant-serve` it already starts, and compares each report with itself; the tiny model's 512-token context
   overflowed every case. `ai_regression_verdicts.py --lab-dir` writes one verdict line per lane and turns the run
   red on a crash, a missing or empty report, a row in two states at once or an unclean self-comparison; no score
   is read. Tests and recipes `ai-regression.lab-double-state-accepted` and `ai-regression.lab-exit-code-unread`.
 
-### Fixed (2026-11-15, the agent timeout test in a container without an init)
+#### Fixed (2026-11-15, the agent timeout test in a container without an init)
 - `test_partial_output_survives_a_timeout_and_the_tree_dies` counts a zombie as killed: the mutation lane's container
   runs Python as PID 1, which never reaps the killed grandchild, so `os.kill(pid, 0)` still found it (run
   43657675126). `bench.agent-edited-test-accepted` runs only the protected-test classes (28 s instead of 397 s).
 
-### Added (2026-11-15, recipes for the lab's verdict rules)
+#### Added (2026-11-15, recipes for the lab's verdict rules)
 - Eight `bench.*` mutation recipes, each on an existing test: an errored attempt leaves the denominator, a call
   written as text fails a no-call case, agreeing repeats count once, a cut coding attempt is not wrong, the 50 ms
   decode floor, an edited protected test refuses the agent, the Wilson interval and the two-sided sign test.
   `AGENTS.md` § 5 asks a test and a recipe for each new verdict rule.
 
-### Added (2026-11-14, the shipped path benched; stage timers in the loop)
+#### Added (2026-11-14, the shipped path benched; stage timers in the loop)
 - **Two bench rows for the shipped model**: `detector_preprocess_stretch_1080p` (a 1920x1080 frame stretched to
   the RGB input) and `detector_decode_e2e_300x6` (the `[1, 300, 6]` rows decoded by the named layout), beside the
   letterbox and YOLOv8 rows; bench-history records them ungated like the others. First numbers on the Pi 5 in the
@@ -463,7 +467,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of each; the session summary prints p50 and p95 per stage. A ticking-clock test proves each stage gets one
   sample per frame; recipes `loop.decode-stage-untimed` and `tracker.stage-p95-is-median`.
 
-### Changed (2026-11-14, the describe engine leaves the cores to detection; two perf measurements)
+#### Changed (2026-11-14, the describe engine leaves the cores to detection; two perf measurements)
 - **`yolo-monitor --describe` decodes on one thread** unless `--describe-threads` says otherwise (owner decision).
   `GenaiEngine(..., threads=N)` lays `intra_op_num_threads` over the model's `genai_config.json` (GenAI's
   `Config.overlay`). Measured on the Pi 5 in the CI image: the detector took 238 ms per frame alone, 1157 ms beside a
@@ -473,7 +477,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   declares both (a metric the Ryzen baseline lacks is not graded).
 - Tests and recipes `genai.thread-cap-dropped` and `describe.threads-not-passed`.
 
-### Changed (2026-11-14, defaults written once; no power guess on a Pi)
+#### Changed (2026-11-14, defaults written once; no power guess on a Pi)
 - **One score threshold**: `DEFAULT_SCORE_THRESHOLD` (0.25) in `orchestrant/pipeline/constants.py` is the monitor's
   `--conf` default and `DecodeConfig`'s; the decoder's default was 0.5, which only tests used.
 - **The CLI's camera size and rate are `CameraConfig`'s**, not a second copy of 1920, 1080 and 30.
@@ -487,7 +491,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`LoopFlags.from_args`), not the raw `argparse.Namespace`; the loop tests build it instead of faking seven
   flags. Recipe `cfg.loop-flag-lost`.
 
-### Changed (2026-11-14, one set of telemetry strings; a detection has a type)
+#### Changed (2026-11-14, one set of telemetry strings; a detection has a type)
 - **The OpenCV panel takes its text from the viewer's `ViewLabels`** (`draw.panel_rows` calls `format_labels`), so a
   window and a browser read the same strings; the panel's GPU and process rows now use the viewer's ` | ` too.
   `PerformanceMetrics.headroom_percent` replaces the three copies of `max(0, 100 - budget)` (panel, viewer,
@@ -499,7 +503,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: the panel rows equal the `ViewLabels` fields, and an overrun budget leaves no headroom; recipes
   `ui.panel-formats-its-own-text` and `ui.headroom-goes-negative`.
 
-### Changed (2026-11-14, preprocess, run and decode are wired once)
+#### Changed (2026-11-14, preprocess, run and decode are wired once)
 - `orchestrant/yolo/core/detector.py`: `Detector.load(session)` reads the input name, input size, stretch flag and
   output layout once (an unknown layout raises there, before any frame), and `detect()` preprocesses, runs and
   decodes one frame. The loop's `MonitorContext` holds a `Detector` in place of its five loose session fields, and
@@ -510,7 +514,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cv.detector-stretch-forced-off` (the golden fails) and `cv.postprocess-wired-twice`; `cv.layout-dropped-in-the-loop`
   and `selftest.image-stretch-flipped` now point at the `Detector`.
 
-### Added (2026-11-14, the detection loop as users run it is tested on every push)
+#### Added (2026-11-14, the detection loop as users run it is tested on every push)
 - `tests/unit/detector/test_monitor_runs_two_cats.py` runs `run_yolo_monitor` with the shipped model on ModelANT's
   `two_cats.jpg` for four frames, once with `--no-display` and once with a viewer that has its own event loop (the
   two-thread arrangement Flet gets). It asserts both cats in every frame, four reads, four renders that carry each
@@ -520,7 +524,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the weekly `scripts/linux/language_e2e.py` loop check uses it instead of its own copy. `--source`, `--max-frames`
   and `--report` wait until the Pi baseline needs a user-facing command.
 
-### Changed (2026-11-14, `yolo-monitor` in five modules instead of one at its limit)
+#### Changed (2026-11-14, `yolo-monitor` in five modules instead of one at its limit)
 - `orchestrant/yolo/monitor.py` had 791 of 800 lines, `parse_args` 80 of 80 and `_run_detection_loop` 80 of 80, so the
   next flag or loop feature tripped a ratchet. Now `monitor.py` (150) holds the entry point and `resolve_ui`,
   `startup.py` the banner, model, camera, viewer and `build_context`, `loop.py` the context and the loop, whose body
@@ -530,13 +534,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recipes `cv.layout-dropped-in-the-loop` and `selftest.image-stretch-flipped` at theirs. `AGENTS.md` § 1 names the
   modules. Checked by hand once: a stand-in camera through `run_yolo_monitor` reaches the loop and ends clean.
 
-### Checked (2026-11-14, the uv lower bound stands)
+#### Checked (2026-11-14, the uv lower bound stands)
 - `uv.lock` is lock version 1, revision 5. uv's source sets `REVISION` to 3 up to 0.12.21 and to 5 from 0.12.22
   (`crates/uv-lock/src/lock/mod.rs` at those tags), and its lock format promises that a uv reading version 1 reads a
   higher revision. uv 0.11.3 syncs this lock with `--locked` on the Pi host, so `required-version = ">=0.11.3"`
   stays; the comment beside it says why. A relock to lock version 2 raises it in the same commit.
 
-### Fixed (2026-11-14, the Flet viewer forgets a closed tab)
+#### Fixed (2026-11-14, the Flet viewer forgets a closed tab)
 - **A session leaves `FletViewer._sessions` when its pump ends**, so a long `yolo-monitor --web` run no longer keeps a
   page and about 30 controls per page load or reconnect. The desktop's "never opened" error reads its own flag,
   not the list.
@@ -546,7 +550,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1.3 s in the arm64 image); an AST test keeps `time.sleep` out of it. Recipes `flet.closed-session-kept`,
   `flet.trend-sample-per-frame` and `flet.opened-window-reads-as-never`.
 
-### Fixed (2026-11-14, the Python detector samples like the contract on full-size frames)
+#### Fixed (2026-11-14, the Python detector samples like the contract on full-size frames)
 - **`preprocess()` samples by ModelANT's `nearest_floor` on every frame size.** OpenCV 5.0.0's own nearest
   resize (`cv2.resize(..., INTER_NEAREST)`) picks other columns than `x * src // dst` for a 2304x1296 frame, the
   size of a 3 MP camera, stretched and letterboxed; Rust and C++ already index with integer maths. `cv2.remap`
@@ -558,7 +562,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scans the tree for such text (recipe `ui.gpu-degree-double-encoded`).
 - `bench/demo_pytest_benchmark.py` expects `result_format` in its report envelope.
 
-### Changed (2026-11-14, a stream's 200 goes out with its first token; owner decision)
+#### Changed (2026-11-14, a stream's 200 goes out with its first token; owner decision)
 - **`orchestrant-serve` sends a stream's 200, headers and role chunk with the first token**, not before
   `generate` starts. A failure before it (a GenAI error, a missing library, a native `RuntimeError`) now answers
   with its own status and JSON error, as a whole answer does (500 `generation_failed`, 503
@@ -567,7 +571,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Tests in `tests/unit/genai/test_server.py`; recipes `genai.serve-stream-status-sent-early` and
   `genai.serve-stream-error-after-token-unsent`.
 
-### Added (2026-11-14, the lab's report format has a number)
+#### Added (2026-11-14, the lab's report format has a number)
 - **`result_format` (1) at the top of every lab report and the speed runner's**, from `RESULT_FORMAT` in
   `orchestrant/benchmark/client.py`. `bench_compare` and `contract --diff` refuse a number they do not know with
   both numbers named; a report without it predates the key and still compares. `schema_version` stays the
@@ -575,7 +579,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records `seed: None`). Tests `test_result_format.py`; recipes `bench.result-format-unchecked` and
   `bench.result-format-unwritten`.
 
-### Fixed (2026-11-14, two CI legs the pytest-timeout and `answers.py` changes broke)
+#### Fixed (2026-11-14, two CI legs the pytest-timeout and `answers.py` changes broke)
 - **pytest runs without the project now carry `pytest-timeout` too.** Since `addopts` passes `--timeout=900`, a
   pytest without the plugin refuses with exit 4: the viewer job's two legs (`benchmarks.yml`) and 18 mutation
   recipes on `uv run --no-project --with pytest`. The viewer legs pin `pytest-timeout==2.4.0`, the lock's, and
@@ -583,7 +587,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   like the other 160.
 - `test_bench_chat.py` expects `answers.py` in chat's `TOOL_FILES`.
 
-### Fixed (2026-11-14, a Ctrl-C or a raising grader no longer loses a lab run; owner decision)
+#### Fixed (2026-11-14, a Ctrl-C or a raising grader no longer loses a lab run; owner decision)
 - **Every finished row lands in `<output>.partial.jsonl` as it is measured**, in `bench_tools`, `bench_coding`,
   `bench_chat` and `bench_agent` (`RowLog` in `orchestrant/benchmark/client.py`, the speed runner's rule). A
   Ctrl-C ends the run through `run_candidates` without a report and names the side file; `write_report` removes
@@ -596,7 +600,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bench.ctrl-c-keeps-no-file-name`, `bench.side-file-outlives-report` and three `bench.*-grader-raise-ends-run`.
   The tools lane's `tool_sha256` moved again (`tool_reply.py`), inside the same one re-record.
 
-### Fixed (2026-11-14, one odd reply no longer ends a tools run, and the lanes hash what grades them; owner decision)
+#### Fixed (2026-11-14, one odd reply no longer ends a tools run, and the lanes hash what grades them; owner decision)
 - **`benchmarks/tool_reply.py` reads a tool call the same way for every grader** of the tools lane: `calls_of`,
   `call_parts`, `parse_args` and `reply_message`. A null or text `function`, a call without a name, arguments that
   are JSON but no object (`"null"`, `"3"`, a list), a non-list `tool_calls` and a null `message` are now a failed row
@@ -611,7 +615,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: 16 malformed replies through `grade`, `grade_error_recovery`, `_message_hash` and `_call_key`; recipes
   `bench.tool-call-function-unchecked`, `bench.tool-args-not-object-accepted` and `bench.lab-module-unhashed`.
 
-### Added (2026-11-14, a hung test fails by its name; owner decision)
+#### Added (2026-11-14, a hung test fails by its name; owner decision)
 - **pytest-timeout joins the `test` extra**, and `addopts` carries `--timeout=900`: a test that hangs fails after 15
   minutes under its own name instead of running into the lane's time limit. `--timeout`, not a `timeout` ini key,
   because the windows-11-arm run overrides `addopts` and its offline wheel store has no pytest-timeout yet (hub
@@ -622,7 +626,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the hub lack for that is hub CON272.
 - Test: a nested pytest whose test sleeps past `--timeout=1` fails and names it; the suite's `addopts` hold a limit.
 
-### Changed (2026-11-14, the recipes and ty use the hub's Python; owner decision)
+#### Changed (2026-11-14, the recipes and ty use the hub's Python; owner decision)
 - **The mutation recipes run on the hub's pinned Python, in the CI image.** 126 of them ran
   `uv run --frozen --python 3.13 ...` on a bare runner, a Python no CI test leg runs: PyPI has no ORT or GenAI
   wheel for the pinned 3.15. They now call the hub's `linux/scripts/02-toolchain/python/recipe-pytest.sh [--extra NAME]... -- ARGS`, which
@@ -634,7 +638,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   structure read as the deprecated string form, is gone: `_Pdh._Item` is typed as a `ctypes.Structure` class.
 - Local runs on the Pi go through the image too (`pi-heavy pi-ci`), not the host venv.
 
-### Added (2026-11-14, the installed tarball must find the golden's two cats)
+#### Added (2026-11-14, the installed tarball must find the golden's two cats)
 - **`--self-test --self-test-image` reports what it found**: `detections_on_image` and `detected`, in the shape of
   `tests/unit/detector/two_cats_golden.json` (class, score, box per detection). It used to print only a count named
   `detections_on_blank_frame`, also for an image; a blank frame keeps that key.
@@ -644,21 +648,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   within 0.05, nothing added or lost). A black frame proved only that a session runs.
 - Tests: the image self-test against the golden in `tests/unit/detector`; recipe `selftest.image-stretch-flipped`.
 
-### Changed (2026-11-14, the OpenCV backend says what the camera agreed to)
+#### Changed (2026-11-14, the OpenCV backend says what the camera agreed to)
 - The open logs the negotiated FOURCC beside size and rate, and names the backend OpenCV chose
   (`getBackendName()`, for example "OpenCV V4L2"); `get_info` carries `fourcc` and no longer says "OpenCV
   DirectShow" on every OS. A build that cannot name its backend says "OpenCV". Nothing is asked for yet: whether
   MJPG must be requested waits for a measurement on a free camera (`BACKLOG.md`). Test with a fake
   `cv2.VideoCapture`; recipe `capture.opencv-says-directshow`.
 
-### Fixed (2026-11-14, a pipeline that ends before its first frame fails at once)
+#### Fixed (2026-11-14, a pipeline that ends before its first frame fails at once)
 - `_start_pipeline` waited `GST_FRAME_QUEUE_TIMEOUT` (five seconds) for a first frame even after the reader thread
   had seen the pipe end. `_first_frame` now asks the queue every 50 ms and stops as soon as the reader has stopped,
   with a last look for the one frame it may have queued on its way out. Test with a gst-launch that is still there
   after the start-up wait and then closes its pipe without a byte; recipe
   `capture.first-frame-waits-out-a-dead-reader`.
 
-### Fixed (2026-11-14, a failed suspect recount no longer costs a finished lab run)
+#### Fixed (2026-11-14, a failed suspect recount no longer costs a finished lab run)
 - **`compare_suspect.mark_or_keep`** runs the recount of the cases a control also fails; on any error it puts every
   row back as measured (the recount rewrites `passed` and `total` in place), prints the reason, and hands the writer
   `provenance.incomplete: ["suspect_cases"]` with `suspect_cases_error`. `bench_tools`, `bench_coding` and
@@ -668,7 +672,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes the rows and exits 1; a recount that fails half-way leaves the rows as measured); recipes
   `bench.suspect-recount-unguarded` and `bench.suspect-recount-half-applied`.
 
-### Fixed (2026-11-14, the GenAI commands name a native error and exit 2)
+#### Fixed (2026-11-14, the GenAI commands name a native error and exit 2)
 - **GenAI's config, tokenizer and prompt-size calls carry a kind too.** `og.Config` and `clear_providers` ran outside
   the load's error mapping, `og.Tokenizer` and `prompt_tokens`' `encode` outside any; a broken model directory left
   `orchestrant-chat`, `orchestrant-text` and `orchestrant-docs ask` with a traceback. Loading now fails as
@@ -676,7 +680,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<command>: <kind>: <detail>` and exits 2.
 - Tests: the fake GenAI fails at each load call, and each command meets a load, an encode and a decode failure.
 
-### Fixed (2026-11-14, every stream reader of the lab sees an error sent inside the stream)
+#### Fixed (2026-11-14, every stream reader of the lab sees an error sent inside the stream)
 - **`lanes` and the contract's `stream_usage` probe read through `answers.stream_chunks`.** The lane probe had its
   own parser that skipped an error chunk, so a failed stream became a row of tokens at 0.0 tok/s; it now lands in
   the row's `error` key, and `stream_once` still never raises. The contract probe counted the error chunk as a
@@ -688,7 +692,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   error object, an `error:` line, a cut stream, reasoning deltas) pass through all three readers; recipes
   `bench.stream-error-object-unchecked`, `bench.stream-error-line-unchecked` and `bench.lanes-rate-without-floor`.
 
-### Fixed (2026-11-13, a native GenAI error no longer ends the scene describer)
+#### Fixed (2026-11-13, a native GenAI error no longer ends the scene describer)
 - **Every native call in `GenaiEngine.generate` is `generation_failed`.** `tokenizer.encode`, `GeneratorParams`,
   `set_search_options`, `create_stream`, `is_done` and `stream.decode` raised a bare `RuntimeError`, which the
   server answered as a 500 without a kind. They now go through `native()`, as `next_token` did; a `GenaiError`
@@ -701,7 +705,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the run's own stop; recipes `genai.native-call-unwrapped`, `yolo.describe-without-its-own-stop`, and
   `yolo.describe-failure-kills-thread` updated. The CLIs' exit code stays in `BACKLOG.md`.
 
-### Changed (2026-11-13, `orchestrant-serve` answers busy and cancels a whole answer whose client left; owner decision)
+#### Changed (2026-11-13, `orchestrant-serve` answers busy and cancels a whole answer whose client left; owner decision)
 - **503 `busy` with `Retry-After: 30`.** Up to 8 requests were admitted and 7 waited on the engine lock with no
   deadline. The server now owns the turn lock: a request waits for the model up to 300 s (`TURN_WAIT`), then gets
   503 `busy`. One request at a time reaches the engine, as before.
@@ -711,7 +715,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests in `tests/unit/genai/test_server.py`, recipes `genai.serve-*`, two rows in `docs/source/language-models.md`.
   Sending a stream's 200 only with its first token waits for the owner (BACKLOG).
 
-### Changed (2026-11-13, the agent lane's environment is an allow-list; owner decision)
+#### Changed (2026-11-13, the agent lane's environment is an allow-list; owner decision)
 - **The agent no longer inherits every variable.** `opencode_env` started from `dict(os.environ)`, so a sweep that
   ran keyed backends handed each API key to an agent a small local model steers. It now starts from
   `AGENT_ENV_ALLOWED` (path, home, locale, temp, proxy and certificate variables, and the Windows basics) plus each
@@ -719,13 +723,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The agent lane's `tool_sha256` moves** with `bench_agent.py`; its baseline is re-recorded at the next run.
   `verify()` without limits stays in `BACKLOG.md`.
 
-### Changed (2026-11-13, the default score threshold is 0.25; owner decision, hub CON235)
+#### Changed (2026-11-13, the default score threshold is 0.25; owner decision, hub CON235)
 - **`yolo-monitor --conf` defaults to 0.25.** It was 0.5 while the cameras, the app's bridge and the C++ detector
   used 0.25, the value measured at the cameras, so one picture gave different results per product. **A caller that
   relied on 0.5 passes `--conf 0.5`.** The shared contract replay and the golden comparison set their own
   thresholds and do not move.
 
-### Changed (2026-11-13, a named GStreamer backend is not replaced; owner decision)
+#### Changed (2026-11-13, a named GStreamer backend is not replaced; owner decision)
 - **`--backend gstreamer` no longer falls back to OpenCV.** When GStreamer cannot open the camera, the monitor ends
   with `Failed to open camera` and says that OpenCV was not tried, because the backend was asked for by name. Before,
   OpenCV took over behind a warning.
@@ -735,7 +739,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: `tests/unit/test_capture_core.py` (new) and the table tests; recipes
   `capture.named-gstreamer-falls-back-to-opencv` and `capture.gst-test-picture-counts-as-a-camera`.
 
-### Fixed (2026-11-13, the GStreamer backend's start on Linux)
+#### Fixed (2026-11-13, the GStreamer backend's start on Linux)
 - **Each platform tries its own camera sources.** `--backend gstreamer` tried `mfvideosrc`, `ksvideosrc` and
   `dshowvideosrc` on every OS, ten pipelines each with a one-second sleep per try: on Linux thirty failed tries
   before the first useful one. The table is now per platform (`camera_sources` in
@@ -752,7 +756,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recipes. Not run: a real camera, and Windows beyond its unit tests. Two findings stay in `BACKLOG.md`: a start
   that still waits five seconds on a dead pipeline, and the owner's question about falling back to OpenCV.
 
-### Fixed (2026-11-13, a lab report outlives a failed provenance block)
+#### Fixed (2026-11-13, a lab report outlives a failed provenance block)
 - **A finished lab run is written even when collecting provenance raises.** `write_report` in
   `orchestrant/benchmark/client.py` called `provenance.collect()` unguarded after the measurement, so an exception
   there lost every row. It now goes through `collect_or_error`, as the speed runner does: the report is written with
@@ -763,14 +767,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bench.provenance-failure-loses-the-report` proves it. `mark_suspect_cases` still runs before the write in
   `bench_tools` and `bench_coding`; that part stays in `BACKLOG.md`.
 
-### Changed (2026-11-13, a lower bound on uv)
+#### Changed (2026-11-13, a lower bound on uv)
 - **`pyproject.toml` asks for uv 0.11.3 or newer.** `[tool.uv] required-version = ">=0.11.3"`: an older uv stops
   with `Required uv version ... does not match the running version` before it reads `uv.lock`. It is a lower bound,
   not the hub's pin, so a newer local uv keeps working. 0.11.3 is the oldest release seen reading the revision-5
   lock (`uv sync --locked` on the Pi host); the first release that reads it was not looked up. `uv.lock` is
   unchanged, and uv 0.13.7 in the CI image accepts it (`uv lock --check --offline`).
 
-### Changed (2026-11-13, the hub's hook pair)
+#### Changed (2026-11-13, the hub's hook pair)
 - **A push runs the lint gates and the shell suites.** The hub pin moves from da9b23a to ed3d170, which holds the
   consumer hook pair: `git config core.hooksPath third_party/ANTfrastructure/shared/linux/templates/git-hooks`
   once per clone. A commit then checks what is staged in seconds; a push runs `scripts/linux/run-lint-gates.sh`
@@ -778,7 +782,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gates do now. Owner, 2026-11-13: the hub pair is this repo's hook, and `.pre-commit-config.yaml` stays as the
   configuration for a run by hand, because the pre-commit framework cannot install beside `core.hooksPath`.
 
-### Changed (2026-11-13, MIGraphX is AMD's plugin module)
+#### Changed (2026-11-13, MIGraphX is AMD's plugin module)
 - **`--device migraphx` goes through AMD's plugin execution provider. It has not run with AMD's module yet.** Hub
   `ffdbcf1c` removed the in-tree MIGraphX provider from the ROCm image, so the old request found no provider. The
   module `libmigraphx-ep.so` is looked for under `$ORT_AMDGPU_EP_ROOT/lib` when that variable is not empty, then
@@ -814,7 +818,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hold the new branches. The hub pin moves from d66d390 to da9b23a, whose `verify_ort_profile.py` expects the new
   name.
 
-### Added (2026-11-12, ModelANT's decode cases are replayed)
+#### Added (2026-11-12, ModelANT's decode cases are replayed)
 - **The detector replays the nine decode cases of ModelANT's `inference-v1.json`.** The contract held four cases, all
   for preprocessing; since ModelANT a6eaca1 it also holds the five rules for end-to-end rows (a finite score at least
   the threshold, a class inside the range, finite corners in order, no overlap suppression, boxes cut to the frame) as
@@ -823,14 +827,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/linux/ai-regression.lock` pins the five files at that commit; only the contract's checksum changed. Three
   recipes (`cv.contract-*`) hold the replay to suppression, to the row rule and to the cut.
 
-### Changed (2026-11-12, rows no detector of the family keeps)
+#### Changed (2026-11-12, rows no detector of the family keeps)
 - **An end-to-end row with no such class or with its corners swapped is dropped (owner, 2026-11-12).** AccelerANTgine
   dropped such rows, this decoder and OxidANT's kept them: a class past the name table got its number as a label, and
   swapped corners became a box of negative width. A row whose corners are equal, a point, stays, as it does in C++.
   A class that is no number, or a fraction under zero, is no class either: the bare cast made NaN class 0 on ARM and
   a negative number on x86, and -0.5 class 0 everywhere.
 
-### Changed (2026-11-12, hub pin, ruff 0.17.3 and ONNX Runtime GenAI 0.19.0)
+#### Changed (2026-11-12, hub pin, ruff 0.17.3 and ONNX Runtime GenAI 0.19.0)
 - **The hub moves from 1f63914 to d66d390 (153 commits)** (owner, 2026-11-12: move all pins). CI already builds in the
   image and with the actions of the hub's `develop`; the pin decides which copy of the hub's scripts and gates this
   checkout runs.
@@ -841,7 +845,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lock's diff. On this host a sync from the new lock changes one installed package, ruff. The tree passes ruff 0.17.3
   unchanged.
 
-### Changed (2026-11-12, the detector takes its output layout from the model, once)
+#### Changed (2026-11-12, the detector takes its output layout from the model, once)
 - **`yolo-monitor` decodes by the layout the model names, chosen when the session opens.** The decoder guessed the
   layout again from the shapes and values of every frame: boxes under 1.5 were taken for normalised ones, more than
   30 % of the rows with x2 below x1 turned every row into a centre box, and 85 or more columns meant objectness.
@@ -860,13 +864,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   self-test and the diagnostic pass the frame's size and get boxes inside it. A NaN score or corner passed the threshold
   test and then stopped the decode with a `ValueError`; such rows are skipped, as the other two detectors skip them.
 
-### Changed (2026-11-12, the local gates see stale mutation recipes)
+#### Changed (2026-11-12, the local gates see stale mutation recipes)
 - **`scripts/linux/run-lint-gates.sh` checks the mutation recipes first.** The preprocessing rewrite of c36b10a moved the
   line two recipes named; the local gates passed and CI's mutation gate failed after the push. The hub's
   `verify_mutations.py --stale-check` takes a tenth of a second per manifest and runs before the gates now. `core.<pid>`
   and `vgcore.*` files are ignored.
 
-### Fixed (2026-11-12, the notice after the image's ONNX Runtime 1.31.1, and a test's Windows file)
+#### Fixed (2026-11-12, the notice after the image's ONNX Runtime 1.31.1, and a test's Windows file)
 - **The third-party notice names `onnxruntime-dnnl` 1.31.1 on `linux-x86_64`.** The hub's image ships that wheel since its
   November round, so the package check failed on every push. 1.31.0 and 1.31.1 carry byte-identical `LICENSE` and
   `ThirdPartyNotices.txt` (sha256 `2f07c727...` and `143764b9...` at both upstream tags and in the built package) and the
@@ -877,12 +881,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The capture test for gst-launch's stderr file passes on Windows.** It asked for an `io.IOBase`; a `TemporaryFile`
   there is a wrapper around one. The code under test was right on both.
 
-### Changed (2026-11-12, the Flet viewer's numbers)
+#### Changed (2026-11-12, the Flet viewer's numbers)
 - **`yolo-monitor --ui flet` updates its labels and trends five times a second, not once per frame.** Each update set
   every label, rebuilt five trend lines and had Flet diff and send the page, 30 times a second for numbers nobody reads
   that fast. The picture is still drawn for every frame.
 
-### Fixed (2026-11-12, one box per object, and thinking nobody streamed)
+#### Fixed (2026-11-12, one box per object, and thinking nobody streamed)
 - **A raw YOLO head gives one box per object.** `[1, 4 + classes, anchors]` outputs (a YOLOv8 export without its
   end-to-end head) were decoded without non-maximum suppression, so one cat came back once per anchor that saw it. The
   boxes of one class that overlap by more than 0.45 IoU are one object now; an end-to-end model's six-column rows are
@@ -893,25 +897,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `hidden_reasoning_tokens`, its decode rate and the pooled one leave them out, and its wait for the first token is no
   prefill rate.
 
-### Fixed (2026-11-12, a document search count below one)
+#### Fixed (2026-11-12, a document search count below one)
 - **`orchestrant-docs search` and `ask` refuse `--top-k` below 1** with exit code 2. SQLite reads a negative `LIMIT` as
   none, so `--top-k -1` returned every matching chunk, and `--top-k 0` returned none, which read like an index without
   the answer; both ended with exit code 0.
 
-### Fixed (2026-11-12, stopping a scene description)
+#### Fixed (2026-11-12, stopping a scene description)
 - **`yolo-monitor --describe` ends at once when a description is running.** The worker cleared its wake event after the
   cancelled description returned, which erased the wake `stop()` had just set: it parked for ever, and every exit waited
   the whole 5 s join. A failed description is also asked again at the next interval; it counted as described, so an
   unchanged scene was never asked about again.
 
-### Fixed (2026-11-12, lanes behind a key)
+#### Fixed (2026-11-12, lanes behind a key)
 - **`orchestrant-bench lanes` sends what a lane's registry entry asks for.** Its probes built their own request with only a
   `Content-Type`, so a backend with `api_key_env` (every `lab-*` entry) answered 401, and `request_extra` such as
   `enable_thinking: false` reached `speed` but not `lanes`. `--lanes <backend name>` and `--batching --backend` now send
   the entry's key, headers and extras; a full `name=URL,model=MODEL` spec sends none, as before. A missing key stops the
   run and names its variable.
 
-### Fixed (2026-11-11, camera capture, yolo-monitor, bench failures)
+#### Fixed (2026-11-11, camera capture, yolo-monitor, bench failures)
 - The GStreamer capture reads whole frames. It took one `read` per frame from `gst-launch`'s pipe,
   and a pipe hands over 64 to 256 KiB at a time, so a 1920x1080 frame (6 MiB) never arrived on
   Linux and the backend fell back to OpenCV after its timeout. The reader now reads until the frame
@@ -940,34 +944,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `truncated`, not wrong, when its thinking sat in `reasoning`/`reasoning_content` or carried no
   `<think>` tag, and `content: null` no longer ends the run before the report is written.
 
-### Changed (2026-11-11, input blob)
+#### Changed (2026-11-11, input blob)
 - The detector's input blob is built with one lookup per pixel into its final layout: 3.3 ms
   instead of 10 ms for 640x640 on a Pi 5 (6.3 ms plus the copy ONNX Runtime made of the transposed
   view), with the same floats.
 
-### Fixed (2026-11-04)
+#### Fixed (2026-11-04)
 - riscv64: the document test accepts the real wheel honouring the schema on a leg that does not require it, and the
   preprocess timing skips where OpenCV has no wheel.
 - The Windows arm64 test stage carries `orchestrant/documents/extract.py`, which `nas_census.py` loads by path; without it
   `test_nas_census.py` could not be collected on `windows-11-arm`.
 
-### Security (2026-11-04)
+#### Security (2026-11-04)
 - Move hydra-core to 1.3.8 (Dependabot #146: unsafe PyYAML loading through the legacy target blacklist). Only its lock
   entry moves. The third-party notice's rows follow by hand: the wheel's license text and metadata are unchanged, and each
   package lane checks the notice against its bytes. GPU packages stay unproven until their next owner-dispatched round.
 
-### Added (2026-11-04, embedding candidates measured)
+#### Added (2026-11-04, embedding candidates measured)
 - **`bench_embeddings.py` grades ten German document triples apart from the English five**, and reports `throughput` in
   texts per second; `--query-prefix` and `--passage-prefix` serve models that ask for them. The English keys and lines are
   unchanged. The candidates' first figures, and what fifteen triples cannot show, are in
   [`nas-document-ai.md` § 10](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/docs/nas-document-ai.md#10-embedding-candidates-measured-2026-11-04). The default
   model is unchanged, and the choice stays the owner's.
 
-### Changed (2026-11-04, a too-small runner)
+#### Changed (2026-11-04, a too-small runner)
 - **A job the hub's `prepare-linux-ci-host` refused for runner disk re-runs alone** (`retry-disk-refusal.yml`, hub CON216). Any other
   failure stays failed. `On request`, `release.yml` and GPU candidate lanes are not named, so they never re-run.
 
-### Added (2026-11-04, language tasks, documents and scenes)
+#### Added (2026-11-04, language tasks, documents and scenes)
 - **`orchestrant-text`: classification, entities, summaries and translation, German and English** (LAI-P4), each answer
   bound by a closed JSON schema on the chain GenAI and checked again. An entity the text does not contain is rejected, a
   document over the context is cut and says so, and a failed answer is a named error.
@@ -982,19 +986,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`scripts/linux/language_e2e.py`**, run by `ai-regression.sh`. The tiny model proves the plumbing, not the quality, and
   no quality figure exists for any of this.
 
-### Changed (2026-11-04, the census's extractors)
+#### Changed (2026-11-04, the census's extractors)
 - **`benchmarks/nas_census.py` loads its extractors from `orchestrant/documents/extract.py`**, by path, so it still runs on a
   bare Python; a test runs it under `-I -S`. Office members are now read with a 256 MiB bound. `yolo/monitor.py` hands its
   resource log to `yolo/resource_log.py` and stays under the file-size limit.
 
-### Fixed (2026-11-03, a card without a CUDA kernel)
+#### Fixed (2026-11-03, a card without a CUDA kernel)
 - **A card the NVIDIA packages have no kernel for gets a message, or the CPU.** `yolo/cuda_probe.py` runs a one-`Relu`
   model on CUDA before the real session. On `cudaErrorNoKernelImageForDevice`, `--device cuda` fails naming the card
   and its compute capability, and `auto` moves on. Both used to create the session and stop on its first node. Every
   other probe failure stays for the real session to report. Seen on an RTX 2080 (compute capability 7.5) with the
   images' `86;87;89;120`.
 
-### Changed (2026-11-03, allow debt)
+#### Changed (2026-11-03, allow debt)
 - **`yolo.ui.draw.draw_stats_panel` draws from row lists**, with its output pixel-identical over 400 random inputs against
   the old body, and **`yolo.monitor.build_context` delegates its start-up steps**. Both are public now, have tests
   (`test_draw_stats_panel.py`, `test_monitor_build_context.py`, which also passed on the old body) and left
@@ -1007,16 +1011,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`bench_coding.ask` reads its stream through `bench_coding_stream.StreamReply`**, leaving the size and complexity
   freezes; `bench_coding` hashes that file too.
 
-### Added (2026-11-03, DirectML parity)
+#### Added (2026-11-03, DirectML parity)
 - **`scripts/diagnostics/detector_parity.py --device directml`** is the documented check for the DirectML packages.
   Without `--gpu` it uses the package vendor's adapter, through the monitor's new `yolo.cli.default_gpu`.
 
-### Fixed (2026-11-03, MIGraphX hang)
+#### Fixed (2026-11-03, MIGraphX hang)
 - **MIGraphX no longer waits without end on an AMD GPU that does not answer.** `yolo/hip_probe.py` copies four bytes
   to the selected GPU in a child process first. After 30 seconds `--device migraphx` fails with a message naming
   `--device cpu`, and `auto` moves on to the next provider. Seen under WSL on the RX 9070 XT, hub CON202.
 
-### Changed (2026-11-03, quality regressions)
+#### Changed (2026-11-03, quality regressions)
 - **`host_info.py` carries no `# nosec`.** Its probes catch only what a missing or malformed `/proc` file,
   `platform` or psutil raises, so an unexpected error now surfaces; `top_cpu_processes` also survives an
   unlistable `/proc`. `tests/unit/benchmark/test_bench_host_info.py` proves both.
@@ -1024,30 +1028,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keyword-only there; `speed_cli.py` takes the speed parser, which keeps `openai_api.py` under 800 lines.
   The `serve` fixture types its engine as `Engine` and drops its `noqa`.
 
-### Changed (2026-11-03, detector model)
+#### Changed (2026-11-03, detector model)
 - **The detector model is `deim_dfine_n_coco-v2`.** v1 finds nothing on DirectML, where MatMul of a matrix by a
   1-D vector computes wrongly (hub CON220).
 
-### Changed (2026-11-02, perf-host)
+#### Changed (2026-11-02, perf-host)
 - **The detector's default thread count is the usable CPUs but one, at most 8**, not ORT's own count, which
   ignores the affinity mask. `--threads 0` or `intra_op_threads = 0` keeps ORT's default.
 
-### Added (2026-11-02, perf-host)
+#### Added (2026-11-02, perf-host)
 - **`quality-report.sh --perf-host` latencies** in `quality-report.toml`, with
   `scripts/linux/perf-host.sh` and `perf_host_run.py`, and a tracked `perf/baseline-<cpu>.json`.
 
-### Changed (2026-11-02, AGENTS.md matches the tree)
+#### Changed (2026-11-02, AGENTS.md matches the tree)
 - **The lint gates hold it there.** `run-lint-gates.sh` and `lint-gates.yml` run the hub's
   `verify_agents_drift.py`.
 - **`AGENTS.md` section 5 names every console script, every workflow and `--perf-host`.**
   `BACKLOG.md` lists LAI-P3, LAI-P4 and LAI-P5.
 
-### Fixed (2026-11-02, Windows arm64)
+#### Fixed (2026-11-02, Windows arm64)
 - **The staged arm64 tests carry the detector suites' inputs.** `Stage-Arm64Tests.ps1` now stages the
   hub's data fetcher and detector comparator and `models.lock`; `tests/unit/detector/` errored at setup
   without them on `windows-11-arm`.
 
-### Changed (2026-11-02, duplication)
+#### Changed (2026-11-02, duplication)
 - **Shared Windows helpers replace copied script and suite setup.** `scripts/windows/Initialize-HubScript.ps1`
   owns the strict-mode, checkout, hub and module prologue, the one-file lookup and the pending-then-move
   publication. `scripts/windows/tests/WindowsSuite.Fixture.psm1` owns suite setup, fixture copies and the
@@ -1059,7 +1063,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   P7.7 and P7.2 tables, the paired rule in `benchmarks/README.md`, and the first upgrade check's command in
   its `MANIFEST.md`. The manifest's internal repetition stays: `benchmark_results/` is historical evidence.
 
-### Changed (2026-11-02, one owner per fact)
+#### Changed (2026-11-02, one owner per fact)
 - **The COCO names and the default model's file name have one owner each.**
   `orchestrant/yolo/core/coco-classes.txt` is the hub's `coco-classes` copy, held by the
   shared-config check, and `constants.py` loads it. `orchestrant.paths.default_model_name()`
@@ -1068,7 +1072,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CI read the same rows. An install with neither a lock nor `ORCHESTRANT_MODEL` now says so.
   New suite `tests/unit/test_model_lock_name.py` and three `model-name.*` recipes.
 
-### Added (2026-11-01, CV)
+#### Added (2026-11-01, CV)
 - **ModelANT inference-v1 and a two-cats golden in the test legs.** `tests/unit/detector/`
   fetches `inference-v1.json` and `two_cats.jpg` at ModelANT `78d10cfa` (new row in
   `scripts/linux/ai-regression.lock`) and the model from `models.lock` with the hub's fetcher,
@@ -1082,13 +1086,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ONNX Runtime's intra-op thread count; `create_session` takes `intra_op_threads`. 0 keeps ORT's
   default.
 
-### Fixed (2026-11-01, CV)
+#### Fixed (2026-11-01, CV)
 - **Preprocessing matches ModelANT's inference-v1.** The letterbox rounds its content size half
   up instead of truncating (`letterbox_rounded_content` failed), both modes sample the nearest
   pixel as the contract does instead of OpenCV's bilinear default, and a letterbox whose rounded
   axes differ returns an (x, y) scale.
 
-### Added (2026-11-01, language models)
+#### Added (2026-11-01, language models)
 - **`seed`, `json_schema` and `stop` in `GenerationOptions`**, forwarded by `orchestrant-chat`
   (`--seed`, `--json-schema`, `--stop`) and `orchestrant-serve` (OpenAI `seed`, `response_format`,
   `stop`). A GenAI without llguidance answers `json_schema_unsupported`. Tests on the tiny model
@@ -1098,7 +1102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`orchestrant-serve --cors-origin` and `--api-key-env`.** OPTIONS answers 204 with CORS headers
   for the named origin; a wrong or missing Bearer token answers 401.
 
-### Changed (2026-11-01, language models)
+#### Changed (2026-11-01, language models)
 - **`orchestrant-serve` hardening.** An unknown model answers 404 `model_not_found`;
   `max_tokens: Infinity` 400 `invalid_options`; a budget over the context 400
   `context_length_exceeded` (was `invalid_options`); a GenAI `RuntimeError` 500 `generation_failed`;
@@ -1107,7 +1111,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The `onnxruntime-genai` smoke check decodes.** It compares greedy token ids with the
   `fixture.json` of the model `ORCHESTRANT_SMOKE_GENAI_MODEL` names, instead of checking attributes.
 
-### Added (2026-11-01)
+#### Added (2026-11-01)
 - **Linux test legs fail below 60 % package line coverage.** `linux-x64.yml` and `linux-arm64.yml`
   pass `coverage-min: '60'`, so every GIL and free-threaded leg prints `(minimum 60%)`.
 - **25 recipes on the GenAI engine, the server and YOLO pre/postprocessing.**
@@ -1127,12 +1131,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bench/` writes `logs/test-results/bench/orchestrant-hot-paths-<flavour>.json`, which the
   test-report artifact carries.
 
-### Fixed (2026-11-01)
+#### Fixed (2026-11-01)
 - **A prompt plus budget over the model's context answers 400.** `GenaiEngine` turns GenAI's
   refusal into `GenaiError` `invalid_options`; before, the `RuntimeError` escaped and
   `orchestrant-serve` closed the connection without a response.
 
-### Changed (2026-11-01)
+#### Changed (2026-11-01)
 - **The size and complexity freeze files hold 34 rows, down from 56** (function-size 19 → 9,
   file-size 12 → 11, code-complexity 25 → 14), by splitting the code; no budget rose.
   `openai_api.py` drops under 800 lines: the hardware block and `top_cpu_processes` move to
@@ -1156,12 +1160,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/windows` has no unit over the hub's limits (it had one, the script at cyclomatic 17), and
   `powershell-quality.yml` passes `strict: true` outside a measuring dispatch. The staged tree is unchanged.
 
-### Fixed (2026-11-01)
+#### Fixed (2026-11-01)
 - **The arm64 device run stages what the new GPU-profile tests read.** `Stage-Arm64Tests.ps1` copies
   every `.github/workflows/*.yml` and `orchestrant/yolo/providers.py` into the test tree; the
   workflow and ORT-profile tests added on 2026-10-31 failed 34 cases on windows-11-arm without them.
 
-### Fixed (2026-11-01)
+#### Fixed (2026-11-01)
 - **Ruff findings 5 -> 0 and ty diagnostics other than unresolved imports 126 -> 24** in the hub's
   `python-static.sh` (unresolved imports stay at 169, all optional dependencies). The bench task,
   case and tool tables and `evaluate`'s rows are annotated as dict lists; the AMD backend takes an
@@ -1174,7 +1178,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bench tests put on `sys.path`, so ty resolves `bench_compare` and `test_bench_compare` (unresolved
   imports in the static lane 181 -> 178; every remaining one is a third-party package).
 
-### Added (2026-10-31)
+#### Added (2026-10-31)
 - **`scripts/linux/quality-report.sh`** runs the hub's `quality-report.sh` on this checkout; the
   tracked `quality-report.toml` declares the docs build list, lane outputs and repo metrics it reads.
   The code-quality-report workflow sets `quality-report: true`, so every push and PR is graded against
@@ -1183,7 +1187,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`pytest bench/` gates the Linux x64 test legs** through the hub's `bench-gate: true`, which
   replaces the best-effort `bench/demo_pytest_benchmark.py` run.
 
-### Changed (2026-10-31)
+#### Changed (2026-10-31)
 - **`bench/` drops pytest-benchmark for plain pytest timings.** pytest-benchmark 5.3.0 fails with
   `AttributeError: _nodeid` under the locked pytest 9.2.0; it leaves `pyproject.toml`'s `test`
   extra and `uv.lock`. `bench/demo_pytest_benchmark.py` now times the detector preprocess, the
@@ -1193,7 +1197,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `python_files`. `orchestrant.genai.server.parse_request` is the handler's body check, now
   callable on its own. See `docs/source/getting-started.md` § Hot-path timings.
 
-### Added
+#### Added
 
 - Select one Linux GPU tuple or Windows GPU vendor; isolate overlapping reusable workflow calls with validated invocation scopes.
 - Scope Linux and Windows GPU uploads and their downstream checks to the current run attempt, with replacement disabled.
@@ -1215,7 +1219,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   GenAI model. ANTfrastructure moves to 239545e8, whose `backends.json` names `chain-genai`.
   See `docs/source/language-models.md`.
 
-### Fixed
+#### Fixed
 
 - Profile the Linux GPU candidate's DEB and AppImage as well as its TAR, so a
   provider failure in a finished format fails the hardware check.
@@ -1228,7 +1232,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which sets the riscv64 cross environment only around the target wheel build, so line-profiler's
   sdist no longer compiles for riscv64 and links with the host `g++`.
 
-### Changed
+#### Changed
 
 - Add `yolo-monitor --device` to force CPU or require CUDA, MIGraphX or DirectML without
   silently falling back to another provider; the existing automatic selection stays the default.
@@ -1408,7 +1412,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   steps and reports; one difference: each leg syncs `--locked`, so a stale `uv.lock` fails the lane
   instead of being re-resolved, as on Linux. ANTfrastructure moves to 1a174d9c.
 
-### Fixed
+#### Fixed
 
 - Try each available GPU provider before CPU in `yolo-monitor --device auto`; a failed CUDA
   initialization previously caused ONNX Runtime to skip a usable DirectML provider.
@@ -1423,7 +1427,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the lint aggregator runs eight gates, not seven; `Build-Windows.ps1` imports four hub modules,
   not three; and the hub's app-bundle page no longer covers a `v*` tag release.
 
-### Security
+#### Security
 - **Pillow 12.3.0 → 13.0.0 and certifi 2026.7.22 → 2026.10.19 close ten Dependabot alerts in
   `uv.lock`** (2 critical, 6 high, 2 medium):
   - Pillow: GHSA-8g5g-8vmr-9782 (critical); GHSA-58r4-6rv3-gfh8, GHSA-65qm-jvmh-6pqg,
