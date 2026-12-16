@@ -173,10 +173,9 @@ Python distributions
     windows-x64-directml-nvidia: runtime/Lib/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
 - pip==26.0.1 | MIT | linux-x86_64-amd
     linux-x86_64-amd: runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/AUTHORS.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/dependency_groups/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/certifi/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/dependency_groups/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/distro/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.14/site-packages/pip/_vendor/msgpack/COPYING; runtime/lib/python3.14/site-packages/pip/_vendor/packaging/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pygments/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/requests/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/rich/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/tomli/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/truststore/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/urllib3/LICENSE.txt
-- protobuf==6.33.6 | 3-Clause BSD License | linux-x86_64-amd, windows-x64-directml-nvidia
+- protobuf==6.33.6 | 3-Clause BSD License | linux-x86_64-amd
     linux-x86_64-amd: runtime/lib/python3.14/site-packages/protobuf-6.33.6.dist-info/LICENSE
-    windows-x64-directml-nvidia: runtime/Lib/site-packages/protobuf-6.33.6.dist-info/LICENSE
-- protobuf==7.37.0 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd
+- protobuf==7.37.0 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/protobuf-7.37.0.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/protobuf-7.37.0.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/protobuf-7.37.0.dist-info/LICENSE
@@ -184,6 +183,7 @@ Python distributions
     windows-arm64: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
+    windows-x64-directml-nvidia: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
 - psutil==7.2.2 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
@@ -333,14 +333,14 @@ Native components outside site-packages
     source: https://ffmpeg.org/releases/ at the hub's FFMPEG_VERSION; build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure
     files: runtime/Lib/site-packages/cv2/bin/av*.dll; runtime/Lib/site-packages/cv2/bin/sw*.dll; runtime/Lib/site-packages/cv2/bin/postproc*.dll
     license text: https://www.gnu.org/licenses/gpl-3.0.txt
-- NVIDIA CUDA 13.4 runtime libraries (Windows OpenCV closure) | LicenseRef-NVIDIA-CUDA-Toolkit-13.4 | windows-x64-directml-nvidia
+- NVIDIA CUDA 13.5 runtime libraries (Windows OpenCV closure) | LicenseRef-NVIDIA-CUDA-Toolkit-13.5 | windows-x64-directml-nvidia
     source: https://developer.nvidia.com/cuda-toolkit
     files: runtime/Lib/site-packages/cv2/bin/cublas64_13.dll; runtime/Lib/site-packages/cv2/bin/cublasLt64_13.dll; runtime/Lib/site-packages/cv2/bin/cufft64_12.dll; runtime/Lib/site-packages/cv2/bin/npp*64_13.dll
-    windows-x64-directml-nvidia: licenses/nvidia-cuda-13.4-LICENSE.txt
-- NVIDIA cuDNN 9.27.0.42 runtime (Windows OpenCV closure) | LicenseRef-NVIDIA-cuDNN-9.27.0.42 | windows-x64-directml-nvidia
+    windows-x64-directml-nvidia: licenses/nvidia-cuda-13.5-LICENSE.txt
+- NVIDIA cuDNN 9.29.0.40 runtime (Windows OpenCV closure) | LicenseRef-NVIDIA-cuDNN-9.29.0.40 | windows-x64-directml-nvidia
     source: https://developer.nvidia.com/cudnn
     files: runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll
-    windows-x64-directml-nvidia: licenses/nvidia-cudnn-9.27.0.42-LICENSE.txt
+    windows-x64-directml-nvidia: licenses/nvidia-cudnn-9.29.0.40-LICENSE.txt
 - ANTfrastructure app launcher | MIT | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/Kataglyphis/ANTfrastructure
     files: *.exe
