@@ -183,7 +183,7 @@ vgcore.*
 # setup.py copies the hub modules the bundle runs in here (orchestrant/hub.py, ANTfrastructure CON289).
 orchestrant/_hub/
 
-# Written by the docs build from the README (the hub's docs/docs-site-structure.md).
+# Written by the docs build from the README.
 /docs/source/index.md
 /docs/source/AGENTS.md
 /docs/source/BACKLOG.md
