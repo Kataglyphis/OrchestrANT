@@ -34,7 +34,8 @@ Copy-Item -LiteralPath (Join-Path $RepoRoot "uv.lock") -Destination $out
 	"third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py", "third_party/ANTfrastructure/shared/python/compare_detector_parity.py", "resources/models/models.lock",
 	"third_party/ANTfrastructure/shared/contracts/openai-stream-lines.json", "third_party/ANTfrastructure/shared/contracts/openai-chat-answers.json",
 	"third_party/ANTfrastructure/shared/contracts/think-split.json", "third_party/ANTfrastructure/shared/contracts/usable-cpus.json",
-	"third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json"
+	"third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json",
+	"third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
 
 # x64's pytest set as arm64 wheels (the tree stays arch-clean at the floor-0 gate); +gil because a bare X.Y can pick a free-threaded build, whose cpXYt .pyd wheels the plain bundle runtime cannot load.
 if ($PythonVersion -match '^[0-9.]+$') { $pyRequest = "$PythonVersion+gil" } else { $pyRequest = $PythonVersion }
