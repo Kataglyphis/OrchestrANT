@@ -20,7 +20,7 @@ concurrency:
 jobs:
   mutations:
     # Push and PR keep the trigger the consumer-lanes gate reads; the recipes run nightly or by hand.
-    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     uses: Kataglyphis/ANTfrastructure/.github/workflows/mutation-gates.yml@develop
     with:
       manifest: scripts/linux/tests/quality-ratchet-mutations.json

@@ -8,13 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 2026-12-16 — CI in three tiers: PR, nightly, release
 
 - Pull requests and pushes to `develop` or `main` run the cheap gates and one Linux x64 leg, the pinned X.Y.
-  The X.Yt twin, the hot-path history and the clean-host check run when `linux-x64.yml` gets `full: true`, or
-  off push and PR. `release.yml` passes it.
+  The X.Yt twin, the hot-path history and the clean-host check run when `linux-x64.yml` gets `full: true`, on a
+  push to `main`, or off push and PR. `release.yml` passes it. A called lane sees its caller's event, so every
+  heavy-job condition treats a push to `main` (the release) as full.
 - `nightly.yml` (01:29 UTC, only when `develop` moved) runs Linux x64 in full, the licence mutation recipes,
   `benchmarks.yml`, Windows x64 and the code quality report, then `Nightly verdict`.
 - `benchmarks.yml` loses its push and PR triggers. `package-license-mutations.yml`, `code-quality-report.yml` and
   `quality-ratchet-mutations.yml` keep push and PR on `develop` and `main`, which the hub's consumer-lanes gate
-  reads, but their job skips there. `quality-ratchet-mutations.yml` runs on its own at 01:29 UTC: in the nightly
+  reads, but their job skips there, except on a push to `main`. `quality-ratchet-mutations.yml` runs on its own at 01:29 UTC: in the nightly
   run its `mutation-gates-<run id>` artifact would collide with the licence recipes'.
 - `quality-report.toml` reads the Linux x64 and licence-recipe artifacts from `nightly.yml`.
 - Every push or PR workflow gets a concurrency group that never cancels a `develop` run.

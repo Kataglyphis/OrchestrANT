@@ -31,8 +31,8 @@ jobs:
       arches: x64
       # The importable module, not the distribution name ("OrchestrANT").
       package-name: orchestrant
-      # Push and PR run the pinned X.Y alone, the leg with every extra; nightly and release add its X.Yt twin.
-      test-python-versions: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && !inputs.full && 'pinned' || '' }}
+      # A called lane sees its caller's event, so a push to main (release.yml) counts as full like nightly.
+      test-python-versions: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')) && !inputs.full && 'pinned' || '' }}
       free-threaded-extras: test
       # Each leg's verify-test-reports.py fails below 60 % of package lines; the free-threaded leg, which lacks OpenCV and GenAI, sets the bound.
       coverage-min: '60'
@@ -49,7 +49,7 @@ jobs:
   bench-history:
     name: Benchmark history (x64)
     needs: linux
-    if: (github.event_name != 'pull_request' && github.event_name != 'push') || inputs.full
+    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -78,7 +78,7 @@ jobs:
   clean-host:
     name: Packages on a clean Ubuntu 26.04 (x64)
     needs: linux
-    if: (github.event_name != 'pull_request' && github.event_name != 'push') || inputs.full
+    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

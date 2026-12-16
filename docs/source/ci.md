@@ -30,7 +30,7 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 
 | Workflow | What it runs |
 | --- | --- |
-| `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`). `linux-x64.yml` runs both legs only with `full: true` or off push and PR |
+| `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`). `linux-x64.yml` runs both legs with `full: true`, on a push to `main`, or off push and PR |
 | `nightly.yml` | The heavy lanes on `develop` when it moved, then `Nightly verdict` |
 | `codeql.yml` | The hub's CodeQL lane for Actions, C/C++, Python and Rust, weekly and on `main` |
 | `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
