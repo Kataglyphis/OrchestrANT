@@ -342,6 +342,8 @@ unfixable = []  # Allow all auto-fixes
 explicit-preview-rules = true  # Opt-in to preview rules explicitly
 
 [tool.ruff.lint.per-file-ignores]
+# The hub's copy, byte for byte (shared-config drift); its one blank line after the imports is the hub's rule.
+"orchestrant/ort_plugin_eps.py" = ["I001"]
 "__init__.py" = ["F401", "D104"]
 "tests/**/*.py" = ["S101", "PLR2004"]
 # pytest loads the root conftest by path; a tests/__init__.py would rename every test module.
