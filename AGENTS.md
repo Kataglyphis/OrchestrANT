@@ -147,5 +147,5 @@ Update the docs in the same PR as the behaviour. The site is <https://orchestr-a
 | [`development.md`](docs/source/development.md) | The why behind § 4 |
 | [`ci.md`](docs/source/ci.md) | Workflows, wrappers, Windows lanes |
 
-A new page goes into the toctree of `docs/source/index.rst`. Keep the theme out of uv's path sources:
+A new page gets a row in the README's table. The site's sidebar follows it. Keep the theme out of uv's path sources:
 `docs/Makefile` installs it, so a checkout without DocumANTation still syncs.

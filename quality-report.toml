@@ -2,7 +2,7 @@
 schema_version = 1
 
 [docs]
-build_list = "docs/source/index.rst"
+build_list = "README.md"
 source = "docs/source"
 
 [[output]]

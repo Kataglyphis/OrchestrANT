@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-15 — the docs site has the family's one structure
+
+- The hub writes the start page and the sidebar from the README's
+  documentation table, so `docs/source/index.rst` is gone. The links to the published test and coverage reports moved to `docs/source/ci.md`.
+
 ## 2026-12-15 — ruff 0.17.7, the hub's RUFF_VERSION
 
 - ANTfrastructure moves 8ae12fa50 -> 796f8beab, which carries `RUFF_VERSION=0.17.7` (hub #798). `pyproject.toml`
@@ -290,6 +295,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security (2026-12-01)
+- The README shows the newest release in its Release row, by the
+  [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - Close Dependabot #147-#151: oauthlib 4.0.1, opentelemetry-api/-sdk 1.45.2, soupsieve 4.1.3. soupsieve 3.0.2+ needs
   Python 3.11.5, so `requires-python` rises to `>=3.12` (owner 2026-12-01); the lanes test only the hub's pinned 3.15,
   and the lock drops its 3.11-only forks (numpy, scipy, networkx, sphinx). No shipped package changes, so the notice stays.

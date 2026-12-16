@@ -6,9 +6,6 @@ orchestrant/**/*.c
 
 docs/source/_static/test_results
 docs/source/_static/pytest-report-*
-# The docs build copies the repo-root files over these before `make html`.
-/docs/source/README.md
-/docs/source/CHANGELOG.md
 **/*.pyc
 **/*.egg-info
 **/build
@@ -185,3 +182,10 @@ vgcore.*
 
 # setup.py copies the hub modules the bundle runs in here (orchestrant/hub.py, ANTfrastructure CON289).
 orchestrant/_hub/
+
+# Written by the docs build from the README.
+/docs/source/index.md
+/docs/source/AGENTS.md
+/docs/source/BACKLOG.md
+/docs/source/CHANGELOG.md
+/docs/source/_static/start/
