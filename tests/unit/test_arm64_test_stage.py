@@ -33,6 +33,8 @@ def test_every_read_contract_is_staged() -> None:
     assert "openai-tool-calls.json" in read
     stage = STAGE.read_text(encoding="utf-8")
     missing = sorted(
-        n for n in read if f"third_party/ANTfrastructure/shared/contracts/{n}" not in stage
+        n
+        for n in read
+        if f"third_party/ANTfrastructure/shared/contracts/{n}" not in stage
     )
     assert not missing, f"Stage-Arm64Tests.ps1 does not stage {missing}"
