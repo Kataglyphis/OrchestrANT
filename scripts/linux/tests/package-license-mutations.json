@@ -80,6 +80,14 @@
     "why": "A native binary missing from the notice must fail."
   },
   {
+    "id": "package-license.archive-own-arch",
+    "target": "scripts/third_party_notices.py",
+    "find": "    archive = archived.get((component.name, arch or \"\"))",
+    "replace": "    archive = archived.get((component.name, arch or \"\")) or archived.get((component.name, \"amd64\"))",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_archives.py -k amd64_archive",
+    "why": "An arm64 library must never be satisfied by the amd64 archive."
+  },
+  {
     "id": "package-license.windows-both-model-texts",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
     "find": "-Pattern '\\.(LICENSE|NOTICE)$'",

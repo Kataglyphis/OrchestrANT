@@ -18,6 +18,7 @@ from .third_party_notices_fixtures import (
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 
@@ -127,9 +128,13 @@ FAKE_TEXT = b"fake copyright\n"
 FAKE_NAME = "Fake library (Ubuntu fake 1.0)"
 
 
-def _fake_deb(tmp_path: Path) -> Path:
-    """A Debian package carrying one library and its copyright file."""
-    path = tmp_path / "fake_1.0_amd64.deb"
+FAKE_ARM64_LIB = _fake_elf(text=b"\x1f\x20\x03\xd5" * 4, build_id=bytes(range(20, 40)))
+MEMBER = {"amd64": "usr/lib/libfake.so.1.0", "arm64": "usr/lib/aarch64/libfake.so.1.0"}
+
+
+def _fake_deb(tmp_path: Path, arch: str = "amd64", library: bytes = FAKE_LIB) -> Path:
+    """A Debian package of one architecture carrying one library and its copyright file."""
+    path = tmp_path / f"fake_1.0_{arch}.deb"
     path.write_bytes(
         _ar(
             [
@@ -139,7 +144,7 @@ def _fake_deb(tmp_path: Path) -> Path:
                     "data.tar.zst",
                     _zst_tar(
                         {
-                            "./usr/lib/libfake.so.1.0": FAKE_LIB,
+                            f"./{MEMBER[arch]}": library,
                             "./usr/share/doc/fake/copyright": FAKE_TEXT,
                         }
                     ),
@@ -150,7 +155,17 @@ def _fake_deb(tmp_path: Path) -> Path:
     return path
 
 
-def _archived_toml(tmp_path: Path, sha: str) -> Path:
+def _archive_table(arch: str, sha: str, url_arch: str = "") -> str:
+    return f"""
+[component.archive.{arch}]
+url = "https://example.invalid/fake_1.0_{url_arch or arch}.deb"
+sha256 = "{sha}"
+member = "{MEMBER[arch]}"
+"""
+
+
+def _archived_toml(tmp_path: Path, sha: str, *tables: str) -> Path:
+    """The fake row with an amd64 archive of this SHA-256, plus any further architecture tables."""
     path = tmp_path / "archived.toml"
     path.write_text(
         f"""
@@ -161,11 +176,10 @@ source = "https://example.invalid/fake"
 files = ["runtime/lib/libfake.so.1"]
 text = ["licenses/fake-COPYRIGHT.txt"]
 require_all_texts = true
-archive = "https://example.invalid/fake_1.0_amd64.deb"
-archive_sha256 = "{sha}"
-archive_member = "usr/lib/libfake.so.1.0"
 archive_texts = {{ "licenses/fake-COPYRIGHT.txt" = "usr/share/doc/fake/copyright" }}
-""",
+"""
+        + _archive_table("amd64", sha)
+        + "".join(tables),
         encoding="utf-8",
     )
     return path
@@ -203,8 +217,8 @@ def test_archive_row_takes_its_library_from_the_archive_it_names(
         _archived_toml(tmp_path, notices.sha256_of(deb))
     )
     archived = notices.load_archives([deb], components, _texts_dir(tmp_path))
-    assert archived[FAKE_NAME].member == FAKE_LIB
-    with pytest.raises(notices.NoticeError, match="no archive with SHA-256"):
+    assert archived[(FAKE_NAME, "amd64")].member == FAKE_LIB
+    with pytest.raises(notices.NoticeError, match="no amd64 archive with SHA-256"):
         notices.load_archives([], components, _texts_dir(tmp_path))
     with pytest.raises(notices.NoticeError, match="no component names this archive"):
         notices.load_archives([deb], [], _texts_dir(tmp_path))
@@ -298,7 +312,7 @@ def test_cli_refuses_an_archive_backed_row_without_its_archive(
         ]
     )
     assert code == 1
-    assert "no archive with SHA-256" in capsys.readouterr().err
+    assert "no amd64 archive with SHA-256" in capsys.readouterr().err
     assert not (tmp_path / "notice.txt").exists()
 
 
@@ -327,3 +341,91 @@ def test_update_replaces_only_the_given_platform(
     assert merged == notices.generate([x86_less, arm], components, supplied)
     assert "- alpha==1.0 | MIT | linux-aarch64\n" in merged
     assert "alpha==1.0 | MIT | linux-aarch64, linux-x86_64" not in merged
+
+
+def _arm64_setup(tmp_path: Path, *, with_arm64: bool) -> tuple:
+    """The fake row's components, supplied texts, archives and kept paths; with or without its arm64 archive."""
+    amd = _fake_deb(tmp_path)
+    debs = [amd]
+    tables = []
+    if with_arm64:
+        arm = _fake_deb(tmp_path, "arm64", FAKE_ARM64_LIB)
+        debs.append(arm)
+        tables.append(_archive_table("arm64", notices.sha256_of(arm)))
+    components, supplied = notices.load_components(
+        _archived_toml(tmp_path, notices.sha256_of(amd), *tables)
+    )
+    archived = notices.load_archives(debs, components, _texts_dir(tmp_path))
+    return components, supplied, archived, notices.archived_paths(components)
+
+
+def _arm64_package(
+    tmp_path: Path, library: bytes, keep: Callable[[str], bool]
+) -> object:
+    members = {
+        "runtime/lib/libfake.so.1": library,
+        "licenses/fake-COPYRIGHT.txt": FAKE_TEXT,
+    }
+    return notices.read_package(
+        _tar(tmp_path / "orchestrant-0.0.1-linux-aarch64.tar.gz", members), keep
+    )
+
+
+def test_arm64_library_is_never_satisfied_by_the_amd64_archive(tmp_path: Path) -> None:
+    """An arm64 package's library needs the row's arm64 archive, even when its bytes equal the amd64 archive's."""
+    components, supplied, archived, keep = _arm64_setup(tmp_path, with_arm64=False)
+    package = _arm64_package(tmp_path, FAKE_LIB, keep)
+    with pytest.raises(
+        notices.NoticeError, match="'s arm64 archive, which the row does not name"
+    ):
+        notices.generate([package], components, supplied, archived)
+
+
+def test_arm64_library_must_match_the_arm64_archive(tmp_path: Path) -> None:
+    """With an arm64 archive, the arm64 build passes and the amd64 build is refused as another build."""
+    components, supplied, archived, keep = _arm64_setup(tmp_path, with_arm64=True)
+    assert archived[(FAKE_NAME, "arm64")].member == FAKE_ARM64_LIB
+    notice = notices.generate(
+        [_arm64_package(tmp_path, FAKE_ARM64_LIB, keep)], components, supplied, archived
+    )
+    assert (
+        f"- {FAKE_NAME} | Owner zu prüfen: Copyright-Datei nennt keine Kennung | linux-aarch64\n"
+        in notice
+    )
+    with pytest.raises(notices.NoticeError, match="has a different build-id"):
+        notices.generate(
+            [_arm64_package(tmp_path, FAKE_LIB, keep)], components, supplied, archived
+        )
+
+
+def test_archive_table_must_name_its_own_architecture(tmp_path: Path) -> None:
+    """An arch table whose URL is another architecture's .deb, or the flat single-archive keys, are refused."""
+    deb = _fake_deb(tmp_path)
+    sha = notices.sha256_of(deb)
+    wrong = _archived_toml(
+        tmp_path, sha, _archive_table("arm64", sha, url_arch="amd64")
+    )
+    with pytest.raises(
+        notices.NoticeError, match=r"the arm64 url ending in _arm64\.deb"
+    ):
+        notices.load_components(wrong)
+    flat = tmp_path / "flat.toml"
+    flat.write_text(
+        f"""
+[[component]]
+name = "{FAKE_NAME}"
+license = "MIT"
+source = "https://example.invalid/fake"
+files = ["runtime/lib/libfake.so.1"]
+text = ["licenses/fake-COPYRIGHT.txt"]
+archive = "https://example.invalid/fake_1.0_amd64.deb"
+archive_sha256 = "{sha}"
+archive_member = "usr/lib/libfake.so.1.0"
+archive_texts = {{ "licenses/fake-COPYRIGHT.txt" = "usr/share/doc/fake/copyright" }}
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(
+        notices.NoticeError, match=r"name each archive as \[component.archive.<arch>\]"
+    ):
+        notices.load_components(flat)

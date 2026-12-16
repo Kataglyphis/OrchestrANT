@@ -10,9 +10,10 @@ license text or native binary may be missing from it, and nothing listed may be 
 CPU and GPU package variants have separate inventory labels. Packages with the same
 label must be checked independently against the generated notice.
 
-A component row may name an Ubuntu .deb by its SHA-256: ``generate`` then takes that row's library
-and shipped texts from the archive, and fails unless each bundled library is the archive's file byte
-for byte. ``generate --update`` rewrites only the rows of the platforms it is given.
+A component row may name one Ubuntu .deb per Debian architecture by its SHA-256: ``generate`` then
+takes that row's library and shipped texts from the archive of the package's own architecture, and
+fails unless each bundled library is that archive's build; another architecture's archive never
+stands in. ``generate --update`` rewrites only the rows of the platforms it is given.
 """
 
 from __future__ import annotations
@@ -63,6 +64,8 @@ TEXT_SUFFIXES = ("", ".txt", ".md", ".rst")
 PYTHON_HEADER = "Python distributions"
 NATIVE_HEADER = "Native components outside site-packages"
 HEX_SHA256 = re.compile(r"[0-9a-f]{64}")
+# The Debian architecture of each Linux platform label; a GPU variant label extends its CPU one.
+DEB_ARCH = {"linux-x86_64": "amd64", "linux-aarch64": "arm64"}
 NATIVE_TEXTS = REPO / "packaging" / "native-licenses"
 
 
@@ -98,11 +101,26 @@ class Component:
     text_url: str = ""
     platforms: dict[str, list[str]] = field(default_factory=dict)
     require_all_texts: bool = False
-    # Names the Ubuntu .deb whose build the bundled library must match (see _check_archived_bytes).
-    archive: str = ""
-    archive_sha256: str = ""
-    archive_member: str = ""
+    # The Ubuntu .deb per Debian architecture whose build the bundled library must match (see _check_archived_bytes).
+    archives: dict[str, ArchiveSpec] = field(default_factory=dict)
     archive_texts: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ArchiveSpec:
+    """One architecture's Debian package of an archive-backed row: where it is, its SHA-256 and the library in it."""
+
+    url: str
+    sha256: str
+    member: str
+
+
+def deb_arch(platform: str) -> str | None:
+    """The Debian architecture of a Linux platform label, or None for a platform no .deb serves."""
+    for prefix, arch in DEB_ARCH.items():
+        if platform == prefix or platform.startswith(f"{prefix}-"):
+            return arch
+    return None
 
 
 def platform_of(path: Path) -> str:
@@ -301,9 +319,7 @@ def load_components(
             r.get("text", []),
             r.get("text_url", ""),
             require_all_texts=r.get("require_all_texts", False),
-            archive=r.get("archive", ""),
-            archive_sha256=r.get("archive_sha256", ""),
-            archive_member=r.get("archive_member", ""),
+            archives=_archive_specs(r),
             archive_texts=dict(r.get("archive_texts", {})),
         )
         for r in config["component"]
@@ -314,23 +330,46 @@ def load_components(
     return components, supplied
 
 
+def _archive_specs(row: dict) -> dict[str, ArchiveSpec]:
+    """A row's ``[component.archive.<arch>]`` tables; the flat single-archive keys are refused."""
+    flat = sorted({"archive_sha256", "archive_member"} & set(row))
+    table = row.get("archive", {})
+    if flat or not isinstance(table, dict):
+        msg = f"{row['name']}: name each archive as [component.archive.<arch>] with url, sha256 and member"
+        raise NoticeError(msg)
+    return {
+        arch: ArchiveSpec(
+            str(spec.get("url", "")),
+            str(spec.get("sha256", "")),
+            str(spec.get("member", "")),
+        )
+        for arch, spec in table.items()
+    }
+
+
+def _archive_spec_problems(arch: str, spec: ArchiveSpec) -> list[str]:
+    """What one architecture's archive table lacks: a known architecture, its own .deb, a SHA-256 and a member."""
+    missing = []
+    if arch not in DEB_ARCH.values():
+        missing.append(f"a known architecture, not {arch}")
+    if not spec.url.endswith(f"_{arch}.deb"):
+        missing.append(f"the {arch} url ending in _{arch}.deb")
+    if not HEX_SHA256.fullmatch(spec.sha256):
+        missing.append(f"the {arch} sha256 (64 lowercase hex digits)")
+    if not spec.member:
+        missing.append(f"the {arch} member")
+    return missing
+
+
 def _check_archive_row(component: Component) -> None:
-    """A row that names an archive gives its URL, its SHA-256, one literal library file and each text it supplies."""
-    declared = (
-        component.archive,
-        component.archive_sha256,
-        component.archive_member,
-        component.archive_texts,
-    )
-    if not any(declared):
+    """A row that names archives gives valid per-architecture tables, one literal library file and each text it supplies."""
+    if not component.archives and not component.archive_texts:
         return
     missing = []
-    if not component.archive:
-        missing.append("archive")
-    if not HEX_SHA256.fullmatch(component.archive_sha256):
-        missing.append("archive_sha256 (64 lowercase hex digits)")
-    if not component.archive_member:
-        missing.append("archive_member")
+    if not component.archives:
+        missing.append("an [component.archive.<arch>] table")
+    for arch, spec in sorted(component.archives.items()):
+        missing.extend(_archive_spec_problems(arch, spec))
     if not component.archive_texts:
         missing.append("archive_texts")
     if len(component.files) != 1 or set("*?[") & set(component.files[0]):
@@ -344,10 +383,11 @@ def _check_archive_row(component: Component) -> None:
 
 @dataclass
 class Archived:
-    """The bytes one archive-backed row takes from its Debian package."""
+    """The bytes one archive-backed row takes from one architecture's Debian package."""
 
     path: Path
     member: bytes
+    member_path: str
 
 
 def sha256_of(path: Path) -> str:
@@ -367,9 +407,11 @@ def _match_archives(paths: list[Path]) -> dict[str, Path]:
     return by_digest
 
 
-def _archive_member(component: Component, path: Path, texts: Path) -> bytes:
-    """The component's library bytes from its archive, once each shipped text is checked to be the archive's."""
-    wanted = {component.archive_member, *component.archive_texts.values()}
+def _archive_member(
+    component: Component, spec: ArchiveSpec, path: Path, texts: Path
+) -> bytes:
+    """The component's library bytes from one archive, once each shipped text is checked to be that archive's."""
+    wanted = {spec.member, *component.archive_texts.values()}
     members = deb_members(path.read_bytes(), wanted)
     for shipped, member in component.archive_texts.items():
         copy = texts / Path(shipped).name
@@ -379,28 +421,27 @@ def _archive_member(component: Component, path: Path, texts: Path) -> bytes:
         if copy.read_bytes() != members[member]:
             msg = f"{component.name}: {shipped} is not {member} of {path.name}"
             raise NoticeError(msg)
-    return members[component.archive_member]
+    return members[spec.member]
 
 
 def load_archives(
     paths: list[Path], components: list[Component], texts: Path = NATIVE_TEXTS
-) -> dict[str, Archived]:
-    """Each archive-backed component's Debian package, matched by SHA-256, with the bytes it takes from it.
+) -> dict[tuple[str, str], Archived]:
+    """Each archive-backed component's Debian package per architecture, matched by SHA-256, with the bytes it takes.
 
-    A shipped text must equal the archive's text byte for byte. A missing archive, or one no row names, fails.
+    A shipped text must equal each archive's text byte for byte. A missing archive, or one no row names, fails.
     """
     by_digest = _match_archives(paths)
-    archived: dict[str, Archived] = {}
+    archived: dict[tuple[str, str], Archived] = {}
     for component in components:
-        if not component.archive_sha256:
-            continue
-        path = by_digest.get(component.archive_sha256)
-        if path is None:
-            msg = f"{component.name}: no archive with SHA-256 {component.archive_sha256} was given"
-            raise NoticeError(msg)
-        archived[component.name] = Archived(
-            path, _archive_member(component, path, texts)
-        )
+        for arch, spec in sorted(component.archives.items()):
+            path = by_digest.get(spec.sha256)
+            if path is None:
+                msg = f"{component.name}: no {arch} archive with SHA-256 {spec.sha256} was given"
+                raise NoticeError(msg)
+            archived[(component.name, arch)] = Archived(
+                path, _archive_member(component, spec, path, texts), spec.member
+            )
     used = {entry.path for entry in archived.values()}
     for path in paths:
         if path not in used:
@@ -411,7 +452,7 @@ def load_archives(
 
 def archived_paths(components: list[Component]) -> Callable[[str], bool]:
     """The bundle paths an archive-backed row compares byte for byte; ``read_package`` keeps exactly these."""
-    globs = [g for c in components if c.archive_sha256 for g in c.files]
+    globs = [g for c in components if c.archives for g in c.files]
     return lambda relative: any(glob_match(relative, g) for g in globs)
 
 
@@ -446,7 +487,7 @@ def _add_components(
     package: Package,
     components: list[Component],
     problems: list[str],
-    archived: dict[str, Archived] | None = None,
+    archived: dict[tuple[str, str], Archived] | None = None,
 ) -> None:
     """Mark the components whose binaries one package carries, with their shipped texts."""
     for path in native_files(package):
@@ -455,10 +496,8 @@ def _add_components(
             problems.append(f"{package.platform}: no native component covers {path}")
         for owner in owners:
             owner.platforms.setdefault(package.platform, [])
-            if archived and owner.name in archived:
-                _check_archived_bytes(
-                    package, path, owner, archived[owner.name], problems
-                )
+            if archived is not None and owner.archives:
+                _check_archived_bytes(package, path, owner, archived, problems)
     for component in (c for c in components if package.platform in c.platforms):
         texts = sorted(
             p for p in package.files if any(glob_match(p, g) for g in component.text)
@@ -480,10 +519,17 @@ def _check_archived_bytes(
     package: Package,
     path: str,
     component: Component,
-    archive: Archived,
+    archived: dict[tuple[str, str], Archived],
     problems: list[str],
 ) -> None:
-    """A bundled library must be the archive's build; see ``elf_same_build``."""
+    """A bundled library must be the build of its own architecture's archive; see ``elf_same_build``."""
+    arch = deb_arch(package.platform)
+    archive = archived.get((component.name, arch or ""))
+    if archive is None:
+        problems.append(
+            f"{package.platform}: {path} needs {component.name}'s {arch or 'Debian'} archive, which the row does not name"
+        )
+        return
     data = package.contents.get(path)
     if data is None:
         problems.append(
@@ -493,7 +539,7 @@ def _check_archived_bytes(
     reason = elf_same_build(data, archive.member)
     if reason:
         problems.append(
-            f"{package.platform}: {path} {reason}; the archive's file is {component.archive_member} of {archive.path.name}"
+            f"{package.platform}: {path} {reason}; the archive's file is {archive.member_path} of {archive.path.name}"
         )
 
 
@@ -501,7 +547,7 @@ def collect(
     packages: list[Package],
     components: list[Component],
     supplied: dict[str, list[str]],
-    archived: dict[str, Archived] | None = None,
+    archived: dict[tuple[str, str], Archived] | None = None,
 ) -> tuple[dict[tuple[str, str], Dist], list[Component], list[str]]:
     """The distributions and components of these packages, with the platforms they cover, and every problem found."""
     platforms = [package.platform for package in packages]
@@ -521,7 +567,7 @@ def generate(
     packages: list[Package],
     components: list[Component],
     supplied: dict[str, list[str]],
-    archived: dict[str, Archived] | None = None,
+    archived: dict[tuple[str, str], Archived] | None = None,
 ) -> str:
     """The notice for these packages; fails on a binary or distribution it cannot account for."""
     dists, rows, problems = collect(packages, components, supplied, archived)
@@ -538,7 +584,7 @@ def merge(
     packages: list[Package],
     components: list[Component],
     supplied: dict[str, list[str]],
-    archived: dict[str, Archived] | None = None,
+    archived: dict[tuple[str, str], Archived] | None = None,
 ) -> str:
     """The notice with the rows of these packages' platforms replaced; every other platform's rows stay as they are."""
     dists, rows, problems = collect(packages, components, supplied, archived)

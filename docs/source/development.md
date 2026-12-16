@@ -42,7 +42,11 @@ Every variant carries the original NVIDIA CUDA and cuDNN licence texts, which th
 image's OpenCV closure includes those libraries.
 
 A native binary that no row of `packaging/third-party-native.toml` covers stops generation; add its
-component there with licence and source. A wheel without its own licence text gets the upstream text
+component there with licence and source. A library copied from the image's Ubuntu packages names one
+`[component.archive.<arch>]` table per Debian architecture: the .deb's URL (`archive.ubuntu.com` for
+amd64, `ports.ubuntu.com` for arm64), its SHA-256 from Ubuntu's signed package index, and the library
+inside it. `generate` takes every pinned .deb with `--archive` and compares each bundled library with
+the archive of its own package's architecture; another architecture's archive never stands in. A wheel without its own licence text gets the upstream text
 in `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also prove the
 logo on the shipped bytes: the DEB and AppImage icons, and each Windows launcher's icon resource.
 
