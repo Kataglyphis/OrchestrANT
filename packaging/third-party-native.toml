@@ -170,19 +170,19 @@ files = ["runtime/Lib/site-packages/cv2/bin/av*.dll", "runtime/Lib/site-packages
 text_url = "https://www.gnu.org/licenses/gpl-3.0.txt"
 
 [[component]]
-name = "NVIDIA CUDA 13.4 runtime libraries (Windows OpenCV closure)"
-license = "LicenseRef-NVIDIA-CUDA-Toolkit-13.4"
+name = "NVIDIA CUDA 13.5 runtime libraries (Windows OpenCV closure)"
+license = "LicenseRef-NVIDIA-CUDA-Toolkit-13.5"
 source = "https://developer.nvidia.com/cuda-toolkit"
 files = ["runtime/Lib/site-packages/cv2/bin/cublas64_13.dll", "runtime/Lib/site-packages/cv2/bin/cublasLt64_13.dll", "runtime/Lib/site-packages/cv2/bin/cufft64_12.dll", "runtime/Lib/site-packages/cv2/bin/npp*64_13.dll"]
-text = ["licenses/nvidia-cuda-13.4-LICENSE.txt"]
+text = ["licenses/nvidia-cuda-13.5-LICENSE.txt"]
 require_all_texts = true
 
 [[component]]
-name = "NVIDIA cuDNN 9.27.0.42 runtime (Windows OpenCV closure)"
-license = "LicenseRef-NVIDIA-cuDNN-9.27.0.42"
+name = "NVIDIA cuDNN 9.29.0.40 runtime (Windows OpenCV closure)"
+license = "LicenseRef-NVIDIA-cuDNN-9.29.0.40"
 source = "https://developer.nvidia.com/cudnn"
 files = ["runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll"]
-text = ["licenses/nvidia-cudnn-9.27.0.42-LICENSE.txt"]
+text = ["licenses/nvidia-cudnn-9.29.0.40-LICENSE.txt"]
 require_all_texts = true
 
 # The hub's bundle builder copies the rocm image's module beside the chain ORT; packaging/native-license-provenance.md names each text's source.

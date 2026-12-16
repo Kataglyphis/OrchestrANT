@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubModule 'WindowsPythonWheel.Common'
+. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubModule 'WindowsPythonWheel.Common', 'WindowsScripts.Shared'
 $python = Find-UvPython -Request (Get-PinnedPythonVersion).MajorMinor
 & $python -I (Join-Path $hub 'linux/scripts/lib/fetch-data-lock.py') --lock (Join-Path $repo 'resources/models/models.lock')
 if ($LASTEXITCODE -ne 0) { throw "Fetching the pinned model failed: $LASTEXITCODE" }
@@ -33,8 +33,10 @@ $packages = Join-Path $output 'packages'
 & pwsh -NoProfile -File (Join-Path $hub 'windows/scripts/python/New-PythonAppBundle.ps1') -RepoRoot $repo -Config $configPath -WheelDir dist -OutDir $bundle -TargetArch amd64
 if ($LASTEXITCODE -ne 0) { throw "DirectML bundle build failed: $LASTEXITCODE" }
 & (Join-Path $PSScriptRoot 'Test-DirectMLCpuReport.ps1') -Bundle $bundle
+# The image installs CUDA and cuDNN at the hub's pins, so the verifier expects exactly those.
+$pins = ConvertFrom-VersionsEnv -Path (Join-Path $hub 'linux/scripts/01-core/versions.env')
 & (Join-Path $hub 'windows/scripts/diagnostics/Test-NvidiaOpenCvRuntime.ps1') `
-    -Bundle $bundle -CudaVersion '13.4' -CudnnVersion '9.27.0.42'
+    -Bundle $bundle -CudaVersion ([version]$pins['CUDA_VERSION']).ToString(2) -CudnnVersion $pins['CUDNN_VERSION']
 
 $runtime = Join-Path $bundle 'runtime/python.exe'
 & $runtime -I -c "import onnxruntime as ort; providers = ort.get_available_providers(); print(providers); assert 'DmlExecutionProvider' in providers, 'DirectML provider missing'"
