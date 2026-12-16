@@ -71,8 +71,8 @@ docs/source/overview.md | avg-sentence | 18.3
 docs/source/overview.md | long-share | 9.7
 docs/source/overview.md | ids-per-k | 0.0
 docs/source/overview.md | bold-per-k | 10.6
-packaging/native-license-provenance.md | avg-sentence | 20.4
-packaging/native-license-provenance.md | long-share | 9.1
+packaging/native-license-provenance.md | avg-sentence | 18.3
+packaging/native-license-provenance.md | long-share | 7.4
 packaging/native-license-provenance.md | ids-per-k | 4.0
 packaging/native-license-provenance.md | bold-per-k | 0.0
 resources/models/README.md | avg-sentence | 17.3

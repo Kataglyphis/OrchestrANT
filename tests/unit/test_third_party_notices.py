@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import re
@@ -28,6 +29,17 @@ pe_fixture = _load(ROOT / "scripts" / "windows" / "tests" / "new_icon_pe.py")
 
 
 PLUGIN = f"{SITE}/onnxruntime/capi/libmigraphx-ep.so"
+HUB_PINS = dict(
+    line.split("=", 1)
+    for line in (
+        ROOT / "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
+    )
+    .read_text(encoding="utf-8")
+    .splitlines()
+    if re.match(r"CUD(A|NN)_VERSION=", line)
+)
+CUDA = ".".join(HUB_PINS["CUDA_VERSION"].split(".")[:2])
+CUDNN = HUB_PINS["CUDNN_VERSION"]
 PLUGIN_TEXTS = "onnxruntime-ep-amdgpu-"
 
 
@@ -78,6 +90,39 @@ def test_generated_notice_lists_every_component_and_text(
     assert "Unused" not in text
 
 
+def test_windows_nvidia_texts_follow_the_hub_cuda_pins() -> None:
+    """The NVIDIA rows, shipped texts and verifier follow the hub pins, never a literal version."""
+    texts = {
+        f"packaging/native-licenses/nvidia-cuda-{CUDA}-LICENSE.txt",
+        f"packaging/native-licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt",
+    }
+    shipped = {
+        entry["from"]
+        for entry in json.loads(
+            (ROOT / "packaging/app.json").read_text(encoding="utf-8")
+        )["data"]
+        if "/nvidia-" in entry.get("from", "")
+    }
+    assert shipped == texts
+    assert all((ROOT / text).is_file() for text in texts)
+    binary = [
+        line.split()[0]
+        for line in (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+        if line.endswith(" -text")
+    ]
+    # autocrlf on a Windows runner would otherwise give the texts CRLF and break the byte match.
+    assert all(any(fnmatch.fnmatch(text, glob) for glob in binary) for text in texts)
+    names = {
+        c.name
+        for c in notices.load_components(ROOT / "packaging/third-party-native.toml")[0]
+    }
+    assert f"NVIDIA CUDA {CUDA} runtime libraries (Windows OpenCV closure)" in names
+    assert f"NVIDIA cuDNN {CUDNN} runtime (Windows OpenCV closure)" in names
+    build = (ROOT / "scripts/windows/Build-DirectML.ps1").read_text(encoding="utf-8")
+    assert "$pins['CUDA_VERSION']" in build
+    assert not re.search(r"-Cud(a|nn)Version\s+['\"]?\d", build)
+
+
 def test_windows_nvidia_native_inventory_requires_the_original_sdk_texts() -> None:
     """The observed CUDA/cuDNN closure is covered without accepting a new major DLL."""
     components, supplied = notices.load_components(
@@ -94,21 +139,21 @@ def test_windows_nvidia_native_inventory_requires_the_original_sdk_texts() -> No
     cudnn = ["cudnn64_9.dll"]
     native = {f"{directory}/{name}" for name in cuda + cudnn}
     licenses = {
-        "licenses/nvidia-cuda-13.4-LICENSE.txt",
-        "licenses/nvidia-cudnn-9.27.0.42-LICENSE.txt",
+        f"licenses/nvidia-cuda-{CUDA}-LICENSE.txt",
+        f"licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt",
     }
     package = notices.Package(
         platform="windows-x64-directml", files=native | licenses, native=native
     )
     text = notices.generate([package], components, supplied)
-    assert "NVIDIA CUDA 13.4 runtime libraries" in text
-    assert "NVIDIA cuDNN 9.27.0.42 runtime" in text
+    assert f"NVIDIA CUDA {CUDA} runtime libraries" in text
+    assert f"NVIDIA cuDNN {CUDNN} runtime" in text
     assert all(len(notices.covering(path, components)) == 1 for path in native)
     assert not notices.covering(f"{directory}/cublas64_14.dll", components)
     components, supplied = notices.load_components(
         ROOT / "packaging/third-party-native.toml"
     )
-    package.files.remove("licenses/nvidia-cudnn-9.27.0.42-LICENSE.txt")
+    package.files.remove(f"licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt")
     with pytest.raises(notices.NoticeError, match="missing required text"):
         notices.generate([package], components, supplied)
 

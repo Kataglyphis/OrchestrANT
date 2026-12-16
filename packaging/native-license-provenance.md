@@ -29,10 +29,15 @@ directly import these libraries, so removing them from the closure would leave
 missing dependencies. The package-time verifier checks each shipped NVIDIA DLL
 and license against the image SDK and rejects a version or byte mismatch.
 
-| Text | Image original | SHA-256 |
+The image now installs the hub's `CUDA_VERSION` and `CUDNN_VERSION` pins. Both
+texts come from NVIDIA's archives at those pins. The 13.4 text equals the
+`LICENSE` in the 13.4 `cuda_cudart` archive. So the 13.5 archive's `LICENSE`
+stands for CUDA 13.5. The cuDNN text did not change.
+
+| Text | NVIDIA redistributable original | SHA-256 |
 | --- | --- | --- |
-| `nvidia-cuda-13.4-LICENSE.txt` | `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.4\LICENSE` | `088381bc2d891e719a2a9398645b00bb45f3b24231473a8283ac7e3e66b8a028` |
-| `nvidia-cudnn-9.27.0.42-LICENSE.txt` | `C:\Program Files\NVIDIA\CUDNN\v9.27.0.42\LICENSE` | `295a1b7118d3417f5d6a943e5f87b59e2a0631fb277129c3b15dee6248adc7cf` |
+| `nvidia-cuda-13.5-LICENSE.txt` | `LICENSE` of `cuda_cudart-windows-x86_64-13.5.37-archive.zip` | `b305b6a8403837284106bed3b03aca0f7692ee321895a21aa9091757a5eebd64` |
+| `nvidia-cudnn-9.29.0.40-LICENSE.txt` | `LICENSE` of `cudnn-windows-x86_64-9.29.0.40_cuda13-archive.zip` | `295a1b7118d3417f5d6a943e5f87b59e2a0631fb277129c3b15dee6248adc7cf` |
 
 `app.json` ships these two texts in every package, including CPU variants. Their
 component inventory entries apply only when the corresponding NVIDIA DLLs are
