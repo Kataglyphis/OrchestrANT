@@ -1,22 +1,9 @@
 name: Benchmarks
 
+# About 24 job-minutes of image pulls and a live ollama, so nightly.yml runs it when develop moved.
 on:
-  push:
-    paths:
-      - "benchmarks/**"
-      - "orchestrant/benchmark/**"
-      - "tests/unit/benchmark/**"
-      - ".github/workflows/benchmarks.yml"
-      - "frontend/**"
-      - "tests/unit/frontend/**"
-  pull_request:
-    paths:
-      - "benchmarks/**"
-      - "orchestrant/benchmark/**"
-      - "tests/unit/benchmark/**"
-      - ".github/workflows/benchmarks.yml"
-      - "frontend/**"
-      - "tests/unit/frontend/**"
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

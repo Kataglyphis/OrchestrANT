@@ -120,7 +120,8 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - Fix a regressed quality verdict on `develop`, or record it in `BACKLOG.md`, before feature work.
 - Run `quality-report.sh --perf-host` as a `systemd-run --user` unit; it refuses a busy host.
 - Bump the version in `VERSION.txt`, never in `pyproject.toml`.
-- A push runs Linux x64 and the gates; `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` add lanes. `main` releases.
+- Push and PR run the gates and one Linux leg; `nightly.yml` the rest.
+- `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` add lanes. `main` releases.
 
 Console scripts: `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`,
 `orchestrant-serve`, `orchestrant-text`, `orchestrant-docs`. Workflows, each described in
@@ -130,7 +131,7 @@ Console scripts: `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`, `orch
 `quality-ratchet-mutations.yml`, `submodule-pins.yml`, `code-quality-report.yml`,
 `security-audit.yml`, `python-static.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
 `on-request.yml`, `release.yml`, `retry-disk-refusal.yml`, `linux-gpu-inventory.yml`,
-`windows-directml.yml`.
+`windows-directml.yml`, `nightly.yml`, `codeql.yml`.
 
 ## 6. Docs owned by this repo
 

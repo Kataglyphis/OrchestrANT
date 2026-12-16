@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-16 — CI in three tiers: PR, nightly, release
+
+- Pull requests and pushes to `develop` or `main` run the cheap gates and one Linux x64 leg, the pinned X.Y.
+  The X.Yt twin, the hot-path history and the clean-host check run when `linux-x64.yml` gets `full: true`, on a
+  push to `main`, or off push and PR. `release.yml` passes it. A called lane sees its caller's event, so every
+  heavy-job condition treats a push to `main` (the release) as full.
+- `nightly.yml` (01:29 UTC, only when `develop` moved) runs Linux x64 in full, the licence mutation recipes,
+  `benchmarks.yml` and the code quality report, then `Nightly verdict`. Windows x64 runs on request and on `main`.
+- `benchmarks.yml` loses its push and PR triggers. `package-license-mutations.yml`, `code-quality-report.yml` and
+  `quality-ratchet-mutations.yml` keep push and PR on `develop` and `main`, which the hub's consumer-lanes gate
+  reads, but their job skips there, except on a push to `main`. `quality-ratchet-mutations.yml` runs on its own at 01:29 UTC: in the nightly
+  run its `mutation-gates-<run id>` artifact would collide with the licence recipes'.
+- `quality-report.toml` reads the Linux x64 and licence-recipe artifacts from `nightly.yml`.
+- Every push or PR workflow gets a concurrency group that never cancels a `develop` run.
+- `codeql.yml` calls the hub's CodeQL lane on Sundays at 03:29 UTC and on a push to `main`, for Actions, C/C++,
+  Python and Rust. It replaces GitHub's default setup once that is switched off.
+- `on-request.yml` has a group per run that never cancels, so each lane's own group still decides which request wins.
+
 ## [0.0.33] - 2026-12-16
 
 ### 2026-12-15 — the docs site has the family's one structure

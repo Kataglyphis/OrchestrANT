@@ -20,19 +20,20 @@ kind = "benchmark"
 path = "bench-history-ai-regression-x64.json"
 artifact = "bench-history-ai-regression-x64"
 
+# A called lane's artifacts belong to its caller's run: both Python legs and the licence recipes run in full only in nightly.yml.
 [[artifact]]
 name = "linux-x64-gil"
 kind = "junit"
 path = "logs/test-results/report-3.*[0-9].xml"
 artifact = "test-reports-x64"
-workflow = "linux-x64.yml"
+workflow = "nightly.yml"
 
 [[artifact]]
 name = "linux-x64-free-threaded"
 kind = "junit"
 path = "logs/test-results/report-3.*t.xml"
 artifact = "test-reports-x64"
-workflow = "linux-x64.yml"
+workflow = "nightly.yml"
 
 [[artifact]]
 name = "linux-x64-gil"
@@ -40,7 +41,7 @@ kind = "coverage"
 format = "cobertura"
 path = "logs/test-results/coverage-3.*[0-9].xml"
 artifact = "test-reports-x64"
-workflow = "linux-x64.yml"
+workflow = "nightly.yml"
 
 [[artifact]]
 name = "linux-x64-free-threaded"
@@ -48,14 +49,14 @@ kind = "coverage"
 format = "cobertura"
 path = "logs/test-results/coverage-3.*t.xml"
 artifact = "test-reports-x64"
-workflow = "linux-x64.yml"
+workflow = "nightly.yml"
 
 [[artifact]]
 name = "package-license"
 kind = "mutation"
 path = "logs/code-quality/mutations/report.txt"
 artifact = "mutation-gates-*"
-workflow = "package-license-mutations.yml"
+workflow = "nightly.yml"
 
 [[artifact]]
 name = "quality-ratchet"

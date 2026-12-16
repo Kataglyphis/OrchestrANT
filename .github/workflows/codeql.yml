@@ -1,0 +1,26 @@
+# Weekly and on release, in place of GitHub's default setup, which analysed these four languages.
+name: CodeQL
+
+on:
+  schedule:
+    - cron: '29 3 * * 0'
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  analyze:
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/codeql.yml@develop
+    with:
+      languages: actions c-cpp python rust

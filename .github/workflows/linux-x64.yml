@@ -2,7 +2,7 @@ name: Linux x64 · build + test
 
 # Python versions must match linux-arm64.yml's; only this row deploys the docs, so only it gets the FTP secrets.
 
-# The one build lane every push to develop runs; release.yml calls it on main (https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md).
+# No push to main: release.yml calls the full lane there (https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md).
 on:
   push:
     branches: ["develop"]
@@ -10,13 +10,18 @@ on:
     branches: ["main", "develop"]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      full:
+        description: Run both Python legs and the jobs after them, even on a push
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: linux-x64-${{ github.ref }}-${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 jobs:
   linux:
@@ -26,7 +31,8 @@ jobs:
       arches: x64
       # The importable module, not the distribution name ("OrchestrANT").
       package-name: orchestrant
-      # No version named: the hub runs the pinned X.Y and its X.Yt twin, which syncs only the test extra and gates.
+      # A called lane sees its caller's event, so a push to main (release.yml) counts as full like nightly.
+      test-python-versions: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')) && !inputs.full && 'pinned' || '' }}
       free-threaded-extras: test
       # Each leg's verify-test-reports.py fails below 60 % of package lines; the free-threaded leg, which lacks OpenCV and GenAI, sets the bound.
       coverage-min: '60'
@@ -43,6 +49,7 @@ jobs:
   bench-history:
     name: Benchmark history (x64)
     needs: linux
+    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -71,6 +78,7 @@ jobs:
   clean-host:
     name: Packages on a clean Ubuntu 26.04 (x64)
     needs: linux
+    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
