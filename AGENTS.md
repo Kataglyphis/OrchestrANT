@@ -120,7 +120,7 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - Fix a regressed quality verdict on `develop`, or record it in `BACKLOG.md`, before feature work.
 - Run `quality-report.sh --perf-host` as a `systemd-run --user` unit; it refuses a busy host.
 - Bump the version in `VERSION.txt`, never in `pyproject.toml`.
-- A PR or push runs the gates and one fast Linux x64 leg. `nightly.yml` runs the heavy lanes when `develop` moved.
+- Push and PR run the gates and one Linux leg; `nightly.yml` the rest.
 - `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` add lanes. `main` releases.
 
 Console scripts: `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`,

@@ -12,9 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   off push and PR. `release.yml` passes it.
 - `nightly.yml` (01:29 UTC, only when `develop` moved) runs Linux x64 in full, the licence mutation recipes,
   `benchmarks.yml`, Windows x64 and the code quality report, then `Nightly verdict`.
-- `package-license-mutations.yml`, `code-quality-report.yml` and `benchmarks.yml` lose their push and PR triggers.
-  `quality-ratchet-mutations.yml` runs on its own at 01:29 UTC: in the nightly run its `mutation-gates-<run id>`
-  artifact would collide with the licence recipes'.
+- `benchmarks.yml` loses its push and PR triggers. `package-license-mutations.yml`, `code-quality-report.yml` and
+  `quality-ratchet-mutations.yml` keep push and PR on `develop` and `main`, which the hub's consumer-lanes gate
+  reads, but their job skips there. `quality-ratchet-mutations.yml` runs on its own at 01:29 UTC: in the nightly
+  run its `mutation-gates-<run id>` artifact would collide with the licence recipes'.
 - `quality-report.toml` reads the Linux x64 and licence-recipe artifacts from `nightly.yml`.
 - Every push or PR workflow gets a concurrency group that never cancels a `develop` run.
 - `codeql.yml` calls the hub's CodeQL lane on Sundays at 03:29 UTC and on a push to `main`, for Actions, C/C++,

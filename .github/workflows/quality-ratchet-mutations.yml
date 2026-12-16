@@ -2,6 +2,10 @@ name: Quality ratchet mutation gates
 
 # A run of its own at the nightly minute: inside nightly.yml its mutation-gates-<run id> artifact collides with the licence recipes'.
 on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
   schedule:
     - cron: '29 1 * * *'
   workflow_dispatch:
@@ -9,8 +13,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: quality-ratchet-mutations-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
 jobs:
   mutations:
+    # Push and PR keep the trigger the consumer-lanes gate reads; the recipes run nightly or by hand.
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
     uses: Kataglyphis/ANTfrastructure/.github/workflows/mutation-gates.yml@develop
     with:
       manifest: scripts/linux/tests/quality-ratchet-mutations.json
