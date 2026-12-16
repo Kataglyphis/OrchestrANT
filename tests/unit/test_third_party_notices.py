@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import re
@@ -104,6 +105,13 @@ def test_windows_nvidia_texts_follow_the_hub_cuda_pins() -> None:
     }
     assert shipped == texts
     assert all((ROOT / text).is_file() for text in texts)
+    binary = [
+        line.split()[0]
+        for line in (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+        if line.endswith(" -text")
+    ]
+    # autocrlf on a Windows runner would otherwise give the texts CRLF and break the byte match.
+    assert all(any(fnmatch.fnmatch(text, glob) for glob in binary) for text in texts)
     names = {
         c.name
         for c in notices.load_components(ROOT / "packaging/third-party-native.toml")[0]
