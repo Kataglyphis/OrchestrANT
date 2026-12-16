@@ -39,6 +39,9 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/linux-x64.yml
+    # A push to main would otherwise get the pull-request leg alone.
+    with:
+      full: true
     secrets: inherit
 
   linux-arm64:

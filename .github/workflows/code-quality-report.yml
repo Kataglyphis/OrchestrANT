@@ -1,6 +1,9 @@
 name: Linux x64 · code quality measurements
 
-on: [push, pull_request, workflow_dispatch]
+# nightly.yml calls it after the lanes, so the artifacts quality-report.toml grades exist at this commit.
+on:
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

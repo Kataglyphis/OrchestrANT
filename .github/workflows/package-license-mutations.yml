@@ -1,6 +1,9 @@
 name: Package licence and inventory mutation gates
 
-on: [push, pull_request, workflow_dispatch]
+# About 16 job-minutes in the image, so nightly.yml runs it, not every push and pull request.
+on:
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

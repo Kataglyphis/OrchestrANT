@@ -1,6 +1,10 @@
 name: Quality ratchet mutation gates
 
-on: [push, pull_request, workflow_dispatch]
+# A run of its own at the nightly minute: inside nightly.yml its mutation-gates-<run id> artifact collides with the licence recipes'.
+on:
+  schedule:
+    - cron: '29 1 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read

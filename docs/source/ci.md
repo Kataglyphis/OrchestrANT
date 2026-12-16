@@ -7,8 +7,20 @@ The lanes, the wrappers they run and what each keeps locally. The rules an agent
 
 CI rounds follow the family rule in ANTfrastructure's
 [`branch-and-release-strategy.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md).
-A push or PR runs Linux x64 and the gates. Linux arm64, Linux riscv64, Windows x64 and Windows arm64 run on
-request: `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` in a commit message.
+The rounds come in three tiers:
+
+- A pull request into `develop` or `main`, and a push to either, runs the cheap gates and one Linux x64 leg.
+  That leg is the pinned X.Y alone, the one with every extra. It skips the X.Yt twin, the hot-path history
+  and the clean-host package check.
+- `nightly.yml` runs at 01:29 UTC when `develop` moved. It runs Linux x64 with both legs and the jobs after
+  them, the licence mutation recipes, the benchmarks lane, Windows x64 and the code quality report. Its last
+  job, `Nightly verdict`, is the check `main` waits for.
+- A push to `main` runs every lane through `release.yml`.
+
+Linux arm64, Linux riscv64, Windows x64 and Windows arm64 also run on request: `[ci arm64]`, `[ci riscv64]`,
+`[ci windows]` or `[ci all]` in a commit message. `quality-ratchet-mutations.yml` runs on its own each night,
+since in the nightly run its artifact name would collide with the licence recipes'. `codeql.yml` runs the
+hub's CodeQL lane on Sundays and on a push to `main`.
 
 A push to `main` releases the `VERSION.txt` version with every lane's `packages/`. `release.yml` calls the
 hub's `release-publish.yml`, which collects them with its `collect` options and tags `v<version>`.
@@ -18,17 +30,19 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 
 | Workflow | What it runs |
 | --- | --- |
-| `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`) |
+| `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`). `linux-x64.yml` runs both legs only with `full: true` or off push and PR |
+| `nightly.yml` | The heavy lanes on `develop` when it moved, then `Nightly verdict` |
+| `codeql.yml` | The hub's CodeQL lane for Actions, C/C++, Python and Rust, weekly and on `main` |
 | `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
 | `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
 | `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict (15 cyclomatic, 5 nesting, 80 lines per function: split a script, never raise a limit); a dispatch without `strict` only measures |
 | `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true` |
-| `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`) |
+| `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`); nightly and by hand |
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
 | `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail; `bash scripts/linux/tests/test-quality-ratchets.sh` runs the budgets alone |
-| `code-quality-report.yml` | `quality-report.sh` on every push and PR; uploads `code-quality-measurements` |
+| `code-quality-report.yml` | `quality-report.sh` in the nightly run, after the lanes it grades; uploads `code-quality-measurements` |
 | `security-audit.yml` | The hub's lockfile audit, below |
 | `submodule-pins.yml` | The hub's pin suite over `.gitmodules` and `third_party/` |
 | `python-static.yml` | The hub's strict Ruff and ty lane |
@@ -66,8 +80,8 @@ weekly and dispatched runs list every finding and upload `security-audit.json`. 
 
 The hub action `bench-history` keeps these keys, as artifacts `bench-history-<key>`, none gated:
 
-- `hot-paths-x64-gil` and `hot-paths-x64-free-threaded`: the `bench-history` job of `linux-x64.yml`, from the
-  `p50_ms` and `p95_ms` of the `bench/` labels.
+- `hot-paths-x64-gil` and `hot-paths-x64-free-threaded`: the `bench-history` job of `linux-x64.yml` in the
+  nightly run, from the `p50_ms` and `p95_ms` of the `bench/` labels.
 - `ai-regression-x64`: `ai-regression.yml`, with SmolLM2-135M request and first-token latency and the two-cats
   detector run.
 
@@ -163,3 +177,5 @@ The Linux x64 lane publishes its reports with the docs:
 [coverage](https://orchestr-ant-ion.jonasheinle.de/_static/coverage/index.html),
 [tests](https://orchestr-ant-ion.jonasheinle.de/_static/test_results/pytest-report.html) and
 [free-threaded tests](https://orchestr-ant-ion.jonasheinle.de/_static/test_results/pytest-report-free-threaded.html).
+A push to `develop` runs the X.Y leg alone, so only a release publishes the free-threaded report. The
+nightly run keeps both in its `test-reports-x64` artifact.

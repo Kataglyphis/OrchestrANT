@@ -2,6 +2,7 @@
  "workflows": {
   "code-quality-report.yml": {"label": "Code quality"},
   "linux-gpu-inventory.yml": {"label": "Linux GPU"},
+  "nightly.yml": {"label": "Nightly", "group": "Build"},
   "package-license-mutations.yml": {"label": "License mutations"},
   "powershell-quality.yml": {"label": "PowerShell"},
   "python-refactor.yml": {"label": "Refactor preview"},
@@ -10,8 +11,5 @@
   "renovate-entrypoint.yml": {"label": "Renovate"},
   "retry-disk-refusal.yml": {"label": "Disk retry"},
   "windows-directml.yml": {"label": "Windows DirectML"}
- },
- "extra": [
-  {"path": "github-code-scanning/codeql", "label": "CodeQL"}
- ]
+ }
 }
