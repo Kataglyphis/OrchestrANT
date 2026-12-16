@@ -25,6 +25,7 @@ def _read_contracts() -> set[str]:
 
 
 def test_every_read_contract_is_staged() -> None:
+    """Every hub contract a test names is in the arm64 stage list."""
     # The staged tree carries no third_party/, so this proves itself on a checkout only.
     if not CONTRACTS.is_dir():
         pytest.skip("no hub checkout beside the tests")
