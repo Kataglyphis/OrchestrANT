@@ -22,7 +22,6 @@ import argparse
 import email.message
 import email.parser
 import fnmatch
-import hashlib
 import posixpath
 import re
 import sys
@@ -37,14 +36,19 @@ from typing import IO, TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from third_party_notices_binary import Archived, ArchiveSpec
+
 
 # check-package-licenses.sh runs this file with python3 -I, which keeps its directory off sys.path.
 sys.path.append(str(Path(__file__).resolve().parent))
 from third_party_notices_binary import (
     ELF_MAGIC,
     NoticeError,
-    deb_members,
+    archive_spec_problems,
+    archive_specs,
+    deb_arch,
     elf_same_build,
+    load_archives,
     read_limited,
 )
 
@@ -63,9 +67,6 @@ TEXT_STEMS = ("LICEN", "COPYING", "NOTICE", "COPYRIGHT", "AUTHORS", "THIRDPARTYN
 TEXT_SUFFIXES = ("", ".txt", ".md", ".rst")
 PYTHON_HEADER = "Python distributions"
 NATIVE_HEADER = "Native components outside site-packages"
-HEX_SHA256 = re.compile(r"[0-9a-f]{64}")
-# The Debian architecture of each Linux platform label; a GPU variant label extends its CPU one.
-DEB_ARCH = {"linux-x86_64": "amd64", "linux-aarch64": "arm64"}
 NATIVE_TEXTS = REPO / "packaging" / "native-licenses"
 
 
@@ -104,23 +105,6 @@ class Component:
     # The Ubuntu .deb per Debian architecture whose build the bundled library must match (see _check_archived_bytes).
     archives: dict[str, ArchiveSpec] = field(default_factory=dict)
     archive_texts: dict[str, str] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
-class ArchiveSpec:
-    """One architecture's Debian package of an archive-backed row: where it is, its SHA-256 and the library in it."""
-
-    url: str
-    sha256: str
-    member: str
-
-
-def deb_arch(platform: str) -> str | None:
-    """The Debian architecture of a Linux platform label, or None for a platform no .deb serves."""
-    for prefix, arch in DEB_ARCH.items():
-        if platform == prefix or platform.startswith(f"{prefix}-"):
-            return arch
-    return None
 
 
 def platform_of(path: Path) -> str:
@@ -319,7 +303,7 @@ def load_components(
             r.get("text", []),
             r.get("text_url", ""),
             require_all_texts=r.get("require_all_texts", False),
-            archives=_archive_specs(r),
+            archives=archive_specs(r),
             archive_texts=dict(r.get("archive_texts", {})),
         )
         for r in config["component"]
@@ -330,37 +314,6 @@ def load_components(
     return components, supplied
 
 
-def _archive_specs(row: dict) -> dict[str, ArchiveSpec]:
-    """A row's ``[component.archive.<arch>]`` tables; the flat single-archive keys are refused."""
-    flat = sorted({"archive_sha256", "archive_member"} & set(row))
-    table = row.get("archive", {})
-    if flat or not isinstance(table, dict):
-        msg = f"{row['name']}: name each archive as [component.archive.<arch>] with url, sha256 and member"
-        raise NoticeError(msg)
-    return {
-        arch: ArchiveSpec(
-            str(spec.get("url", "")),
-            str(spec.get("sha256", "")),
-            str(spec.get("member", "")),
-        )
-        for arch, spec in table.items()
-    }
-
-
-def _archive_spec_problems(arch: str, spec: ArchiveSpec) -> list[str]:
-    """What one architecture's archive table lacks: a known architecture, its own .deb, a SHA-256 and a member."""
-    missing = []
-    if arch not in DEB_ARCH.values():
-        missing.append(f"a known architecture, not {arch}")
-    if not spec.url.endswith(f"_{arch}.deb"):
-        missing.append(f"the {arch} url ending in _{arch}.deb")
-    if not HEX_SHA256.fullmatch(spec.sha256):
-        missing.append(f"the {arch} sha256 (64 lowercase hex digits)")
-    if not spec.member:
-        missing.append(f"the {arch} member")
-    return missing
-
-
 def _check_archive_row(component: Component) -> None:
     """A row that names archives gives valid per-architecture tables, one literal library file and each text it supplies."""
     if not component.archives and not component.archive_texts:
@@ -369,7 +322,7 @@ def _check_archive_row(component: Component) -> None:
     if not component.archives:
         missing.append("an [component.archive.<arch>] table")
     for arch, spec in sorted(component.archives.items()):
-        missing.extend(_archive_spec_problems(arch, spec))
+        missing.extend(archive_spec_problems(arch, spec))
     if not component.archive_texts:
         missing.append("archive_texts")
     if len(component.files) != 1 or set("*?[") & set(component.files[0]):
@@ -379,75 +332,6 @@ def _check_archive_row(component: Component) -> None:
     if missing:
         msg = f"{component.name}: an archive-backed row needs {', '.join(missing)}"
         raise NoticeError(msg)
-
-
-@dataclass
-class Archived:
-    """The bytes one archive-backed row takes from one architecture's Debian package."""
-
-    path: Path
-    member: bytes
-    member_path: str
-
-
-def sha256_of(path: Path) -> str:
-    """The SHA-256 of a file, as lowercase hex."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _match_archives(paths: list[Path]) -> dict[str, Path]:
-    """The given archives keyed by SHA-256; the same archive given twice is refused."""
-    by_digest: dict[str, Path] = {}
-    for path in paths:
-        digest = sha256_of(path)
-        if digest in by_digest:
-            msg = f"{path.name}: the same archive was given twice"
-            raise NoticeError(msg)
-        by_digest[digest] = path
-    return by_digest
-
-
-def _archive_member(
-    component: Component, spec: ArchiveSpec, path: Path, texts: Path
-) -> bytes:
-    """The component's library bytes from one archive, once each shipped text is checked to be that archive's."""
-    wanted = {spec.member, *component.archive_texts.values()}
-    members = deb_members(path.read_bytes(), wanted)
-    for shipped, member in component.archive_texts.items():
-        copy = texts / Path(shipped).name
-        if not copy.is_file():
-            msg = f"{component.name}: {copy} is missing"
-            raise NoticeError(msg)
-        if copy.read_bytes() != members[member]:
-            msg = f"{component.name}: {shipped} is not {member} of {path.name}"
-            raise NoticeError(msg)
-    return members[spec.member]
-
-
-def load_archives(
-    paths: list[Path], components: list[Component], texts: Path = NATIVE_TEXTS
-) -> dict[tuple[str, str], Archived]:
-    """Each archive-backed component's Debian package per architecture, matched by SHA-256, with the bytes it takes.
-
-    A shipped text must equal each archive's text byte for byte. A missing archive, or one no row names, fails.
-    """
-    by_digest = _match_archives(paths)
-    archived: dict[tuple[str, str], Archived] = {}
-    for component in components:
-        for arch, spec in sorted(component.archives.items()):
-            path = by_digest.get(spec.sha256)
-            if path is None:
-                msg = f"{component.name}: no {arch} archive with SHA-256 {spec.sha256} was given"
-                raise NoticeError(msg)
-            archived[(component.name, arch)] = Archived(
-                path, _archive_member(component, spec, path, texts), spec.member
-            )
-    used = {entry.path for entry in archived.values()}
-    for path in paths:
-        if path not in used:
-            msg = f"{path.name}: no component names this archive"
-            raise NoticeError(msg)
-    return archived
 
 
 def archived_paths(components: list[Component]) -> Callable[[str], bool]:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import struct
 import tarfile
@@ -13,6 +14,7 @@ from .third_party_notices_fixtures import (
     _dist,
     _members,
     _tar,
+    binary,
     notices,
 )
 
@@ -20,6 +22,11 @@ from .third_party_notices_fixtures import (
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
+
+
+def _sha256(path: Path) -> str:
+    """A file's SHA-256 as lowercase hex, as a row pins it."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _ar(members: list[tuple[str, bytes]]) -> bytes:
@@ -195,7 +202,7 @@ def _texts_dir(tmp_path: Path, text: bytes = FAKE_TEXT) -> Path:
 def test_deb_members_reads_zstd_data_without_extracting(tmp_path: Path) -> None:
     """A Debian data tar is read in memory: the wanted regular files come back, and a missing one is named."""
     deb = _fake_deb(tmp_path).read_bytes()
-    got = notices.deb_members(
+    got = binary.deb_members(
         deb, {"usr/lib/libfake.so.1.0", "usr/share/doc/fake/copyright"}
     )
     assert got == {
@@ -203,9 +210,9 @@ def test_deb_members_reads_zstd_data_without_extracting(tmp_path: Path) -> None:
         "usr/share/doc/fake/copyright": FAKE_TEXT,
     }
     with pytest.raises(notices.NoticeError, match="no regular file usr/lib/missing"):
-        notices.deb_members(deb, {"usr/lib/missing"})
+        binary.deb_members(deb, {"usr/lib/missing"})
     with pytest.raises(notices.NoticeError, match="not a Debian package"):
-        notices.deb_members(b"plain bytes", {"usr/lib/libfake.so.1.0"})
+        binary.deb_members(b"plain bytes", {"usr/lib/libfake.so.1.0"})
 
 
 def test_archive_row_takes_its_library_from_the_archive_it_names(
@@ -213,9 +220,7 @@ def test_archive_row_takes_its_library_from_the_archive_it_names(
 ) -> None:
     """An archive-backed row finds its archive by SHA-256 and refuses an archive no row names."""
     deb = _fake_deb(tmp_path)
-    components, _ = notices.load_components(
-        _archived_toml(tmp_path, notices.sha256_of(deb))
-    )
+    components, _ = notices.load_components(_archived_toml(tmp_path, _sha256(deb)))
     archived = notices.load_archives([deb], components, _texts_dir(tmp_path))
     assert archived[(FAKE_NAME, "amd64")].member == FAKE_LIB
     with pytest.raises(notices.NoticeError, match="no amd64 archive with SHA-256"):
@@ -227,9 +232,7 @@ def test_archive_row_takes_its_library_from_the_archive_it_names(
 def test_shipped_text_must_be_the_archive_text(tmp_path: Path) -> None:
     """A shipped text that differs from the archive's copyright file is refused."""
     deb = _fake_deb(tmp_path)
-    components, _ = notices.load_components(
-        _archived_toml(tmp_path, notices.sha256_of(deb))
-    )
+    components, _ = notices.load_components(_archived_toml(tmp_path, _sha256(deb)))
     with pytest.raises(
         notices.NoticeError, match="is not usr/share/doc/fake/copyright"
     ):
@@ -241,7 +244,7 @@ def test_archive_row_must_name_one_literal_library_and_its_texts(
 ) -> None:
     """An archive-backed row names exactly one literal library file."""
     deb = _fake_deb(tmp_path)
-    toml = _archived_toml(tmp_path, notices.sha256_of(deb))
+    toml = _archived_toml(tmp_path, _sha256(deb))
     toml.write_text(
         toml.read_text(encoding="utf-8").replace(
             'files = ["runtime/lib/libfake.so.1"]', 'files = ["runtime/lib/libfake*"]'
@@ -256,7 +259,7 @@ def test_bundled_library_must_be_the_archive_build(tmp_path: Path) -> None:
     """A bundled library is the archive's build: same sections except the dynamic-linking tables."""
     deb = _fake_deb(tmp_path)
     components, supplied = notices.load_components(
-        _archived_toml(tmp_path, notices.sha256_of(deb))
+        _archived_toml(tmp_path, _sha256(deb))
     )
     archived = notices.load_archives([deb], components, _texts_dir(tmp_path))
     keep = notices.archived_paths(components)
@@ -297,7 +300,7 @@ def test_cli_refuses_an_archive_backed_row_without_its_archive(
 ) -> None:
     """The command line refuses to generate an archive-backed row it was given no archive for."""
     deb = _fake_deb(tmp_path)
-    toml = _archived_toml(tmp_path, notices.sha256_of(deb))
+    toml = _archived_toml(tmp_path, _sha256(deb))
     package = _tar(tmp_path / "orchestrant-0.0.1-linux-x86_64.tar.gz", _members())
     code = notices.main(
         [
@@ -351,9 +354,9 @@ def _arm64_setup(tmp_path: Path, *, with_arm64: bool) -> tuple:
     if with_arm64:
         arm = _fake_deb(tmp_path, "arm64", FAKE_ARM64_LIB)
         debs.append(arm)
-        tables.append(_archive_table("arm64", notices.sha256_of(arm)))
+        tables.append(_archive_table("arm64", _sha256(arm)))
     components, supplied = notices.load_components(
-        _archived_toml(tmp_path, notices.sha256_of(amd), *tables)
+        _archived_toml(tmp_path, _sha256(amd), *tables)
     )
     archived = notices.load_archives(debs, components, _texts_dir(tmp_path))
     return components, supplied, archived, notices.archived_paths(components)
@@ -401,7 +404,7 @@ def test_arm64_library_must_match_the_arm64_archive(tmp_path: Path) -> None:
 def test_archive_table_must_name_its_own_architecture(tmp_path: Path) -> None:
     """An arch table whose URL is another architecture's .deb, or the flat single-archive keys, are refused."""
     deb = _fake_deb(tmp_path)
-    sha = notices.sha256_of(deb)
+    sha = _sha256(deb)
     wrong = _archived_toml(
         tmp_path, sha, _archive_table("arm64", sha, url_arch="amd64")
     )

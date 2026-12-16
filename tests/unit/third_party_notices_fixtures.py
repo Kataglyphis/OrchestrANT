@@ -30,6 +30,8 @@ def _load(path: Path) -> ModuleType:
 
 
 notices = _load(ROOT / "scripts" / "third_party_notices.py")
+# The companion the tool imported, so its NoticeError is the one the tool raises.
+binary = sys.modules["third_party_notices_binary"]
 
 SITE = "runtime/lib/python3.15/site-packages"
 
