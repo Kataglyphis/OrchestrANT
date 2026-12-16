@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every push or PR workflow gets a concurrency group that never cancels a `develop` run.
 - `codeql.yml` calls the hub's CodeQL lane on Sundays at 03:29 UTC and on a push to `main`, for Actions, C/C++,
   Python and Rust. It replaces GitHub's default setup once that is switched off.
+- `on-request.yml` has a group per run that never cancels, so each lane's own group still decides which request wins.
 
 ## 2026-12-15 — the docs site has the family's one structure
 
