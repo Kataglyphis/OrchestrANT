@@ -52,14 +52,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/benchmarks.yml
 
-  windows-x64:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/windows-x64.yml
-    secrets: inherit
-
   # After the lanes it grades, so their artifacts at this commit exist; a red lane does not skip it.
   code-quality:
     needs: [changed, linux-x64, license-mutations]
@@ -71,7 +63,7 @@ jobs:
   # Never skipped: a skipped required check counts as passed.
   verdict:
     name: Nightly verdict
-    needs: [changed, linux-x64, license-mutations, benchmarks, windows-x64, code-quality]
+    needs: [changed, linux-x64, license-mutations, benchmarks, code-quality]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

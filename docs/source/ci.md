@@ -13,7 +13,7 @@ The rounds come in three tiers:
   That leg is the pinned X.Y alone, the one with every extra. It skips the X.Yt twin, the hot-path history
   and the clean-host package check.
 - `nightly.yml` runs at 01:29 UTC when `develop` moved. It runs Linux x64 with both legs and the jobs after
-  them, the licence mutation recipes, the benchmarks lane, Windows x64 and the code quality report. Its last
+  them, the licence mutation recipes, the benchmarks lane and the code quality report. Its last
   job, `Nightly verdict`, is the check `main` waits for.
 - A push to `main` runs every lane through `release.yml`.
 
