@@ -44,3 +44,8 @@ def test_the_hub_version_pins_are_staged() -> None:
     """test_third_party_notices.py reads versions.env while pytest collects it."""
     pins = "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
     assert f'"{pins}"' in STAGE.read_text(encoding="utf-8")
+
+
+def test_the_line_ending_rules_are_staged() -> None:
+    """test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte."""
+    assert '".gitattributes"' in STAGE.read_text(encoding="utf-8")

@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 2026-12-16 — the Windows lanes pass again
 
 - `Stage-Arm64Tests.ps1` stages the hub's `versions.env`, which `test_third_party_notices.py` reads since the notices follow the hub's CUDA pins.
+- It stages `.gitattributes` too, which the same suite reads to check that every NVIDIA licence text keeps its bytes.
 - ANTfrastructure moves to the commit whose sdist compiler check accepts empty lines in uv's output.
 
 ### 2026-12-15 — the docs site has the family's one structure
