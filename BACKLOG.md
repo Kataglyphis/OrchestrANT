@@ -100,7 +100,7 @@
   (`determinism.determinism_extra`). Left: `benchmarks/bench_coding_stream.py:19-41` is a fourth stream reader. Last, as one
   batch: `bench_coding.ask` on `answers.read_stream` and `bench_coding_stream.py` removed, with a live run before and
   after as Phase 4b did. Done when a source test holds SSE parsing and `urlopen` to `client.py` and `answers.py`, with
-  a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py`'s `_get_json`, `geniex_toolcall_shim.py`). Shared
+  a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py`'s `_get_json`). Shared
   flags and one ranking table are left out: cosmetic.
 
 - [ ] **OxidANT's Rust engine: what is not yet proven** (M, ★★★; owner 2026-11-30). `--engine auto`, the default,
