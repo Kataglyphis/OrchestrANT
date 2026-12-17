@@ -38,3 +38,9 @@ def test_every_read_contract_is_staged() -> None:
         if f"third_party/ANTfrastructure/shared/contracts/{n}" not in stage
     )
     assert not missing, f"Stage-Arm64Tests.ps1 does not stage {missing}"
+
+
+def test_the_hub_version_pins_are_staged() -> None:
+    """test_third_party_notices.py reads versions.env while pytest collects it."""
+    pins = "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
+    assert f'"{pins}"' in STAGE.read_text(encoding="utf-8")
