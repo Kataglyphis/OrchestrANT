@@ -2169,10 +2169,10 @@ def evaluate(
     `prompt_variants` also asks every task in its paraphrases (`variants`)
     and reports the spread, as bench_tools does.
 
-    `repeats` matters more than it looks: GenieX reads `temperature: 0` as
-    "unset" and samples with its default sampler (measured on v0.7.0,
-    2026-09-24: three T=0 requests, three answers; temperature 0.01 or top_k 1
-    give one), so the llama.cpp lanes SAMPLE here -- five requests to the 2B
+    `repeats` matters more than it looks: GenieX before v0.12.0 read
+    `temperature: 0` as "unset" and sampled with its default sampler (measured
+    on v0.7.0, 2026-09-24: three T=0 requests, three answers), so the
+    llama.cpp lanes SAMPLED here; v0.12.0 honours 0 -- five requests to the 2B
     produced five different answers, four passing and one failing the same
     task. A single run therefore measures one draw, not the model. The QAIRT
     bundle samples too, but from a fixed seed: after any other request it

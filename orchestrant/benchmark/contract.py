@@ -223,8 +223,9 @@ def check_stream_usage(ctx):
 
 
 _SEA = "Write one sentence about the sea."
-# Near-greedy anywhere; NOT temperature 0 (see check_temperature0_is_greedy).
+# The top_k-1 reference that check_temperature0_is_greedy holds temperature 0 to.
 _GREEDY = {"temperature": 0.01, "top_k": 1}
+_T0 = {"temperature": 0}
 
 
 def _spacer(ctx):
@@ -260,7 +261,7 @@ def _agree(ctx, label, spaced=True, **params):
 
 
 def check_temperature0(ctx):
-    return _agree(ctx, "T=0, another request between", max_tokens=48, temperature=0)
+    return _agree(ctx, "T=0, another request between", max_tokens=48, **_T0)
 
 
 def check_greedy(ctx):
@@ -288,13 +289,13 @@ def check_temperature0_is_greedy(ctx):
 
 def check_identical_repeat(ctx):
     """Does an identical request sent twice IN A ROW get the same reply?"""
-    base = check_greedy(ctx)
+    base = check_temperature0(ctx)
     if base["answer"] != "yes":
         return {
             "answer": "inconclusive" if base["answer"] == "no" else base["answer"],
-            "evidence": f"near-greedy replies differ even when spaced: {base['evidence']}",
+            "evidence": f"T=0 replies differ even when spaced: {base['evidence']}",
         }
-    replies, tokens, err = _twice(ctx, spaced=False, max_tokens=48, **_GREEDY)
+    replies, tokens, err = _twice(ctx, spaced=False, max_tokens=48, **_T0)
     if err:
         return {"answer": "error", "evidence": err}
     same = replies[0] == replies[1]

@@ -117,13 +117,16 @@ class TestVerdicts:
         assert fake.calls[3]["top_k"] == 1
 
     def test_identical_repeat_is_judged_only_on_a_reproducible_setting(self, chat):
-        queue, _ = chat
+        queue, fake = chat
         same, other = _reply("The sea is a vast"), _reply(" seabed</think>")
         spacer = (0.1, _reply("ok"), None)
-        # Spaced greedy draws agree; back to back the second one differs.
+        # Spaced T=0 draws agree; back to back the second one differs.
         queue += [spacer, (0.1, same, None), spacer, (0.1, same, None)]
         queue += [spacer, (0.1, same, None), (0.1, other, None)]
         assert contract.check_identical_repeat(CTX)["answer"] == "no"
+        # GenieX honours temperature 0 since v0.12.0: the probe sends it as is, with no top_k stand-in.
+        probes = [c for c in fake.calls if c.get("max_tokens") == 48]
+        assert probes and all(c == {"max_tokens": 48, "temperature": 0} for c in probes)
         # Spaced greedy draws already differ: the repeat path cannot be blamed.
         queue += [spacer, (0.1, same, None), spacer, (0.1, other, None)]
         assert contract.check_identical_repeat(CTX)["answer"] == "inconclusive"

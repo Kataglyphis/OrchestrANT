@@ -18,6 +18,7 @@ from orchestrant.benchmark import client as bench_cli
 import bench_coding as bc  # noqa: E402
 import bench_tools as bt  # noqa: E402
 from bench_compare import mark_suspect_cases  # noqa: E402
+from orchestrant.benchmark.determinism import determinism_probe  # noqa: E402
 
 
 class _Captured:
@@ -75,6 +76,44 @@ ENTRY = {
     "headers": {"X-Lane": "npu"},
     "request_extra": {"num_ctx": 8192, "max_tokens": 99},
 }
+
+
+class TestTemperatureZeroReachesTheServer:
+    # GenieX honours temperature 0 since v0.12.0, so no lab request may swap it for a top_k-1 stand-in.
+    @pytest.mark.parametrize(
+        "run",
+        [
+            lambda: bc.ask("http://lane", "m", "p", 16),
+            lambda: bt.call("http://lane", "m", "p"),
+            lambda: bt.call_multi(
+                "http://lane", "m", [{"role": "user", "content": "x"}]
+            ),
+        ],
+        ids=["coding_ask", "tools_call", "tools_call_multi"],
+    )
+    def test_the_body_carries_temperature_zero_and_no_top_k(self, captured, run):
+        run()
+        body = captured[0].body
+        assert body["temperature"] == 0 and type(body["temperature"]) is int
+        assert "top_k" not in body
+
+    def test_a_registry_temperature_never_overrides_zero(self, captured):
+        bc.ask(
+            "http://lane", "m", "p", 16, entry={"request_extra": {"temperature": 0.7}}
+        )
+        assert captured[0].body["temperature"] == 0
+
+    def test_the_determinism_probe_sends_temperature_zero(self):
+        sent = []
+
+        def post(url, payload):
+            sent.append(payload)
+            return {"choices": [{"message": {"content": "same"}}]}
+
+        assert determinism_probe("http://lane", "m", post)["deterministic"] is True
+        probes = [p for p in sent if p["max_tokens"] != 1]
+        assert len(probes) == 2
+        assert all(p["temperature"] == 0 and "top_k" not in p for p in probes)
 
 
 class TestEveryRequestGoesThroughPostJson:
