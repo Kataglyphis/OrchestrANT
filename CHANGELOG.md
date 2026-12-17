@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-17 — GenieX honours temperature 0: no top_k stand-in
+
+- GenieX v0.12.0 uses an explicitly set temperature 0 as given (qualcomm/GenieX #1693). On the pinned 0.12.2 CPU build,
+  the contract's `temperature0_deterministic`, `greedy_deterministic`, `temperature0_is_greedy` and
+  `seed_deterministic` all answer `yes`, twice. An unseeded `temperature: 1.0` control still varies.
+- `contract.check_identical_repeat` now judges the repeat at `temperature: 0`, not at the `temperature: 0.01`,
+  `top_k: 1` stand-in. `temperature0_is_greedy` keeps that reference, so a GenieX that reads 0 as unset again shows up.
+- `test_bench_integration.py` holds `bench_coding.ask`, `bench_tools.call`, `call_multi` and the determinism probe to
+  a body with integer `temperature: 0` and no `top_k`, even when a registry entry sets a temperature.
+- `bench_coding.py`'s docstring changed, so a coding report saved before this reads `BENCHMARK SOURCE CHANGED`.
+
 ### 2026-12-17 — two upstream-fixed workarounds retired
 
 - `benchmarks/geniex_toolcall_shim.py`'s proxy is gone: GenieX v0.6.0 and later parse Qwen's tool-call template, and

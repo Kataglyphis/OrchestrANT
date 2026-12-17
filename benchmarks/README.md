@@ -275,7 +275,7 @@ neutral fact, not a pass or a fail. It asks:
 - `max_tokens` honoured; usage reported, and usable in a stream (`prompt_tokens` 0 is not);
 - identical text for two T=0 requests, for two near-greedy ones (`temperature` 0.01,
   `top_k` 1), and for two with the same `seed`;
-- whether T=0 **is** greedy decoding (GenieX v0.7.0 reads it as "unset");
+- whether T=0 **is** greedy decoding (GenieX before v0.12.0 read it as "unset");
 - whether an identical request sent twice **in a row** gets the same reply (on GenieX it
   does not: llama.cpp answers the repeat from stale logits, QAIRT from a different dialog
   state);
@@ -452,10 +452,12 @@ Excluded attempts are listed, counted separately in the report (`truncated`, `ab
 **`unmeasured_wall_s`**: a 1800 s abandoned attempt used to decide the very rank tie-break
 it was excluded from.
 
-**`--repeats N`: a single run measures one draw, not the model.** The llama.cpp lanes
-sample at `temperature=0`: GenieX reads 0 as "unset" and runs its default sampler
-(`top_k: 1` in a backend's `request_extra` gives greedy decoding; `temperature: 0.01` is
-only a low temperature, and on the CPU lane two of three such replies still differed). Five
+**`--repeats N`: a single run measures one draw, not the model.** Before GenieX v0.12.0 the
+llama.cpp lanes sampled at `temperature=0`: GenieX read 0 as "unset" and ran its default
+sampler. v0.12.0 uses an explicit 0 as given (qualcomm/GenieX #1693). On the pinned 0.12.2
+CPU build the contract's `temperature0_is_greedy` answers `yes`. So the lab sends
+`temperature: 0` and no `top_k: 1` stand-in, and a test holds every lab request to it. The
+NPU lane is not re-probed yet. On the older builds, five
 requests to one 2B produced five different answers, four passing the same task and one
 failing it; that model scored 2/3 in one sweep and 0/3 in the next, and over 9 attempts its
 real rate is 44 %. The QAIRT bundles sample too, from a fixed seed (`temp 0.8, top-k 40,
