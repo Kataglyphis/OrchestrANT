@@ -35,7 +35,7 @@ from bench_variants import (  # noqa: E402
     variant_spread,
     variant_spread_lines,
 )
-from geniex_toolcall_shim import parse_tool_calls as _parse_qwen_blocks  # noqa: E402
+from tool_template import parse_tool_calls as _parse_qwen_blocks  # noqa: E402
 from tool_reply import call_parts, calls_of, graded, reply_message  # noqa: E402
 from tool_reply import parse_args as _parse_args  # noqa: E402
 
@@ -1597,7 +1597,7 @@ def main():
     tool_files = (os.path.abspath(__file__), os.path.join(here, "tools_opencode.py"))
     tool_files += (os.path.join(here, "tool_reply.py"),)
     if not args.turn_growth:
-        tool_files += ("determinism.py", os.path.join(here, "geniex_toolcall_shim.py"))
+        tool_files += ("determinism.py", os.path.join(here, "tool_template.py"))
         tool_files += ("failures.py",)  # which case rows overflow
         if args.prompt_variants:
             tool_files += (os.path.join(here, "bench_variants.py"),)

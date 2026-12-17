@@ -75,13 +75,13 @@ def _assert_started(prov, host_load, files, lane="http://lane:1"):
 
 
 class TestBenchTools:
-    # The shim in every case-suite run: its parser reads calls written as text.
+    # The template reader in every case-suite run: it reads calls written as text.
     SUITE = (
         "bench_tools.py",
         "tools_opencode.py",
         "tool_reply.py",
         "determinism.py",
-        "geniex_toolcall_shim.py",
+        "tool_template.py",
         "failures.py",
     )
 
@@ -94,7 +94,7 @@ class TestBenchTools:
     def test_accept_text_json_hashes_the_same_parser(
         self, monkeypatch, tmp_path, host_load
     ):
-        # The flag widens what the shim decides, not the file set.
+        # The flag widens what the reader decides, not the file set.
         argv = ["bench_tools.py", "--accept-text-json"]
         prov = _drive(monkeypatch, tmp_path, bt, argv)
         _assert_started(prov, host_load, self.SUITE)

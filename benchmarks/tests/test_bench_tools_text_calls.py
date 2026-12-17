@@ -20,7 +20,7 @@ ARITHMETIC = (
 )
 # The r1 run's use_listing reply, whole in its detail (message_sha256 f1633b81...).
 LISTING = '{"name": "list_files", "parameters": {"directory": "src/"}}'
-# test_geniex_toolcall_shim.py's REAL_9B verbatim: a call left in `content`.
+# test_tool_template.py's REAL_9B verbatim: a call left in `content`.
 REAL_9B = (
     "I need to first run the test suite to see what's failing, then examine "
     "the source code to find the bug.\n</think>\n\n"

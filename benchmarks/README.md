@@ -603,7 +603,7 @@ wrong within a day of the suite growing, and stayed wrong for weeks. What the ca
   endpoint returning HTTP 200 with an empty body used to score as "correctly answered
   without a tool". A call written as text fails it too, with or without
   `--accept-text-json`: a JSON object with a name, or Qwen's `<tool_call>` template read by
-  `geniex_toolcall_shim.py`'s parser, both read from the reply after any `</think>`. The
+  `tool_template.py`, both read from the reply after any `</think>`. The
   detail reads `called <name> (written as text) when none was needed: '<the first 60
   characters after any </think>>'` and the row records `recovered: true`. Without this,
   `cpu-llama3b-tools-r1.json` passed Llama-3.2-3B on all seven restraint and irrelevance
@@ -1115,38 +1115,14 @@ verdict outranks both a pass and a blind pairing, and 3 needs every pairing blin
 counts the pairings with a verdict withheld for load in its closing line. What
 `--allow-load-difference` does: [*What every report records*](#what-every-report-records).
 
-### When the lane loses the tool call (`geniex_toolcall_shim.py`)
-
-> **Not needed on GenieX v0.6.0 and later**, which added tool-call parsing for
-> the Qwen template — verified on v0.6.1 (2026-09-05): `Qwen3.8-9B-Distill`
-> returns a populated `tool_calls` with `finish_reason: "tool_calls"` straight
-> from the lane. Point the agent at the lane. The shim stays for older builds
-> and is harmless in front of a new one; it skips any message the server has
-> already parsed.
+### When the lane loses the tool call
 
 If an agent run scores **zero tool calls**, suspect the server before the model. GenieX
-v0.5.0 served Qwen GGUFs over an OpenAI-compatible API without parsing their chat template:
-the model correctly emits
-
-```text
-<tool_call><function=bash><parameter=command>…</parameter></function></tool_call>
-```
-
-and the server hands it back as `content`, with `tool_calls` empty and `finish_reason`
-`"stop"`. The agent sees prose, runs nothing, and ends the turn.
-
-```bash
-python3 geniex_toolcall_shim.py --upstream http://localhost:18184 --port 18190
-# then point the agent's provider at 18190
-```
-
-It reads Qwen3's JSON call form too.
-
-The shim translates the template into real `tool_calls` and sets `finish_reason`
-accordingly. It never invents a call from markdown code fences: a model that writes a
-bash fence (```` ```bash ````) is not requesting execution, and guessing there runs
-commands nobody asked for. A call cut off mid-template yields no call at all, only its
-markup removed.
+before v0.6.0 returned Qwen's `<tool_call>` template as `content`. Its `tool_calls` stayed
+empty and its `finish_reason` read `"stop"`, so the agent saw prose and ran nothing. Newer
+builds parse the template, and the hub pins one. The lab keeps no proxy for it.
+`tool_template.py` keeps the reader, which grades a call written as text. It never reads a
+call from a markdown code fence.
 
 ### What every report records
 
@@ -1240,7 +1216,7 @@ mode.
 | speed runner | `openai_api.py`, `answers.py`, `correctness.py` (the probe's table, kinds and grader), `energy.py`, `hostload.py`, `host_info.py` (the hardware block and the busiest processes), `speed_cli.py` (the options and their defaults), `speed_table.py` (the console table), `speed_prompts.py` (the prompt set) |
 | `lanes` | `lanes.py`, `answers.py` |
 | `contract` | `contract.py`, `contract_cli.py` |
-| `bench_tools` (case suite) | `bench_tools.py`, `tools_opencode.py`, `tool_reply.py` (how every grader reads a tool call), `determinism.py`, `geniex_toolcall_shim.py` (in every run: its parser reads a call written as text in the cases that want none, and under `--accept-text-json` also decides which prose answers pass), `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control, whose recount sets every other row's score |
+| `bench_tools` (case suite) | `bench_tools.py`, `tools_opencode.py`, `tool_reply.py` (how every grader reads a tool call), `determinism.py`, `tool_template.py` (in every run: it reads a call written as text in the cases that want none, and under `--accept-text-json` also decides which prose answers pass), `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control, whose recount sets every other row's score |
 | `bench_tools --turn-growth` | `bench_tools.py`, `tools_opencode.py`, `tool_reply.py` |
 | `bench_coding` | `bench_coding.py`, `bench_coding_stream.py`, `determinism.py`, `answers.py` (`thinking_share`), `bench_tasks.py` when `--task-set` is `extended`, `languages` or `all` (the default): it holds 21 of the default set's tasks, prompts and grading tests, `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control |
 | `bench_agent` | `bench_agent.py`, `bench_agent_medium.py`, `bench_agent_medium_files.py`, `stats.py` (`pass_hat_k`, `wilson_95`) |
@@ -1254,8 +1230,8 @@ on its short list of modules that decide nothing, each with its reason (since 20
 
 The first comparison against a baseline saved before this record prints
 `BENCHMARK SOURCE CHANGED` for every tool, because each one's file set or source changed;
-re-save the baselines. The same holds for a tool report saved before the shim joined every
-case-suite run: its file set moved.
+re-save the baselines. A tool report saved before the GenieX shim joined every case-suite run
+needs the same. So does one saved before `tool_template.py` took its place.
 
 When comparing two reports, `bench_compare` and `contract --diff` also print two load
 notes:

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-17 — two upstream-fixed workarounds retired
+
+- `benchmarks/geniex_toolcall_shim.py`'s proxy is gone: GenieX v0.6.0 and later parse Qwen's tool-call template, and
+  the hub pins 0.12.2. Its reader stays as `benchmarks/tool_template.py`, which `bench_tools` grades a call written as
+  text with and hashes in every case-suite run; a tool report saved before this change reads `BENCHMARK SOURCE CHANGED`.
+- The `pyarrow>=26` override is gone: mlflow 3.18.1 and later allow `pyarrow<27` themselves. mlflow is relocked at
+  3.18.2, and pyarrow stays at 26.0.0.
+
 ### 2026-12-16 — CI in three tiers: PR, nightly, release
 
 - Pull requests and pushes to `develop` or `main` run the cheap gates and one Linux x64 leg, the pinned X.Y.
