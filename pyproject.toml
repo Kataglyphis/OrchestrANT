@@ -221,7 +221,7 @@ pytorch-cpu = [
   "captum; platform_machine != 'riscv64'",
   "torch==2.15.0; platform_machine != 'riscv64'",
   "torchvision==0.29.2; platform_machine != 'riscv64'",
-  "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == \"riscv64\"",
+  "torch @ git+https://github.com/pytorch/pytorch.git@v2.16.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # CUDA 13.4: the cu134 index ships Linux/Windows wheels only, hence the darwin exclusion.
@@ -229,7 +229,7 @@ pytorch-cu134 = [
   "captum; platform_machine != 'riscv64'",
   "torch==2.15.0; platform_machine != 'riscv64' and sys_platform != 'darwin'",
   "torchvision==0.29.2; platform_machine != 'riscv64' and sys_platform != 'darwin'",
-  "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == \"riscv64\"",
+  "torch @ git+https://github.com/pytorch/pytorch.git@v2.16.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # ROCm 10.2: no index carries it; wheels come from our own build via --find-links (see pytorch-custom).
@@ -237,7 +237,7 @@ pytorch-rocm10 = [
   "captum; platform_machine != 'riscv64'",
   "torch==2.15.0; sys_platform == 'linux' and platform_machine != 'riscv64'",
   "torchvision==0.29.2; sys_platform == 'linux' and platform_machine != 'riscv64'",
-  "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == \"riscv64\"",
+  "torch @ git+https://github.com/pytorch/pytorch.git@v2.16.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
 # Your own wheels via --find-links: no [tool.uv.sources] entry on purpose, so a local wheel wins; riscv64 keeps the extra empty (a git source would shadow one).
@@ -252,7 +252,7 @@ torchvision = [
     "setuptools<82",
     "numpy",
     "torch==2.15.0; platform_machine != 'riscv64'",
-    "torch @ git+https://github.com/pytorch/pytorch.git@v2.15.0 ; platform_machine == 'riscv64'"
+    "torch @ git+https://github.com/pytorch/pytorch.git@v2.16.0 ; platform_machine == 'riscv64'"
 ]
 
 [project.urls]
