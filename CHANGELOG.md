@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — the CI-image guard is the hub's
+
+- The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
+  this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
+
 ### 2026-12-17 — GenieX honours temperature 0: no top_k stand-in
 
 - GenieX v0.12.0 uses an explicitly set temperature 0 as given (qualcomm/GenieX #1693). On the pinned 0.12.2 CPU build,
