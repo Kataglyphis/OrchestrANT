@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
   this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
 
+### 2026-12-22 — the freetype smoke check names its font
+
+- `check_opencv_freetype` loads matplotlib's `DejaVuSans.ttf` by name. It took the first bundled font the filesystem
+  listed, and 15 of the 40 draw nothing for its text. A working image could report `putText drew no pixels`.
+- A missing `DejaVuSans.ttf` is an optional failure that names the path. No other font stands in, so the fallback to
+  `/usr/share/fonts` is gone.
+
 ### 2026-12-17 — GenieX honours temperature 0: no top_k stand-in
 
 - GenieX v0.12.0 uses an explicitly set temperature 0 as given (qualcomm/GenieX #1693). On the pinned 0.12.2 CPU build,

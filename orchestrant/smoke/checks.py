@@ -365,16 +365,14 @@ def check_opencv_freetype() -> CheckResult:
 
         if not hasattr(cv2, "freetype"):
             return _optional_fail(name, "cv2.freetype module not present")
-        # matplotlib (a core dep) bundles DejaVuSans.ttf; scanning /opt would be slow.
+        # A named text font: matplotlib also bundles symbol fonts, and glob order is the filesystem's.
         import matplotlib as mpl
 
-        fonts = list((Path(mpl.get_data_path()) / "fonts" / "ttf").glob("*.ttf"))
-        if not fonts:
-            fonts = list(Path("/usr/share/fonts").rglob("*.ttf"))
-        if not fonts:
-            return _optional_fail(name, "no .ttf font found in image to render")
+        font = Path(mpl.get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
+        if not font.is_file():
+            return _optional_fail(name, f"{font} is missing")
         ft = cv2.freetype.createFreeType2()
-        ft.loadFontData(str(fonts[0]), 0)
+        ft.loadFontData(str(font), 0)
         canvas = np.zeros((32, 64, 3), dtype=np.uint8)
         bottom_left_origin = True
         ft.putText(
@@ -389,7 +387,7 @@ def check_opencv_freetype() -> CheckResult:
         )
         if int(canvas.sum()) == 0:
             return _optional_fail(name, "putText drew no pixels")
-        return _ok(name, f"cv2.freetype rendered text ok ({fonts[0].name})")
+        return _ok(name, f"cv2.freetype rendered text ok ({font.name})")
     except Exception as exc:
         return _optional_fail(name, f"{type(exc).__name__}: {exc}")
 
