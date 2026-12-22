@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The stage-directory suite runs through the hub's Pester lane
+
+- `windows-x64.yml`'s `stage-directory-reuse` job calls ANTfrastructure's `cmake-product-pester.yml` with this one
+  suite. The suite now runs at the hub's `PESTER_VERSION` instead of a copied 6.2.0.
+
 ### 2026-12-22 — The DirectML test's MSI comes from the hub
 
 - `DirectMLRuntime.Tests.ps1` builds its MSI through ANTfrastructure's `WindowsMsiDatabase.Fixture.psm1`, which
