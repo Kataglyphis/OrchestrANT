@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DirectMLRuntime.Tests.ps1` builds its MSI through ANTfrastructure's `WindowsMsiDatabase.Fixture.psm1`, which
   AccelerANTgine's GPU package fixture uses too. The hub pin moves to `2a12891f`, the first commit that has it.
 
+### 2026-12-22 — The benchmark legs run through the hub's ci-image-leg.sh
+
+- `benchmarks/ci-image-leg.sh` keeps its `pinned|pinnedt <uv run args>` call and hands it to ANTfrastructure's
+  `linux/scripts/ci-image-leg.sh`. The hub script does what this copy did: it refuses anywhere but the family image,
+  makes a fresh venv of the pinned X.Y or X.Yt and binds uv to it. The venv is now `.venv-bench-pinned` or
+  `.venv-bench-pinnedt`.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
