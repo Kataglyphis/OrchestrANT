@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-23 — The container-guard test is one assertion
+
+- The test that the three lanes refuse a host run uses ANTfrastructure's `t_assert_container_only`. The guard itself is
+  tested there.
+
 ### 2026-12-22 — The Windows licence check looks at each text's place
 
 - `Test-PackageLicenses.ps1` gives the hub's check one table of texts for the ZIP, the MSI and the MSIX. The MSI's texts
