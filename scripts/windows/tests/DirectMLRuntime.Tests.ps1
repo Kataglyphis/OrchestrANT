@@ -3,6 +3,7 @@ using module ./WindowsSuite.Fixture.psm1
 # A candidate's runtime bytes must survive wheel selection and ZIP packaging.
 $repo, $fixture = Initialize-TestSuite -FixturePrefix 'directml-runtime-'
 $hub = Get-TestSuiteHub
+Import-Module (Join-Path $hub 'windows/scripts/tests/WindowsMsiDatabase.Fixture.psm1') -ErrorAction Stop
 $root = Join-Path $fixture 'repo'
 $bundle = Join-Path $fixture 'bundle'
 $ort = Join-Path $bundle 'runtime/Lib/site-packages/onnxruntime'
@@ -75,56 +76,20 @@ function Write-Msi {
         $items += @{ Id = "f$index"; Name = $name; Dir = $directoryIds[$parent]; Source = $entry.Value }
         $index++
     }
-    $ddf = Join-Path $root 'payload.ddf'
-    $cab = Join-Path $root 'payload.cab'
-    Reset-TestFile -Path $cab
-    $lines = @('.OPTION EXPLICIT', '.Set CabinetNameTemplate=payload.cab', ".Set DiskDirectoryTemplate=$root", '.Set MaxDiskSize=0', '.Set Compress=ON')
-    foreach ($item in $items) { $lines += "`"$($item.Source)`" $($item.Id)" }
-    [IO.File]::WriteAllLines($ddf, $lines)
-    Push-Location $root
-    try { & makecab.exe /F $ddf | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Cannot create fixture cabinet' } }
-    finally { Pop-Location }
-    $path = Join-Path $packages "$stem.msi"
-    Reset-TestFile -Path $path
-    $installer = New-Object -ComObject WindowsInstaller.Installer
-    $db = $installer.OpenDatabase($path, 3)
-    try {
-        $sql = @(
-            'CREATE TABLE `Directory` (`Directory` CHAR(72) NOT NULL, `Directory_Parent` CHAR(72), `DefaultDir` CHAR(255) NOT NULL PRIMARY KEY `Directory`)',
-            'CREATE TABLE `Component` (`Component` CHAR(72) NOT NULL, `Directory_` CHAR(72) NOT NULL PRIMARY KEY `Component`)',
-            'CREATE TABLE `File` (`File` CHAR(72) NOT NULL, `FileName` CHAR(255) NOT NULL, `Component_` CHAR(72) NOT NULL, `Sequence` SHORT NOT NULL PRIMARY KEY `File`)',
-            'CREATE TABLE `Media` (`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `Cabinet` CHAR(255) PRIMARY KEY `DiskId`)',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''TARGETDIR'', NULL, ''SourceDir'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''INSTALLFOLDER'', ''TARGETDIR'', ''OrchestrANT DirectML'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''runtime'', ''INSTALLFOLDER'', ''runtime'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''lib'', ''runtime'', ''Lib'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''site'', ''lib'', ''site-packages'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''ort'', ''site'', ''onnxruntime'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''capi'', ''ort'', ''capi'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''orch'', ''site'', ''orchestrant'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''yolo'', ''orch'', ''yolo'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''share'', ''INSTALLFOLDER'', ''share'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''orchshare'', ''share'', ''orchestrant'')',
-            'INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (''models'', ''orchshare'', ''models'')',
-            ('INSERT INTO `Media` (`DiskId`, `LastSequence`, `Cabinet`) VALUES (1, {0}, ''#payload.cab'')' -f $items.Count)
-        )
-        $sequence = 0
-        foreach ($item in $items) {
-            $sequence++
-            $sql += 'INSERT INTO `Component` (`Component`, `Directory_`) VALUES (''c{0}'', ''{1}'')' -f $sequence, $item.Dir
-            $sql += 'INSERT INTO `File` (`File`, `FileName`, `Component_`, `Sequence`) VALUES (''{0}'', ''{1}'', ''c{2}'', {2})' -f $item.Id, $item.Name, $sequence
-        }
-        foreach ($statement in $sql) {
-            $view = $db.OpenView($statement)
-            try { $null = $view.Execute(); $null = $view.Close() }
-            finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($view) }
-        }
-        $view = $db.OpenView('INSERT INTO `_Streams` (`Name`, `Data`) VALUES (?, ?)')
-        $record = $installer.CreateRecord(2)
-        try { $record.StringData(1) = 'payload.cab'; $record.SetStream(2, $cab); $null = $view.Execute($record); $null = $view.Close() }
-        finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($record); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($view) }
-        $null = $db.Commit()
-    } finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($db); [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer) }
+    $cab = New-TestMsiCabinet -Directory $root -Item $items
+    New-TestMsi -Path (Join-Path $packages "$stem.msi") -Cabinet $cab -Item $items -Directory ([ordered]@{
+            INSTALLFOLDER = 'TARGETDIR', 'OrchestrANT DirectML'
+            runtime       = 'INSTALLFOLDER', 'runtime'
+            lib           = 'runtime', 'Lib'
+            site          = 'lib', 'site-packages'
+            ort           = 'site', 'onnxruntime'
+            capi          = 'ort', 'capi'
+            orch          = 'site', 'orchestrant'
+            yolo          = 'orch', 'yolo'
+            share         = 'INSTALLFOLDER', 'share'
+            orchshare     = 'share', 'orchestrant'
+            models        = 'orchshare', 'models'
+        })
 }
 function Invoke-FullChecker { & $checker -Bundle $bundle -WheelDir $wheels -AppWheel $appWheel -PackageDirectory $packages }
 Invoke-TestSuite -ExpectedCount 23 -Body {
