@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The DirectML test's MSI comes from the hub
+
+- `DirectMLRuntime.Tests.ps1` builds its MSI through ANTfrastructure's `WindowsMsiDatabase.Fixture.psm1`, which
+  AccelerANTgine's GPU package fixture uses too. The hub pin moves to `2a12891f`, the first commit that has it.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
@@ -3137,13 +3142,11 @@ on windows-11-arm), with the reports uploaded from the device.
   They were positional-or-keyword (ruff `PLR0917`); every call site already
   passed them by keyword except one internal `wx.CallAfter`.
 
-
 ### Security
 - `orchestrant/pipeline/capture/gstreamer.py` carries explicit, justified
   `# nosec B404`/`B603` markers on the gst-launch spawn instead of relying on
   bandit's result being discarded. Bandit is now part of the gate, so a NEW
   finding fails CI.
-
 
 ---
 
