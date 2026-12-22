@@ -23,7 +23,7 @@ model. A new model goes into ModelANT, and only the lock moves here.
 
 Both Linux clean-host jobs check the original locked texts in the actual DEB, tar and AppImage with
 `scripts/linux/check-package-licenses.sh`. The Windows lanes prove both originals in their built
-ZIP, MSI and MSIX with `scripts/windows/Test-PackageLicenses.ps1` and the hub's MSI file mapping.
+ZIP, MSI and MSIX with `scripts/windows/Test-PackageLicenses.ps1`, in the MSI by installed path.
 
 `packaging/THIRD-PARTY-NOTICES.txt` is generated from built packages, never edited. Every package
 ships it at its root. The package checks fail when a built tar or zip carries a distribution,

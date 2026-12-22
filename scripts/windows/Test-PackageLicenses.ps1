@@ -11,7 +11,6 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubRoot $HubRoot -HubModule 'WindowsScripts.Shared', 'WindowsSourceBuild.Common', 'WindowsMsiLicense.Common'
 $fetcher = Join-Path $HubRoot 'linux/scripts/lib/fetch-data-lock.py'
-$verifier = Join-Path $HubRoot 'linux/scripts/verify_package_license.py'
 function Get-PackageArtifacts([string]$Directory, [string]$TargetArch) {
     $root = [Management.Automation.WildcardPattern]::Escape((Resolve-Path -LiteralPath $Directory).ProviderPath)
     $artifacts = @{}
@@ -43,11 +42,9 @@ try {
             $texts["licenses/$($supplied.Name)"] = $supplied.FullName
         }
     }
-    $paths = [string[]]@($texts.Keys)
-    $sources = [string[]]@($texts.Values)
-    Assert-PackageLicenses -Path $artifacts.zip -Pattern @($paths | ForEach-Object { "*/$_" }) -LicensePath $sources -VerifierPath $verifier
-    Assert-PackageLicenses -Path $artifacts.msix -Pattern $paths -LicensePath $sources -VerifierPath $verifier
-    Assert-MsiPackageLicenses -Path $artifacts.msi -FileName @($paths | ForEach-Object { Split-Path $_ -Leaf }) -LicensePath $sources -VerifierPath $verifier
+    Assert-PackageLicenses -Path $artifacts.zip -Text $texts -Prefix '*/'
+    Assert-PackageLicenses -Path $artifacts.msix -Text $texts
+    Assert-PackageLicenses -Path $artifacts.msi -Text $texts -MsiRoot 'INSTALLFOLDER'
     Invoke-RepoPython -Script 'scripts/third_party_notices.py' -Arguments @('check', $artifacts.zip)
     Invoke-RepoPython -Script 'scripts/check_launcher_icon.py' -Arguments @($artifacts.zip, (Join-Path $RepoRoot 'images/logo.png'))
 } finally {
