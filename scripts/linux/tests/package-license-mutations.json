@@ -1210,8 +1210,8 @@
   {
     "id": "amd.profile-keeps-the-image-root",
     "target": "scripts/linux/profile-gpu-candidate.sh",
-    "find": "unset LD_PRELOAD LD_AUDIT PYTHONPATH PYTHONHOME ORT_AMDGPU_EP_ROOT",
-    "replace": "unset LD_PRELOAD LD_AUDIT PYTHONPATH PYTHONHOME",
+    "find": "profile() { gpu_package_env ",
+    "replace": "profile() { gpu_without_migraphx_overrides env ",
     "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
     "why": "Inside the rocm image the variable names the image's module, not the candidate's."
   },

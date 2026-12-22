@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The GPU package check opens and starts packages through the hub
+
+- `profile-gpu-candidate.sh` uses ANTfrastructure's `gpu_package_open` and `gpu_package_env`. The packaged programs
+  no longer see any inherited `KATAGLYPHIS_*`, `ORT_*`, `MIGRAPHX_*` or `GST_*` setting. Before, only a few were cleared.
+- The Windows check of the packaged model files names the lock only; the hub's `verify_locked_files.py` reads the files from it.
+
 ### 2026-12-22 — The third-party notices share the hub's core
 
 - `third_party_notices.py` and `third_party_notices_binary.py` import the license, glob and binary-header helpers from

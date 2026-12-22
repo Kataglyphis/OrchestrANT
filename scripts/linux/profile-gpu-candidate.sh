@@ -13,49 +13,35 @@ case "$vendor:$arch" in
   *) echo 'Unsupported GPU candidate' >&2; exit 2 ;;
 esac
 case "$mode" in ''|--print-archive) ;; *) echo 'Unknown mode' >&2; exit 2 ;; esac
-shopt -s nullglob
-archives=("$artifact_dir"/packages/orchestrant-gpu-"$vendor"-*-linux-"$machine".tar.gz)
-if [ "${#archives[@]}" -ne 1 ]; then
-  echo "Expected exactly one $vendor $arch candidate tarball in $artifact_dir/packages" >&2
-  exit 1
-fi
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/../../third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh"
+prefix="$artifact_dir/packages/orchestrant-gpu-$vendor"
+archive=$(gpu_package_only "$vendor $arch tarball" "$prefix"-*-linux-"$machine".tar.gz)
 if [ "$mode" = --print-archive ]; then
-  printf '%s\n' "${archives[0]}"
+  printf '%s\n' "$archive"
   exit 0
 fi
-debs=("$artifact_dir"/packages/orchestrant-gpu-"$vendor"_*_"$debarch".deb)
-appimages=("$artifact_dir"/packages/orchestrant-gpu-"$vendor"-*-"$machine".AppImage)
-[[ ${#debs[@]} -eq 1 && ${#appimages[@]} -eq 1 ]] || {
-  echo "Expected exactly one $vendor $arch DEB and AppImage" >&2; exit 1;
-}
-command -v dpkg-deb >/dev/null || { echo 'dpkg-deb is required' >&2; exit 1; }
-repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-gpu_env="$repo/third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh"
-gpu_bootstrap="$repo/third_party/ANTfrastructure/linux/scripts/lib/log-bootstrap.sh"
-[[ -f "$gpu_env" && -f "$gpu_bootstrap" ]] || { echo 'Pinned ANTfrastructure lacks GPU profile environment isolation or its logging bootstrap' >&2; exit 1; }
-# shellcheck source=/dev/null
-source "$gpu_env"
-declare -F gpu_without_migraphx_overrides >/dev/null || { echo 'Pinned GPU environment helper lacks its API' >&2; exit 1; }
-# Keep host SDK library paths; no injected library and no image's MIGraphX module may stand in for the package's.
-unset LD_PRELOAD LD_AUDIT PYTHONPATH PYTHONHOME ORT_AMDGPU_EP_ROOT
+deb=$(gpu_package_only "$vendor $arch DEB" "$prefix"_*_"$debarch".deb)
+appimage=$(gpu_package_only "$vendor $arch AppImage" "$prefix"-*-"$machine".AppImage)
 stage="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/orchestrant-profile.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 stage=$(realpath -e "$stage")
-mkdir "$stage/tar" "$stage/deb" "$stage/appimage-tmp"
-tar -xzf "${archives[0]}" -C "$stage/tar"
-mapfile -t roots < <(find "$stage/tar" -mindepth 1 -maxdepth 1 -type d)
+
+# Usage: profile LAUNCHER; the host's SDK library path stays, no other host setting reaches the package.
+profile() { gpu_package_env "${GPU_PACKAGE_ENV[@]}" "$1" --ort-profile "$device" --verify-default; }
+
+gpu_package_open tar "$archive" "$stage"
+mapfile -t roots < <(find "$GPU_PACKAGE_ROOT" -mindepth 1 -maxdepth 1 -type d)
 [ "${#roots[@]}" -eq 1 ] || { echo 'Expected exactly one candidate bundle' >&2; exit 1; }
 echo 'Profiling the TAR bundle'
-gpu_without_migraphx_overrides "${roots[0]}/bin/orchestrant-smoke" --ort-profile "$device" --verify-default
-rm -rf -- "$stage/tar"
-dpkg-deb -x "${debs[0]}" "$stage/deb"
+profile "${roots[0]}/bin/orchestrant-smoke"
+rm -rf -- "$GPU_PACKAGE_ROOT"
+gpu_package_open deb "$deb" "$stage"
 echo 'Profiling the DEB payload'
-gpu_without_migraphx_overrides "$stage/deb/opt/orchestrant/bin/orchestrant-smoke" --ort-profile "$device" --verify-default
-rm -rf -- "$stage/deb"
-# Artifact downloads do not preserve executable bits. AppRun dispatches by the alias name.
-cp -- "${appimages[0]}" "$stage/candidate.AppImage"
-chmod u+x "$stage/candidate.AppImage"
-ln -s candidate.AppImage "$stage/orchestrant-smoke"
+profile "$GPU_PACKAGE_ROOT/opt/orchestrant/bin/orchestrant-smoke"
+rm -rf -- "$GPU_PACKAGE_ROOT"
+# AppRun dispatches by the alias name.
+gpu_package_image "$appimage" "$stage"
+ln -s "$GPU_PACKAGE_IMAGE" "$stage/orchestrant-smoke"
 echo 'Profiling the finished AppImage'
-gpu_without_migraphx_overrides env APPIMAGE_EXTRACT_AND_RUN=1 TMPDIR="$stage/appimage-tmp" \
-  "$stage/orchestrant-smoke" --ort-profile "$device" --verify-default
+profile "$stage/orchestrant-smoke"

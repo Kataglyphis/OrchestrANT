@@ -15,9 +15,7 @@ $modelNames = Get-LockedFile -Lock $lock
 $modelDirectory = Join-Path $Bundle 'share/orchestrant/models'
 function Assert-LockedDetectorModel {
     & python -I (Join-Path $hub 'shared/python/verify_locked_files.py') --root $Bundle `
-        --directory $modelDirectory --lock $lock `
-        --fetcher (Join-Path $hub 'linux/scripts/lib/fetch-data-lock.py') `
-        @($modelNames | ForEach-Object { '--file'; $_ })
+        --directory $modelDirectory --lock $lock
     if ($LASTEXITCODE -ne 0) { throw 'The bundled model files do not match models.lock.' }
 }
 Assert-LockedDetectorModel
