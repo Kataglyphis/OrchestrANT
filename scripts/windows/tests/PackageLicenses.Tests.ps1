@@ -10,19 +10,7 @@ $null = New-Item -ItemType Directory -Force -Path (Join-Path $root 'resources/mo
 Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1'
 Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
 Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py'
-$legacyModule = @'
-function Assert-PackageLicense {
-    param($Path, $Pattern, $LicensePath, $VerifierPath)
-    & python $VerifierPath $Path --require "$Pattern=$LicensePath"
-    if ($LASTEXITCODE -ne 0) { throw 'fixture package check failed' }
-}
-function Assert-MsiPackageLicense {
-    param($Path, $FileName, $LicensePath, $VerifierPath)
-    Assert-PackageLicense -Path $Path -Pattern "*/$FileName" -LicensePath $LicensePath -VerifierPath $VerifierPath
-}
-Export-ModuleMember -Function Assert-PackageLicense, Assert-MsiPackageLicense
-'@
-$batchModule = @'
+$licenseModule = @'
 function Assert-PackageLicenses {
     param($Path, [string[]]$Pattern, [string[]]$LicensePath, $VerifierPath)
     if ($Pattern.Count -ne $LicensePath.Count) { throw 'fixture batch counts differ' }
@@ -39,7 +27,8 @@ function Assert-MsiPackageLicenses {
 Export-ModuleMember -Function Assert-PackageLicenses, Assert-MsiPackageLicenses
 '@
 $modulePath = Join-Path $fixtureHub 'windows/scripts/modules/WindowsMsiLicense.Common.psm1'
-$legacyModule | Set-Content -LiteralPath $modulePath -Encoding utf8
+$licenseModule | Set-Content -LiteralPath $modulePath -Encoding utf8
+$env:ORCHESTRANT_BATCH_TRACE = Join-Path $fixture 'batch-trace.txt'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $rows = foreach ($name in 'deim_dfine_n_coco.LICENSE', 'deim_dfine_n_coco.NOTICE') {
     $source = Join-Path $fixture $name
@@ -143,19 +132,12 @@ Invoke-TestSuite -ExpectedCount 18 -Body {
         }
         It 'accepts the restored fixture again' { Assert-Equal 0 (Invoke-PackageFixture) }
         It 'uses one batch per format and rejects a changed supplied notice' {
-            $trace = Join-Path $fixture 'batch-trace.txt'
-            $env:ORCHESTRANT_BATCH_TRACE = $trace
-            $batchModule | Set-Content -LiteralPath $modulePath -Encoding utf8
-            try {
-                Assert-Equal 0 (Invoke-PackageFixture)
-                Assert-Equal '.zip,.msix,.msi' ((Get-Content -LiteralPath $trace) -join ',')
-                New-FixtureArchive -Format msix -Replace @{ 'licenses/native-LICENSE' = $notice }
-                Assert-True ((Invoke-PackageFixture) -ne 0)
-                New-FixtureArchive -Format msix
-            } finally {
-                $legacyModule | Set-Content -LiteralPath $modulePath -Encoding utf8
-                Remove-Item Env:ORCHESTRANT_BATCH_TRACE -ErrorAction SilentlyContinue
-            }
+            Clear-Content -LiteralPath $env:ORCHESTRANT_BATCH_TRACE
+            Assert-Equal 0 (Invoke-PackageFixture)
+            Assert-Equal '.zip,.msix,.msi' ((Get-Content -LiteralPath $env:ORCHESTRANT_BATCH_TRACE) -join ',')
+            New-FixtureArchive -Format msix -Replace @{ 'licenses/native-LICENSE' = $notice }
+            Assert-True ((Invoke-PackageFixture) -ne 0)
+            New-FixtureArchive -Format msix
         }
         It 'rejects duplicate packages' {
             $second = Join-Path $packages 'duplicate'

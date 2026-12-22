@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The MSI is installed on the runner too, and the licence check has one path
+
+- The hub's packager now installs the finished MSI on a hosted runner, starts the app's self-test and uninstalls it.
+  Before, it did that only in a container.
+- `Test-PackageLicenses.ps1` always checks each package's texts in one call. The slower path for older hub pins is gone.
+
 ### 2026-12-22 — The GPU package check opens and starts packages through the hub
 
 - `profile-gpu-candidate.sh` uses ANTfrastructure's `gpu_package_open` and `gpu_package_env`. The packaged programs
