@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The Linux licence check opens each package once
+
+- `check-package-licenses.sh` hands all texts of a package to ANTfrastructure's `verify-package-licenses.sh` in one
+  call. Before, the AppImage unpacked itself again for each of its 38 texts.
+- `packaging/licenses` and `packaging/native-licenses` are named as folders, so a new text there is checked at once.
+
 ### 2026-12-22 — CI installs the MSI and the MSIX on a clean Windows, and the licence check has one path
 
 - Both Windows lanes install the finished MSI and MSIX on a runner without the build image, run `yolo-monitor --self-test`

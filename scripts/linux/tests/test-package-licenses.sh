@@ -51,9 +51,7 @@ build_tar
 build_appimage
 cat > "$work/packages/orchestrant-1-x86_64.AppImage" <<'SH'
 #!/usr/bin/env bash
-set -euo pipefail
-mkdir -p "squashfs-root/$(dirname "$2")"
-cp "$APPIMAGE_FIXTURE_ROOT/$2" "squashfs-root/$2"
+[ "$*" = --appimage-extract ] && cp -a "$APPIMAGE_FIXTURE_ROOT" squashfs-root
 SH
 chmod +x "$work/packages/orchestrant-1-x86_64.AppImage"
 export ANTFRASTRUCTURE_DIR="$hub" KATAGLYPHIS_REPO_ROOT="$fixture" KATAGLYPHIS_MODEL_CACHE="$work/cache" APPIMAGE_FIXTURE_ROOT="$work/app"
