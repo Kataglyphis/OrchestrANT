@@ -6,10 +6,11 @@ import hashlib
 import io
 import re
 import struct
+import sys
 import tarfile
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import IO, TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any
 
 
 if TYPE_CHECKING:
@@ -18,8 +19,16 @@ if TYPE_CHECKING:
     from third_party_notices import Component
 
 
-LIMIT = 16 * 1024 * 1024
-ELF_MAGIC = bytes((0x7F,)) + b"ELF"
+# The family's shared notice core; python3 -I keeps this checkout's hub off sys.path, so it is named.
+sys.path.append(
+    str(
+        Path(__file__).resolve().parents[1]
+        / "third_party/ANTfrastructure/linux/scripts/06-packaging"
+    )
+)
+from third_party_notices_core import ELF_MAGIC, NoticeError, read_limited
+
+
 # A Debian data member's compression, by file suffix; zstd needs Python 3.14's tarfile.
 DEB_TAR_MODES = {
     "": "r:",
@@ -34,19 +43,6 @@ ELF_DYNAMIC_TAGS = {1: "NEEDED", 14: "SONAME", 15: "RPATH", 29: "RUNPATH"}
 HEX_SHA256 = re.compile(r"[0-9a-f]{64}")
 # The Debian architecture of each Linux platform label; a GPU variant label extends its CPU one.
 DEB_ARCH = {"linux-x86_64": "amd64", "linux-aarch64": "arm64"}
-
-
-class NoticeError(RuntimeError):
-    """A package or notice is unreadable, or they disagree."""
-
-
-def read_limited(archive: str, relative: str, stream: IO[bytes]) -> bytes:
-    """One member's bytes, refused past LIMIT."""
-    data = stream.read(LIMIT + 1)
-    if len(data) > LIMIT:
-        msg = f"{archive}: {relative} exceeds {LIMIT} bytes"
-        raise NoticeError(msg)
-    return data
 
 
 def _ar_members(data: bytes) -> Iterator[tuple[str, bytes]]:

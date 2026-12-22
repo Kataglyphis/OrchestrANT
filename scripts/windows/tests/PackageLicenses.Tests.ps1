@@ -9,6 +9,7 @@ $packages = New-FixtureDirectory -RelativePath 'packages[assets]'
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $root 'resources/models'), (Join-Path $root 'packaging/licenses'), (Join-Path $root 'packaging/native-licenses')
 Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1'
 Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
+Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py'
 $legacyModule = @'
 function Assert-PackageLicense {
     param($Path, $Pattern, $LicensePath, $VerifierPath)

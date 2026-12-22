@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import email.message
 import email.parser
-import fnmatch
 import posixpath
 import re
 import sys
@@ -51,6 +50,13 @@ from third_party_notices_binary import (
     load_archives,
     read_limited,
 )
+from third_party_notices_core import (
+    PE_MAGIC,
+    canonical,
+    is_license_text as is_text,
+    license_of,
+    path_matches as glob_match,
+)
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -61,10 +67,6 @@ PROJECT = "orchestrant"
 PLATFORM_RE = re.compile(
     r"-(linux-x86_64|linux-aarch64|windows-x64|windows-arm64)\.(tar\.gz|zip)$"
 )
-# A binary is native by its ELF or PE header, not its name: Linux executables have no suffix.
-PE_MAGIC = b"MZ"
-TEXT_STEMS = ("LICEN", "COPYING", "NOTICE", "COPYRIGHT", "AUTHORS", "THIRDPARTYNOTICES")
-TEXT_SUFFIXES = ("", ".txt", ".md", ".rst")
 PYTHON_HEADER = "Python distributions"
 NATIVE_HEADER = "Native components outside site-packages"
 NATIVE_TEXTS = REPO / "packaging" / "native-licenses"
@@ -204,42 +206,6 @@ def read_package(path: Path, keep: Callable[[str], bool] | None = None) -> Packa
     return package
 
 
-def license_of(metadata: email.message.Message) -> str:
-    """SPDX expression first, then a short License field, then trove classifiers."""
-    expression = (metadata.get("License-Expression") or "").strip()
-    if expression:
-        return expression
-    declared = (metadata.get("License") or "").strip()
-    if (
-        declared
-        and "\n" not in declared
-        and len(declared) <= 80
-        and declared.upper() != "UNKNOWN"
-    ):
-        return declared
-    classifiers = [
-        c.split("::")[-1].strip()
-        for c in metadata.get_all("Classifier") or []
-        if c.startswith("License ::")
-    ]
-    return ", ".join(classifiers) or "see its license text"
-
-
-def is_text(entry: str) -> bool:
-    """A RECORD entry that is a license or notice text rather than code."""
-    name = PurePosixPath(entry).name
-    stem, dot, suffix = name.partition(".")
-    plain = stem.upper().replace("-", "").replace("_", "")
-    return plain.startswith(TEXT_STEMS) and (
-        f"{dot}{suffix}".lower() in TEXT_SUFFIXES or "." not in name
-    )
-
-
-def canonical(name: str) -> str:
-    """PEP 503 normalization, so dist-info spellings compare equal."""
-    return re.sub(r"[-_.]+", "-", name).lower()
-
-
 def package_dists(
     package: Package,
 ) -> dict[tuple[str, str], tuple[str, str, list[str]]]:
@@ -338,11 +304,6 @@ def archived_paths(components: list[Component]) -> Callable[[str], bool]:
     """The bundle paths an archive-backed row compares byte for byte; ``read_package`` keeps exactly these."""
     globs = [g for c in components if c.archives for g in c.files]
     return lambda relative: any(glob_match(relative, g) for g in globs)
-
-
-def glob_match(path: str, pattern: str) -> bool:
-    """Shell-style match whose ``*`` stays inside one directory, so ``*.exe`` is the root only."""
-    return path.count("/") == pattern.count("/") and fnmatch.fnmatchcase(path, pattern)
 
 
 def covering(path: str, components: list[Component]) -> list[Component]:
