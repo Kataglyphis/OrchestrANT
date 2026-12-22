@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 2026-12-22 — The MSI is installed on the runner too, and the licence check has one path
+### 2026-12-22 — CI installs the MSI and the MSIX on a clean Windows, and the licence check has one path
 
-- The hub's packager now installs the finished MSI on a hosted runner, starts the app's self-test and uninstalls it.
-  Before, it did that only in a container.
+- Both Windows lanes install the finished MSI and MSIX on a runner without the build image, run `yolo-monitor --self-test`
+  from each and remove them, through ANTfrastructure's shared check. No lane ever installed the MSIX before, and only
+  the x64 build container installed the MSI.
+- The hub's packager does the same with the DirectML packages on their hosted runner.
 - `Test-PackageLicenses.ps1` always checks each package's texts in one call. The slower path for older hub pins is gone.
 
 ### 2026-12-22 — The GPU package check opens and starts packages through the hub
