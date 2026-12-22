@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commands from `build_support/kataglyphis_wheel.py`, the hub's checked copy, which WebDavClient builds with too.
   The wheel has the same name and entries as before. The hub pin moves to the commit that has them.
 
+### 2026-12-22 — run-in-container.sh is the hub's template
+
+- `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
+  `.antfrastructure-shared.manifest` so the shared-config check compares it. Only its `RUN_IN_CONTAINER_ARGS` line is
+  this repository's: the `orchestrant-uv-cache` and `orchestrant-sccache` volumes, as before. `-h` and `--help` now
+  print the usage too. The hub pin moves to `f9ab5df`, the first commit with the template.
+
 ### 2026-12-22 — The benchmark legs run through the hub's ci-image-leg.sh
 
 - `benchmarks/ci-image-leg.sh` keeps its `pinned|pinnedt <uv run args>` call and hands it to ANTfrastructure's
