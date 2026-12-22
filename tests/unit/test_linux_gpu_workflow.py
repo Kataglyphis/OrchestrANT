@@ -65,7 +65,7 @@ def valid_workflow(text: str) -> bool:
         "tarball-command: ./bin/yolo-monitor --self-test --device cpu",
         "appimage-command: '\"$APPIMAGE\" --self-test --device cpu'",
         "bash scripts/linux/profile-gpu-candidate.sh",
-        "gpu_without_migraphx_overrides()",
+        "gpu_package_open()",
         'test -f "$profile_bootstrap"',
         "PYTHON_APP_GPU_FINISHED_BINARY_API=1",
         "PYTHON_APP_HOST_GPU_RUNTIME_API=1",
@@ -162,7 +162,7 @@ class WorkflowTest(unittest.TestCase):
             ("PYTHON_APP_PLUGIN_EP_API=1", "OLD_API"),
             ("ORT_PYTHON_GPU_HOST_IMPORTS_API=1", "OLD_API"),
             ("ELF_NEEDED_API=1", "OLD_API"),
-            ("gpu_without_migraphx_overrides()", "old_profile_api()"),
+            ("gpu_package_open()", "old_profile_api()"),
             ('test -f "$profile_bootstrap"', 'test -f "$profile_env"'),
             (
                 "with:\n          submodules: true\n      - uses: actions/download-artifact@",

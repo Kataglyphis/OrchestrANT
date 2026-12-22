@@ -51,8 +51,8 @@ jobs:
         run: |
           profile_env=third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh
           profile_bootstrap=third_party/ANTfrastructure/linux/scripts/lib/log-bootstrap.sh
-          if ! test -f "$profile_env" || ! test -f "$profile_bootstrap" || ! grep -q '^gpu_without_migraphx_overrides()' "$profile_env"; then
-            echo '::error::pinned hub lacks GPU profile environment isolation'; exit 1
+          if ! test -f "$profile_env" || ! test -f "$profile_bootstrap" || ! grep -q '^gpu_package_open()' "$profile_env"; then
+            echo '::error::pinned hub lacks the GPU package opening helpers'; exit 1
           fi
           python3 tests/unit/test_linux_gpu_workflow.py
           python3 tests/unit/test_gpu_profile_directory.py
