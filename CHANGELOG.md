@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-22 — The third-party notices share the hub's core
+
+- `third_party_notices.py` and `third_party_notices_binary.py` import the license, glob and binary-header helpers from
+  ANTfrastructure's `third_party_notices_core.py`, which AccelerANTgine uses too. This repository's copies are gone.
+
 ### 2026-12-22 — The stage-directory suite runs through the hub's Pester lane
 
 - `windows-x64.yml`'s `stage-directory-reuse` job calls ANTfrastructure's `cmake-product-pester.yml` with this one
