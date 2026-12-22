@@ -7,11 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 2026-12-22 — the Cython wheel build is the hub's
+### 2026-12-22 — The stage-directory suite runs through the hub's Pester lane
 
-- `setup.py` takes the clang setup, the compiler arguments and directives and the `build_ext` and `bdist_wheel`
-  commands from `build_support/kataglyphis_wheel.py`, the hub's checked copy, which WebDavClient builds with too.
-  The wheel has the same name and entries as before. The hub pin moves to the commit that has them.
+- `windows-x64.yml`'s `stage-directory-reuse` job calls ANTfrastructure's `cmake-product-pester.yml` with this one
+  suite. The suite now runs at the hub's `PESTER_VERSION` instead of a copied 6.2.0.
 
 ### 2026-12-22 — The DirectML test's MSI comes from the hub
 
@@ -24,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.antfrastructure-shared.manifest` so the shared-config check compares it. Only its `RUN_IN_CONTAINER_ARGS` line is
   this repository's: the `orchestrant-uv-cache` and `orchestrant-sccache` volumes, as before. `-h` and `--help` now
   print the usage too. The hub pin moves to `f9ab5df`, the first commit with the template.
+
+### 2026-12-22 — the Cython wheel build is the hub's
+
+- `setup.py` takes the clang setup, the compiler arguments and directives and the `build_ext` and `bdist_wheel`
+  commands from `build_support/kataglyphis_wheel.py`, the hub's checked copy, which WebDavClient builds with too.
+  The wheel has the same name and entries as before. The hub pin moves to the commit that has them.
 
 ### 2026-12-22 — The benchmark legs run through the hub's ci-image-leg.sh
 
