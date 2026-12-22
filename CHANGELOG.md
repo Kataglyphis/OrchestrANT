@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   this repository's: the `orchestrant-uv-cache` and `orchestrant-sccache` volumes, as before. `-h` and `--help` now
   print the usage too. The hub pin moves to `f9ab5df`, the first commit with the template.
 
+### 2026-12-22 — the Cython wheel build is the hub's
+
+- `setup.py` takes the clang setup, the compiler arguments and directives and the `build_ext` and `bdist_wheel`
+  commands from `build_support/kataglyphis_wheel.py`, the hub's checked copy, which WebDavClient builds with too.
+  The wheel has the same name and entries as before. The hub pin moves to the commit that has them.
+
 ### 2026-12-22 — The benchmark legs run through the hub's ci-image-leg.sh
 
 - `benchmarks/ci-image-leg.sh` keeps its `pinned|pinnedt <uv run args>` call and hands it to ANTfrastructure's
