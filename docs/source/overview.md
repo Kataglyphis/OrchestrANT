@@ -186,7 +186,7 @@ The heavy dependencies are extras, chosen at install time:
 | `examples/` | Example scripts, run as [getting started § Demos](getting-started.md#demos) shows |
 | `scripts/linux/` | The hub wrappers ([ci.md § The wrappers](ci.md#the-wrappers)), and this repo's `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
 | `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the DirectML candidate scripts, `Invoke-Lint.ps1` and `Initialize-HubScript.ps1`, the dot-sourced prologue (callers set `$ErrorActionPreference = 'Stop'` first) |
-| `build_support/kataglyphis_wheel.py` | The hub's manifest-checked wheel rewriter; `MANIFEST.in` keeps it in the sdist, so an isolated source build needs no submodule |
+| `build_support/kataglyphis_wheel.py` | The hub's manifest-checked Cython wheel build; `MANIFEST.in` keeps it in the sdist, so an isolated source build needs no submodule |
 | `resources/models/` | `models.lock` (ModelANT's DEIM-D-FINE-N with its LICENSE and NOTICE) and `llm.lock` (SmolLM2-135M), by SHA-256 and URL |
 | `*.allow` | The ratchets' freeze files. `doc-dupes-hub.allow` lists the passages a page must share with a hub page |
 | `third_party/OxidANT` | The Rust engine; its `crates/py_bridge` holds OmniAccelerANT's devices and tasks as plain Rust |

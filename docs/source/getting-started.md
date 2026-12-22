@@ -250,8 +250,9 @@ The ruff configuration behind `pre-commit run`, the static-analysis gate, binary
 WebDavClient: [ANTfrastructure `python-ci.md` § Working on a Python consumer locally](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-ci.md#working-on-a-python-consumer-locally).
 
 Compiled wheels use `build_support/kataglyphis_wheel.py`, the manifest-checked copy of
-ANTfrastructure's shared wheel rewriter. `setup.py` keeps this project's metadata and compiler
-options; the helper owns source/signature removal, compression and `RECORD` regeneration.
+ANTfrastructure's shared wheel build. It sets up the compiler and holds the Cython directives.
+It also provides the build commands. The wheel loses its sources and signatures, and `RECORD`
+is written again. `setup.py` keeps the metadata and module list.
 `MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Change the
 canonical helper in ANTfrastructure and refresh the copy rather than editing it locally.
 
