@@ -146,13 +146,15 @@ There are no local PowerShell modules and no local x64 build script. `python-ci-
 It calls `Initialize-PythonAppDirectory -Empty` before staging, so stale output and allocation errors cannot
 hide in the test artifact.
 
-The requested Windows x64 lane runs the hub's shared stage-directory Pester fixture. Both Windows build lanes
-check out direct submodules only, to avoid the ANTfrastructure and DocumANTation recursion.
+The requested Windows x64 lane runs the hub's shared stage-directory Pester fixture. Its last job
+[installs the MSI and the MSIX](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/windows-installed-package-check.md)
+on a runner without the image and runs the self-test from each. Both Windows build lanes check out direct
+submodules only, to avoid the ANTfrastructure and DocumANTation recursion.
 
 `scripts/windows/Build-WindowsArm64.ps1` cross-builds the arm64 bundle and its zip, MSI and MSIX in the hub's
-`:winarm64` image. The `windows-11-arm` job starts the bundle and the unpacked zip. It runs the whole pytest
-suite twice: under the bundle's own arm64 `python.exe`, so the shipped package is what it tests, and under the
-free-threaded kit's `python3.Yt.exe` with the cp3XYt wheel.
+`:winarm64` image. The `windows-11-arm` job starts the bundle, the unpacked zip, the installed MSI and the
+installed MSIX. It runs the whole pytest suite twice: under the bundle's own arm64 `python.exe`, so the shipped
+package is what it tests, and under the free-threaded kit's `python3.Yt.exe` with the cp3XYt wheel.
 
 - `Stage-Arm64Tests.ps1` stages the tests, `pytest`, `pytest-timeout`, `requests`, coverage and the report
   plugins. They come offline from the image's wheel store `PYTHON_WHEELS`; PyPI is never asked. They are
@@ -165,8 +167,7 @@ free-threaded kit's `python3.Yt.exe` with the cp3XYt wheel.
   them. The wheel ships no `.py`, so the stage copies each compiled module's source beside its `.pyd` for the
   tool fingerprints. The import still takes the `.pyd`, which `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
 - The stage adds a manifest entry for x64's `bench/demo_pytest_benchmark.py`, but no `orchestrant` package
-  beside the tests. Static analysis and the Cython wheel stay on x64, and no package is installed on the
-  device.
+  beside the tests. Static analysis and the Cython wheel stay on x64.
 - `test-results-path: results/*` uploads the device's coverage, junit, html and md reports as the
   `-test-results` artifact. Without it they exist only in the job log, since the `-tests` artifact is uploaded
   before the device runs.

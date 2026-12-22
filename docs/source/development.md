@@ -6,7 +6,7 @@ this page holds the detail behind them.
 
 ## Packages and their texts
 
-CI starts every MSI, zip, deb, AppImage and tar.gz with `yolo-monitor --self-test`, named as
+CI starts every MSI, MSIX, zip, deb, AppImage and tar.gz with `yolo-monitor --self-test`, named as
 `self_test` in `packaging/app.json`. ONNX Runtime prints a notice with braces before the report, so
 the report must stay last, between a bare `{` line and a bare `}` line.
 

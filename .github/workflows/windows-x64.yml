@@ -55,3 +55,9 @@ jobs:
         run: |
           $env:PATH = "$env:ProgramFiles\7-Zip;$env:PATH"
           ./scripts/windows/Test-PackageLicenses.ps1 -PackageDirectory "$env:RUNNER_TEMP/orchestrant-packages" -Arch x64
+      # The build container cannot install an MSIX, and its own DLLs could hide one that the MSI lacks.
+      - name: Install the MSI and the MSIX, run the self-test from each, and remove them
+        shell: pwsh
+        run: |
+          ./third_party/ANTfrastructure/windows/scripts/build/Test-InstalledPackages.ps1 -Arch amd64 `
+            -Path "$env:RUNNER_TEMP/orchestrant-packages/dist/packages" -Command 'Assert-InstalledProgram . yolo-monitor.exe --self-test'

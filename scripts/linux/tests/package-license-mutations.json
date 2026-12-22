@@ -154,24 +154,24 @@
   {
     "id": "package-license.windows-zip",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "        Assert-PackageLicense -Path $artifacts.zip -Pattern \"*/$($entry.Key)\" -LicensePath $entry.Value -VerifierPath $verifier",
-    "replace": "        $null = $entry",
+    "find": "    Assert-PackageLicenses -Path $artifacts.zip -Pattern @($paths | ForEach-Object { \"*/$_\" }) -LicensePath $sources -VerifierPath $verifier",
+    "replace": "    $null = $artifacts",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built Windows ZIP must carry every text."
   },
   {
     "id": "package-license.windows-msix",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "        Assert-PackageLicense -Path $artifacts.msix -Pattern $entry.Key -LicensePath $entry.Value -VerifierPath $verifier",
-    "replace": "        $null = $entry",
+    "find": "    Assert-PackageLicenses -Path $artifacts.msix -Pattern $paths -LicensePath $sources -VerifierPath $verifier",
+    "replace": "    $null = $artifacts",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built MSIX must carry every text."
   },
   {
     "id": "package-license.windows-msi",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "        Assert-MsiPackageLicense -Path $artifacts.msi -FileName (Split-Path $entry.Key -Leaf) -LicensePath $entry.Value -VerifierPath $verifier",
-    "replace": "        $null = $entry",
+    "find": "    Assert-MsiPackageLicenses -Path $artifacts.msi -FileName @($paths | ForEach-Object { Split-Path $_ -Leaf }) -LicensePath $sources -VerifierPath $verifier",
+    "replace": "    $null = $artifacts",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built MSI must carry every text."
   },
