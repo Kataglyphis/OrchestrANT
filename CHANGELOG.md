@@ -3149,11 +3149,13 @@ on windows-11-arm), with the reports uploaded from the device.
   They were positional-or-keyword (ruff `PLR0917`); every call site already
   passed them by keyword except one internal `wx.CallAfter`.
 
+
 ### Security
 - `orchestrant/pipeline/capture/gstreamer.py` carries explicit, justified
   `# nosec B404`/`B603` markers on the gst-launch spawn instead of relying on
   bandit's result being discarded. Bandit is now part of the gate, so a NEW
   finding fails CI.
+
 
 ---
 
