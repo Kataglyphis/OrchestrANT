@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commands from `build_support/kataglyphis_wheel.py`, the hub's checked copy, which WebDavClient builds with too.
   The wheel has the same name and entries as before. The hub pin moves to the commit that has them.
 
+### 2026-12-22 — The DirectML test's MSI comes from the hub
+
+- `DirectMLRuntime.Tests.ps1` builds its MSI through ANTfrastructure's `WindowsMsiDatabase.Fixture.psm1`, which
+  AccelerANTgine's GPU package fixture uses too. The hub pin moves to `2a12891f`, the first commit that has it.
+
 ### 2026-12-22 — run-in-container.sh is the hub's template
 
 - `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
