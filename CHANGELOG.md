@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-23 — One check for the finished DirectML packages
+
+- `Test-DirectMLRuntime.ps1` lists each runtime file, the monitor, the models and the vendor marker once.
+  ANTfrastructure's `Assert-PackagePayload` compares the ZIP, the MSI and the MSIX with that list and refuses any other
+  ONNX Runtime DLL.
+
 ### 2026-12-23 — CI runs every script suite
 
 - The lint workflow runs all suites in `scripts/linux/tests` through ANTfrastructure's shared runner. Before, no pull
