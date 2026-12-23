@@ -1806,5 +1806,21 @@
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_ai_regression_verdicts.py",
     "why": "A scored lane that crashed over HTTP turns the weekly run red, whatever report it left."
+  },
+  {
+    "id": "packaging.hardening-gate",
+    "target": "scripts/linux/ci_packaging.sh",
+    "find": "  bash \"$(antfrastructure_path linux/scripts/06-packaging/verify-elf-hardening.sh)\" \\\n    --in \"${KATAGLYPHIS_REPO_ROOT}\"/dist/packages/*.{deb,tar.gz,AppImage} \\\n    -- 'site-packages/orchestrant/[!_]*.so:library:no-fortify'\n",
+    "replace": "  :\n",
+    "test": "bash scripts/linux/tests/test-ci-packaging.sh",
+    "why": "no lane may ship compiled modules that were not graded"
+  },
+  {
+    "id": "packaging.hardening-every-format",
+    "target": "scripts/linux/ci_packaging.sh",
+    "find": "if [[ -d \"${KATAGLYPHIS_REPO_ROOT}/dist/packages\" ]]; then",
+    "replace": "if [[ -f \"$(echo \"${KATAGLYPHIS_REPO_ROOT}\"/dist/packages/*.AppImage)\" ]]; then",
+    "test": "bash scripts/linux/tests/test-ci-packaging.sh",
+    "why": "a package format that was not built must fail the gate, not switch it off"
   }
 ]

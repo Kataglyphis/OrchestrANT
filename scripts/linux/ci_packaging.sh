@@ -19,5 +19,12 @@ python3 -I "${fetcher}" --lock "${KATAGLYPHIS_REPO_ROOT}/resources/models/models
 # A subshell, so the exec returns here: the hub's proof loads the cp314t modules, the next step runs them threaded.
 ( antfrastructure_exec "linux/scripts/02-toolchain/python/ci_packaging.sh" "$@" )
 
+# riscv64 ships wheels only. [!_] leaves out __init__ and the Rust module, for rustc builds in no stack protector.
+if [[ -d "${KATAGLYPHIS_REPO_ROOT}/dist/packages" ]]; then
+  bash "$(antfrastructure_path linux/scripts/06-packaging/verify-elf-hardening.sh)" \
+    --in "${KATAGLYPHIS_REPO_ROOT}"/dist/packages/*.{deb,tar.gz,AppImage} \
+    -- 'site-packages/orchestrant/[!_]*.so:library:no-fortify'
+fi
+
 # The tests on the installed cp3XYt wheel, named in pyproject.toml's [tool.antfrastructure.free-threaded-wheel-tests].
 antfrastructure_exec "linux/scripts/02-toolchain/python/test-free-threaded-wheel.sh" ${1:+--python-version "$1"}

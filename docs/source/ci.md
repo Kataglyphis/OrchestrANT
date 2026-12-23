@@ -125,6 +125,9 @@ What the wrappers keep locally:
   is on once every module is imported. The step skips where the driver builds no twin. Its knobs are
   `[tool.antfrastructure.free-threaded-wheel-tests]` in `pyproject.toml`. The Windows x64 build and the
   `windows-11-arm` stage (`wheel-tests-ft.cmd`) read them too.
+- `ci_packaging.sh` grades the finished DEB, tarball and AppImage with the hub's `verify-elf-hardening.sh`. Each
+  compiled module needs RELRO, BIND_NOW and a stack protector. `scripts/linux/tests/test-ci-packaging.sh` tests the
+  call.
 - `ci_packaging.sh` defaults `PYTHON_BUILD_COMPILER_CACHE` to `on` and `CC`/`CXX` to clang, so the packaging's
   C compiles go through sccache, under the
   [two-level standard](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/sccache-standard.md).

@@ -52,9 +52,14 @@ def use_clang(environ: MutableMapping[str, str] = os.environ) -> None:
 def optimisation_args(
     environ: Mapping[str, str] = os.environ,
 ) -> tuple[list[str], list[str]]:
-    """The extra compile and link arguments of a release extension."""
+    """The extra compile and link arguments of a release extension; on Linux hardened as by cmake/Hardening.cmake."""
     if sys.platform != "win32":
-        return ["-O3", "-flto", "-fvisibility=hidden"], ["-flto"]
+        compile_args, link_args = ["-O3", "-flto", "-fvisibility=hidden"], ["-flto"]
+        if sys.platform == "linux":
+            compile_args += ["-U_FORTIFY_SOURCE", "-D_FORTIFY_SOURCE=3"]
+            compile_args += ["-fstack-protector-strong", "-fstack-clash-protection"]
+            link_args += ["-Wl,-z,relro", "-Wl,-z,now"]
+        return compile_args, link_args
     compile_args = ["/O2", "/MD"]
     # In VS's x64_arm64 environment (an arm64 cross lane), clang-cl compiles for the host unless told the target.
     if environ.get("VSCMD_ARG_TGT_ARCH", "").lower() == "arm64":
