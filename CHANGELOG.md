@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 2026-12-23 — The container-guard test is one assertion
+### 2026-12-23 — CI runs every script suite
 
-- The test that the three lanes refuse a host run uses ANTfrastructure's `t_assert_container_only`. The guard itself is
-  tested there.
+- The lint workflow runs all suites in `scripts/linux/tests` through ANTfrastructure's shared runner. Before, no pull
+  request ran them: three ran in the nightly mutation lanes, and the test of the container guard only before a push.
+- That test uses ANTfrastructure's `t_assert_container_only`: it starts the three lanes on the host and wants each to
+  stop. The guard itself is tested there.
 
 ### 2026-12-22 — The Windows licence check looks at each text's place
 

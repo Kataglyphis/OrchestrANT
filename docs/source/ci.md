@@ -37,7 +37,7 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
 | `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
 | `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict (15 cyclomatic, 5 nesting, 80 lines per function: split a script, never raise a limit); a dispatch without `strict` only measures |
-| `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true` |
+| `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true`, then the script suites (`script-suites: true`) |
 | `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`); nightly and by hand |
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
