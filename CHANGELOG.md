@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-23 — The notice lists the new image's x86_64 libraries
+
+- The CI image of 23 December links libcamera and its libraries into GStreamer on x86_64 too, as it did on arm64. The
+  package check refused the built packages for 16 unlisted files. The notice is generated again from that run's package.
+
 ### 2026-12-23 — The compiled Python modules are hardened
 
 - The Linux modules are built with a stack protector, `-z now` and `_FORTIFY_SOURCE`, from ANTfrastructure's

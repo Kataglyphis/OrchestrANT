@@ -137,7 +137,7 @@ Python distributions
     windows-x64-directml-amd: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
     windows-x64-directml-nvidia: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
 - onnxruntime-dnnl==1.31.1 | MIT License | linux-x86_64
-    linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
+    linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt; runtime/lib/python3.15/site-packages/onnxruntime/licenses/oneDNN/LICENSE
 - onnxruntime-gpu==1.31.1 | MIT License | linux-aarch64-nvidia, linux-x86_64-nvidia
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
@@ -437,7 +437,7 @@ Native components outside site-packages
     source: https://github.com/libtom/libtommath
     files: runtime/DLLs/libtommath.dll
     license text: https://github.com/libtom/libtommath/blob/develop/LICENSE
-- libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia
+- libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://git.libcamera.org/libcamera/libcamera.git
     files: runtime/lib/libcamera*
     license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
@@ -445,43 +445,43 @@ Native components outside site-packages
     source: https://github.com/raspberrypi/libpisp
     files: runtime/lib/libpisp*
     license text: https://github.com/raspberrypi/libpisp/blob/main/LICENSE
-- libyaml | MIT | linux-aarch64, linux-aarch64-nvidia
+- libyaml | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://github.com/yaml/libyaml
     files: runtime/lib/libyaml*
     license text: https://github.com/yaml/libyaml/blob/master/License
-- elfutils (libdw, libelf) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia
+- elfutils (libdw, libelf) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://sourceware.org/elfutils/
     files: runtime/lib/libdw*; runtime/lib/libelf*
     license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- GnuTLS | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia
+- GnuTLS | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gnutls.org/
     files: runtime/lib/libgnutls*
     license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- Nettle (libnettle, libhogweed) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia
+- Nettle (libnettle, libhogweed) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.lysator.liu.se/~nisse/nettle/
     files: runtime/lib/libnettle*; runtime/lib/libhogweed*
     license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- GMP | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia
+- GMP | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gmplib.org/
     files: runtime/lib/libgmp*
     license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- libidn2 | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia
+- libidn2 | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gitlab.com/libidn/libidn2
     files: runtime/lib/libidn2*
     license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- libunistring | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia
+- libunistring | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.gnu.org/software/libunistring/
     files: runtime/lib/libunistring*
     license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- libtasn1 | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia
+- libtasn1 | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.gnu.org/software/libtasn1/
     files: runtime/lib/libtasn1*
     license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- p11-kit | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia
+- p11-kit | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://github.com/p11-glue/p11-kit
     files: runtime/lib/libp11-kit*
     license text: https://github.com/p11-glue/p11-kit/blob/master/COPYING
-- libglvnd (libGLdispatch, libGLESv2) | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64-amd, linux-x86_64-nvidia
+- libglvnd (libGLdispatch, libGLESv2) | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/glvnd/libglvnd
     files: runtime/lib/libGLdispatch*; runtime/lib/libGLESv2*; runtime/lib/libGLX*; runtime/lib/libEGL*; runtime/lib/libOpenGL*
     license text: https://gitlab.freedesktop.org/glvnd/libglvnd/-/blob/master/README.md
