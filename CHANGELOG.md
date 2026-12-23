@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-23 — The compiled Python modules are hardened
+
+- The Linux modules are built with a stack protector, `-z now` and `_FORTIFY_SOURCE`, from ANTfrastructure's
+  `kataglyphis_wheel.py`. The 64 modules of 0.0.32 have none of them. The modules grow by 0.4 %.
+- `ci_packaging.sh` runs ANTfrastructure's `verify-elf-hardening.sh` on the finished DEB, tarball and AppImage, so a
+  pull request that loses the hardening fails.
+
 ### 2026-12-23 — One check for the finished DirectML packages
 
 - `Test-DirectMLRuntime.ps1` lists each runtime file, the monitor, the models and the vendor marker once.
