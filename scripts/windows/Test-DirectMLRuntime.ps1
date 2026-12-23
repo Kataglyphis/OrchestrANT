@@ -32,25 +32,25 @@ function Assert-BundleOrtWheel {
     $null = Resolve-PythonOrtLicenses -Bundle $Bundle -WheelDir $WheelDir -RequiredProvider $providers -RequirePythonExtension -RequireDirectMl
 }
 Assert-BundleOrtWheel
-$names = @('onnxruntime.dll', 'onnxruntime_pybind11_state.pyd', 'DirectML.dll') + @($providers | ForEach-Object { "onnxruntime_providers_$_.dll" })
 $relative = 'runtime/Lib/site-packages/onnxruntime/capi'
-$msiRoot = @{ RootDirectoryId = 'INSTALLFOLDER'; RootDirectoryName = 'OrchestrANT DirectML' }
-$family = [string[]]@($names | Where-Object { $_ -clike '*.dll' })
-Assert-PackageOrtFamily -Path $Bundle -Directory $relative -Name $family
-$sources = [string[]]@($names | ForEach-Object {
-        $file = Get-Item -LiteralPath (Join-Path $ort $_) -ErrorAction Stop
-        if ($file.PSIsContainer -or $file.Length -le 0) { throw "Missing or empty runtime file: $_" }
-        $file.FullName
-    })
-function Get-CandidatePackage([string]$Extension) { Get-ChildItem -LiteralPath $PackageDirectory -Filter "orchestrant-directml-*-windows-x64.$Extension" -File }
-$zips = @(Get-CandidatePackage -Extension zip)
-$msis = @(Get-CandidatePackage -Extension msi)
-$msixes = @(Get-CandidatePackage -Extension msix)
-if ($zips.Count -ne 1 -or ($InventoryOnly -and ($msis.Count -or $msixes.Count)) -or
-    (-not $InventoryOnly -and ($msis.Count -ne 1 -or $msixes.Count -ne 1))) {
-    throw 'Expected one DirectML ZIP and, outside inventory mode, one MSI and one MSIX.'
+# Path in the bundle -> its proven file.
+$payload = @{}
+foreach ($name in @('onnxruntime.dll', 'onnxruntime_pybind11_state.pyd', 'DirectML.dll') + @($providers | ForEach-Object { "onnxruntime_providers_$_.dll" })) {
+    $file = Get-Item -LiteralPath (Join-Path $ort $name) -ErrorAction Stop
+    if ($file.PSIsContainer -or $file.Length -le 0) { throw "Missing or empty runtime file: $name" }
+    $payload["$relative/$name"] = $file.FullName
 }
-$prefix = [IO.Path]::GetFileNameWithoutExtension($zips[0].Name)
+Assert-PackageOrtFamily -Path $Bundle -Directory $relative -Name @($payload.Keys -clike '*.dll' | Split-Path -Leaf)
+function Get-CandidatePackage([string]$Extension, [int]$Count) {
+    $packages = @(Get-ChildItem -LiteralPath $PackageDirectory -Filter "orchestrant-directml-*-windows-x64.$Extension" -File)
+    if ($packages.Count -ne $Count) { throw 'Expected one DirectML ZIP and, outside inventory mode, one MSI and one MSIX.' }
+    return $packages
+}
+$installers = $InventoryOnly ? 0 : 1
+$zip = Get-CandidatePackage -Extension zip -Count 1
+$msi = Get-CandidatePackage -Extension msi -Count $installers
+$msix = Get-CandidatePackage -Extension msix -Count $installers
+$prefix = [IO.Path]::GetFileNameWithoutExtension($zip.Name)
 if ($prefix -cnotmatch '^orchestrant-directml-(amd|nvidia)-') { throw 'The candidate filename does not identify a supported GPU vendor.' }
 $expectedVendor = $Matches[1]
 $vendorMarker = Join-Path $Bundle 'share/orchestrant/directml-vendor.txt'
@@ -69,23 +69,13 @@ function Get-CompiledMonitor([string]$Directory) {
 }
 $monitor = Get-CompiledMonitor -Directory $monitorDir
 Assert-PackageBinary -Path $AppWheel -Member "orchestrant/yolo/$($monitor.Name)" -SourcePath $monitor.FullName
-$modelMembers = @($modelNames | ForEach-Object { "share/orchestrant/models/$_" })
-$members = [string[]]@(@($names | ForEach-Object { "$relative/$_" }) + "runtime/Lib/site-packages/orchestrant/yolo/$($monitor.Name)" + $modelMembers + 'share/orchestrant/directml-vendor.txt')
-$sources = [string[]]@($sources + $monitor.FullName + @($modelNames | ForEach-Object { Join-Path $modelDirectory $_ }) + $vendorMarker)
-$provenProviders = [string[]]@($providers | ForEach-Object { "onnxruntime_providers_$_.dll" })
-Assert-PackageOrtProviderSet -Path $zips[0].FullName -Directory "$prefix/$relative" -Expected $provenProviders -Label 'DirectML ZIP'
-Assert-PackageOrtFamily -Path $zips[0].FullName -Directory "$prefix/$relative" -Name $family
-Assert-PackageBinary -Path $zips[0].FullName -Member @($members | ForEach-Object { "$prefix/$_" }) -SourcePath $sources
+$payload["runtime/Lib/site-packages/orchestrant/yolo/$($monitor.Name)"] = $monitor.FullName
+$payload['share/orchestrant/directml-vendor.txt'] = $vendorMarker
+foreach ($name in $modelNames) { $payload["share/orchestrant/models/$name"] = Join-Path $modelDirectory $name }
+Assert-PackagePayload -Path $zip.FullName -Prefix "$prefix/" -File $payload
 if (-not $InventoryOnly) {
-    Assert-PackageOrtProviderSet -Path $msis[0].FullName -Directory $relative -Expected $provenProviders -Label 'DirectML MSI' @msiRoot
-    Assert-PackageOrtProviderSet -Path $msixes[0].FullName -Directory $relative -Expected $provenProviders -Label 'DirectML MSIX'
-    Assert-PackageOrtFamily -Path $msis[0].FullName -Directory $relative -Name $family @msiRoot
-    Assert-PackageOrtFamily -Path $msixes[0].FullName -Directory $relative -Name $family
-    $ids = [string[]]@($members | ForEach-Object {
-            Get-MsiInstalledFileId -Path $msis[0].FullName -RelativePath $_ @msiRoot
-        })
-    Assert-PackageBinary -Path $msis[0].FullName -Member $ids -SourcePath $sources
-    Assert-PackageBinary -Path $msixes[0].FullName -Member $members -SourcePath $sources
+    Assert-PackagePayload -Path $msi.FullName -MsiRoot 'INSTALLFOLDER' -MsiRootName 'OrchestrANT DirectML' -File $payload
+    Assert-PackagePayload -Path $msix.FullName -File $payload
 }
 Assert-BundleOrtWheel
 Assert-LockedDetectorModel

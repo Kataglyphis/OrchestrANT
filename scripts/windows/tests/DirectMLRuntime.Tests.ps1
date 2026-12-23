@@ -92,11 +92,23 @@ function Write-Msi {
         })
 }
 function Invoke-FullChecker { & $checker -Bundle $bundle -WheelDir $wheels -AppWheel $appWheel -PackageDirectory $packages }
-Invoke-TestSuite -ExpectedCount 23 -Body {
+Invoke-TestSuite -ExpectedCount 24 -Body {
     Describe 'DirectML finished runtime provenance' {
         It 'accepts a ZIP whose core, DirectML, bridge and Python extension match one wheel' {
             Write-Package
             Invoke-Checker
+        }
+        It 'wants one ZIP, and installers only outside inventory mode' {
+            Write-Package
+            Assert-Throws { Invoke-FullChecker } -MessagePattern 'Expected one DirectML ZIP'
+            foreach ($extension in 'msi', 'msix') {
+                $installer = Join-Path $packages "$stem.$extension"
+                [IO.File]::WriteAllText($installer, 'an installer')
+                try { Assert-Throws { Invoke-Checker } -MessagePattern 'Expected one DirectML ZIP' }
+                finally { Remove-Item -LiteralPath $installer }
+            }
+            Remove-Item -LiteralPath $zip
+            Assert-Throws { Invoke-Checker } -MessagePattern 'Expected one DirectML ZIP'
         }
         It 'rejects a modified runtime in the finished ZIP' {
             Write-Package -Wrong 'onnxruntime_providers_shared.dll'
@@ -136,7 +148,7 @@ Invoke-TestSuite -ExpectedCount 23 -Body {
         }
         It 'rejects an extra provider added only to the finished ZIP' {
             Write-Package -ExtraProvider
-            Assert-Throws { Invoke-Checker } -MessagePattern 'providers differ'
+            Assert-Throws { Invoke-Checker } -MessagePattern 'unexpected.*ORT family'
         }
         It 'rejects a changed DirectML runtime in the bundle' {
             Write-Package

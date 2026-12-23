@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-23 — One check for the finished DirectML packages
+
+- `Test-DirectMLRuntime.ps1` lists each runtime file, the monitor, the models and the vendor marker once.
+  ANTfrastructure's `Assert-PackagePayload` compares the ZIP, the MSI and the MSIX with that list and refuses any other
+  ONNX Runtime DLL.
+
+### 2026-12-23 — CI runs every script suite
+
+- The lint workflow runs all suites in `scripts/linux/tests` through ANTfrastructure's shared runner. Before, no pull
+  request ran them: three ran in the nightly mutation lanes, and the test of the container guard only before a push.
+- That test uses ANTfrastructure's `t_assert_container_only`: it starts the three lanes on the host and wants each to
+  stop. The guard itself is tested there.
+
 ### 2026-12-22 — The Windows licence check looks at each text's place
 
 - `Test-PackageLicenses.ps1` gives the hub's check one table of texts for the ZIP, the MSI and the MSIX. The MSI's texts
