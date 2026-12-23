@@ -10,23 +10,31 @@
   {
     "id": "package-license.notice",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "texts+=(\"THIRD-PARTY-NOTICES.txt=${repo}/packaging/THIRD-PARTY-NOTICES.txt\")",
-    "replace": ":",
+    "find": "  \"THIRD-PARTY-NOTICES.txt=${repo}/packaging/THIRD-PARTY-NOTICES.txt\")",
+    "replace": "  )",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "Every Linux package must ship the third-party notice."
   },
   {
     "id": "package-license.supplied",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "  texts+=(\"licenses/${supplied##*/}=${supplied}\")",
-    "replace": "  :",
+    "find": "\"licenses=${repo}/packaging/licenses\" ",
+    "replace": "",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "Texts for wheels that carry none must ship too."
   },
   {
+    "id": "package-license.supplied-native",
+    "target": "scripts/linux/check-package-licenses.sh",
+    "find": " \"licenses=${repo}/packaging/native-licenses\"",
+    "replace": "",
+    "test": "bash scripts/linux/tests/test-package-licenses.sh",
+    "why": "Texts for native libraries outside the wheels must ship too."
+  },
+  {
     "id": "package-license.deb",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "python3 \"$verifier\" \"${deb[0]}\" \"${deb_rules[@]}\"",
+    "find": "bash \"$verifier\" \"${deb[0]}\" \"${texts[@]/#/opt/orchestrant/}\" \"usr/share/icons/hicolor/256x256/apps/${logo}\"",
     "replace": ":",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "The installed Debian payload must carry every text."
@@ -34,7 +42,7 @@
   {
     "id": "package-license.tar",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "python3 \"$verifier\" \"${tarball[0]}\" \"${tar_rules[@]}\"",
+    "find": "bash \"$verifier\" \"${tarball[0]}\" \"${texts[@]/#/*/}\"",
     "replace": ":",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "The tarball must carry every text."
@@ -42,24 +50,24 @@
   {
     "id": "package-license.appimage",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "  bash \"$appimage_verifier\" \"${appimage[0]}\" \"$(uname -m)\" \"usr/lib/orchestrant/${text%%=*}\" \"${text#*=}\"",
-    "replace": "  :",
+    "find": "\"${texts[@]/#/usr/lib/orchestrant/}\" \"$logo\"",
+    "replace": "\"$logo\"",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "The AppImage must carry every text."
   },
   {
     "id": "package-license.deb-icon",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "deb_rules=(--require \"usr/share/icons/hicolor/256x256/apps/orchestrant.png=${repo}/images/logo.png\")",
-    "replace": "deb_rules=()",
+    "find": " \"usr/share/icons/hicolor/256x256/apps/${logo}\"",
+    "replace": "",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "The desktop icon must be the project logo."
   },
   {
     "id": "package-license.appimage-icon",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": "bash \"$appimage_verifier\" \"${appimage[0]}\" \"$(uname -m)\" \"orchestrant.png\" \"${repo}/images/logo.png\"",
-    "replace": ":",
+    "find": "\"${texts[@]/#/usr/lib/orchestrant/}\" \"$logo\"",
+    "replace": "\"${texts[@]/#/usr/lib/orchestrant/}\"",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "The AppImage icon must be the project logo."
   },
@@ -154,7 +162,7 @@
   {
     "id": "package-license.windows-zip",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "    Assert-PackageLicenses -Path $artifacts.zip -Pattern @($paths | ForEach-Object { \"*/$_\" }) -LicensePath $sources -VerifierPath $verifier",
+    "find": "    Assert-PackageLicenses -Path $artifacts.zip -Text $texts -Prefix '*/'",
     "replace": "    $null = $artifacts",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built Windows ZIP must carry every text."
@@ -162,15 +170,15 @@
   {
     "id": "package-license.windows-msix",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "    Assert-PackageLicenses -Path $artifacts.msix -Pattern $paths -LicensePath $sources -VerifierPath $verifier",
-    "replace": "    $null = $artifacts",
+    "find": "    Assert-PackageLicenses -Path $artifacts.msix -Text $texts\n",
+    "replace": "    $null = $artifacts\n",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built MSIX must carry every text."
   },
   {
     "id": "package-license.windows-msi",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "    Assert-MsiPackageLicenses -Path $artifacts.msi -FileName @($paths | ForEach-Object { Split-Path $_ -Leaf }) -LicensePath $sources -VerifierPath $verifier",
+    "find": "    Assert-PackageLicenses -Path $artifacts.msi -Text $texts -MsiRoot 'INSTALLFOLDER'",
     "replace": "    $null = $artifacts",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "The built MSI must carry every text."

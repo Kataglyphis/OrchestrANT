@@ -7,28 +7,15 @@ $root = Join-Path $fixture 'repo'
 $fixtureHub = Join-Path $fixture 'hub'
 $packages = New-FixtureDirectory -RelativePath 'packages[assets]'
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $root 'resources/models'), (Join-Path $root 'packaging/licenses'), (Join-Path $root 'packaging/native-licenses')
-Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1'
+Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1', 'windows/scripts/modules/WindowsMsiLicense.Common.psm1'
 Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
 Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py'
-$licenseModule = @'
-function Assert-PackageLicenses {
-    param($Path, [string[]]$Pattern, [string[]]$LicensePath, $VerifierPath)
-    if ($Pattern.Count -ne $LicensePath.Count) { throw 'fixture batch counts differ' }
-    [IO.File]::AppendAllText($env:ORCHESTRANT_BATCH_TRACE, "$([IO.Path]::GetExtension($Path))`n")
-    $rules = @()
-    for ($i = 0; $i -lt $Pattern.Count; $i++) { $rules += '--require', "$($Pattern[$i])=$($LicensePath[$i])" }
-    & python $VerifierPath $Path @rules
-    if ($LASTEXITCODE -ne 0) { throw 'fixture batch package check failed' }
-}
-function Assert-MsiPackageLicenses {
-    param($Path, [string[]]$FileName, [string[]]$LicensePath, $VerifierPath)
-    Assert-PackageLicenses -Path $Path -Pattern @($FileName | ForEach-Object { "*/$_" }) -LicensePath $LicensePath -VerifierPath $VerifierPath
-}
-Export-ModuleMember -Function Assert-PackageLicenses, Assert-MsiPackageLicenses
-'@
-$modulePath = Join-Path $fixtureHub 'windows/scripts/modules/WindowsMsiLicense.Common.psm1'
-$licenseModule | Set-Content -LiteralPath $modulePath -Encoding utf8
-$env:ORCHESTRANT_BATCH_TRACE = Join-Path $fixture 'batch-trace.txt'
+# A ZIP stands in for the MSI, so its table lookups return member names below the asked root folder.
+@'
+
+function Get-MsiInstalledFileId { param($Path, [string[]]$RelativePath, $RootDirectoryId) $RelativePath | ForEach-Object { "$RootDirectoryId/$_" } }
+function Get-MsiCabinetPattern { param($Path, [string[]]$FileId) $FileId }
+'@ | Add-Content -LiteralPath (Join-Path $fixtureHub 'windows/scripts/modules/WindowsMsiLicense.Common.psm1') -Encoding utf8
 $utf8 = [Text.UTF8Encoding]::new($false)
 $rows = foreach ($name in 'deim_dfine_n_coco.LICENSE', 'deim_dfine_n_coco.NOTICE') {
     $source = Join-Path $fixture $name
@@ -63,7 +50,7 @@ function New-FixtureArchive([string]$Format, [string]$Missing = '', [hashtable]$
     $target = Join-Path $packages "test-windows-x64.$Format"
     Reset-TestFile -Path $target
     $members = [ordered]@{}
-    $prefix = if ($Format -eq 'msix') { '' } else { 'fixture/' }
+    $prefix = @{ zip = 'fixture/'; msi = 'INSTALLFOLDER/'; msix = '' }[$Format]
     foreach ($entry in $baseMembers.GetEnumerator()) {
         if ($entry.Key -eq $Missing) { continue }
         $members["$prefix$($entry.Key)"] = $entry.Value
@@ -131,10 +118,7 @@ Invoke-TestSuite -ExpectedCount 18 -Body {
             New-FixtureArchive -Format zip
         }
         It 'accepts the restored fixture again' { Assert-Equal 0 (Invoke-PackageFixture) }
-        It 'uses one batch per format and rejects a changed supplied notice' {
-            Clear-Content -LiteralPath $env:ORCHESTRANT_BATCH_TRACE
-            Assert-Equal 0 (Invoke-PackageFixture)
-            Assert-Equal '.zip,.msix,.msi' ((Get-Content -LiteralPath $env:ORCHESTRANT_BATCH_TRACE) -join ',')
+        It 'rejects a changed supplied text' {
             New-FixtureArchive -Format msix -Replace @{ 'licenses/native-LICENSE' = $notice }
             Assert-True ((Invoke-PackageFixture) -ne 0)
             New-FixtureArchive -Format msix
