@@ -92,6 +92,20 @@ def feed(
     return pump
 
 
+def test_the_page_is_dark_in_the_themes_own_colours(
+    loop: asyncio.AbstractEventLoop,
+) -> None:
+    """The colours are read from the package's own data file, so a wheel must ship it."""
+    theme = fv._theme("dark")
+    assert theme.scaffold_bgcolor == theme.color_scheme.surface
+    assert theme.text_theme.body_medium.color == theme.color_scheme.on_surface
+    drawn = session(loop)
+    names = {name for _, series, _, _ in fv.TRENDS for name in series}
+    assert set(drawn.lines) == names
+    for color in fv.SERIES_COLORS:
+        assert getattr(theme.color_scheme, color.lower()), color
+
+
 def test_a_trend_spans_the_chart_and_clamps_to_it() -> None:
     """Oldest at x=0, newest at the right edge; values above `top` sit on the top edge."""
     width, height = fv.CHART_SIZE

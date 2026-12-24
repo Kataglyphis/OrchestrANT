@@ -138,6 +138,11 @@ The packages have no Flet. They ship the `app` extra, so `yolo-monitor --ui auto
 window there until the hub bundles a Flet desktop client offline. `flet_desktop` would otherwise fetch
 one from GitHub on first start.
 
+Both Flet viewers wear the family's kataglyphis-theme. Their colours are one data file,
+`orchestrant/pipeline/ui/kataglyphis-theme.json`, because the benchmark viewer runs without the package's
+dependencies and cannot import it. `tests/unit/frontend/test_kataglyphis_theme.py` holds the file to the hub's `brand.css`:
+when the hub's colours move, change the file with the submodule pin.
+
 The viewer's Flet is pinned exactly in three places: the `frontend` extra, `uv.lock` and the viewer job
 of `benchmarks.yml`. `tests/unit/frontend/test_viewer_job.py` fails when the job's pin is not the lock's.
 The desktop client Flet downloads is the pinned release's, so a bump moves all three together. `flet-web`

@@ -11,10 +11,12 @@ from typing import Any
 
 import flet as ft
 
+from .kataglyphis_theme import SQUARE
+
 
 MUTED = ft.Colors.ON_SURFACE_VARIANT
-GOOD = ft.Colors.GREEN
-WARN = ft.Colors.ORANGE
+GOOD = ft.Colors.PRIMARY
+WARN = ft.Colors.SECONDARY
 BAD = ft.Colors.ERROR
 MONO = "monospace"
 
@@ -73,7 +75,8 @@ def card(*children: ft.Control | None) -> ft.Container:
         content=ft.Column([c for c in children if c is not None], spacing=10),
         padding=ft.Padding.symmetric(vertical=16, horizontal=20),
         border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
-        border_radius=ft.BorderRadius.all(10),
+        border_radius=SQUARE,
+        bgcolor=ft.Colors.SURFACE_CONTAINER_LOW,
     )
 
 

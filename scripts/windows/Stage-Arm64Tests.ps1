@@ -31,6 +31,7 @@ Copy-Item -Path (Join-Path $RepoRoot ".github/workflows/*.yml") -Destination $wo
 Copy-Item -LiteralPath (Join-Path $RepoRoot "uv.lock") -Destination $out
 # Loaded by file path: test_benchmark_data.py's two modules and test_ort_profile.py's selector have no __init__.py beside them to shadow the installed package; the detector suites read the hub's fetcher and comparator and the model lock; test_stream_lines_contract.py reads the hub's three answer contracts, test_cpus.py its usable-CPU cases, the tool-call tests its tool-call contract; test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte.
 & (Join-Path $PSScriptRoot "Copy-RelativeFile.ps1") -From $RepoRoot -To $out -RelativePath "orchestrant/documents/extract.py", "orchestrant/benchmark/speed_summary.py", "orchestrant/benchmark/answers.py", "orchestrant/yolo/providers.py",
+	"orchestrant/pipeline/ui/kataglyphis-theme.json", "third_party/ANTfrastructure/shared/web/css/brand.css",
 	"third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py", "third_party/ANTfrastructure/shared/python/compare_detector_parity.py", "resources/models/models.lock",
 	"third_party/ANTfrastructure/shared/contracts/openai-stream-lines.json", "third_party/ANTfrastructure/shared/contracts/openai-chat-answers.json",
 	"third_party/ANTfrastructure/shared/contracts/think-split.json", "third_party/ANTfrastructure/shared/contracts/usable-cpus.json",
