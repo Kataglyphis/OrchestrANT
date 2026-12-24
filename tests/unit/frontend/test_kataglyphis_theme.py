@@ -12,7 +12,7 @@ ft = pytest.importorskip("flet")
 
 from frontend.frontend import benchmarks as page  # noqa: E402
 from frontend.frontend import kataglyphis_theme, widgets  # noqa: E402
-from tests.unit.frontend.test_view import speed_run, walk  # noqa: E402
+from .test_view import speed_run, walk  # noqa: E402
 
 BRAND = (
     Path(__file__).resolve().parents[3]
