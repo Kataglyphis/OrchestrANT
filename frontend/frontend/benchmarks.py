@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 import flet as ft
 
 from . import benchmark_data, lab_data
+from .kataglyphis_theme import SQUARE, theme
 from .lab_cards import contract_card, lab_card, runtime_card
 from .widgets import (
     BAD,
@@ -36,8 +37,6 @@ MANIFEST_ENV = "ORCHESTRANT_BENCHMARK_MANIFEST"
 # frontend/frontend/benchmarks.py -> the repository root.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TITLE = "LLM Benchmark Viewer"
-# ANThology's default seed, so the viewer reads as one of the family's Flutter apps.
-SEED = ft.Colors.GREEN_ACCENT
 
 # (title, metric, unit, digits) per bar chart.
 CHARTS = [
@@ -268,7 +267,9 @@ def _bar(name: str, value: float, top: float, unit: str) -> ft.Row:
                 value=max(0.0, value / top),
                 expand=True,
                 bar_height=14,
-                border_radius=ft.BorderRadius.all(4),
+                border_radius=SQUARE,
+                # A tinted track is too faint to show how far the bar could go.
+                bgcolor=ft.Colors.with_opacity(0.4, ft.Colors.OUTLINE),
             ),
             ft.Container(content=text(f"{value} {unit}"), width=100),
         ],
@@ -454,7 +455,7 @@ def _header(page: ft.Page, subtitle: str) -> ft.Row:
     return ft.Row(
         [
             ft.Column(
-                [heading(TITLE, size=28), text(subtitle, color=MUTED)],
+                [heading(TITLE, size=36), text(subtitle, color=MUTED)],
                 spacing=2,
                 tight=True,
             ),
@@ -469,8 +470,8 @@ def _header(page: ft.Page, subtitle: str) -> ft.Row:
 def main(page: ft.Page) -> None:
     """One session: read the manifest once, lay the page out, redraw the drill-down on clicks."""
     page.title = TITLE
-    page.theme = ft.Theme(color_scheme_seed=SEED)
-    page.dark_theme = ft.Theme(color_scheme_seed=SEED)
+    page.theme = theme("light")
+    page.dark_theme = theme("dark")
     page.scroll = ft.ScrollMode.AUTO
     page.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
     page.padding = 24

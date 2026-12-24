@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-24 — The two Flet viewers wear the kataglyphis-theme
+
+- The benchmark viewer and the camera viewer take the brand's colours, as the family's websites, slides and apps do:
+  square panels, no copied green. Good, warning and failed are the theme's own colours, which read on a light page too.
+- Both read `orchestrant/pipeline/ui/kataglyphis-theme.json`. A test holds it to the hub's `brand.css`.
+
 ### 2026-12-23 — The notice lists the new image's x86_64 libraries
 
 - The CI image of 23 December links libcamera and its libraries into GStreamer on x86_64 too, as it did on arm64. The

@@ -8,11 +8,13 @@ Controls change only on Flet's event loop, which every session shares.
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
 from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass
+from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 import cv2
@@ -97,7 +99,9 @@ TRENDS = (
     ),
     ("System", ("cpu", "ram", "gpu"), ("CPU %", "RAM %", "GPU %"), 100.0),
 )
-SERIES_COLORS = ("PRIMARY", "TERTIARY", "ORANGE")
+SERIES_COLORS = ("PRIMARY", "TERTIARY", "SECONDARY")
+# The kataglyphis-theme's roles; the benchmark viewer reads the same file.
+COLORS = "kataglyphis-theme.json"
 
 
 def require_flet() -> Any:  # noqa: ANN401 - the flet module, or ImportError
@@ -272,6 +276,22 @@ class _Session:
             self.closed.set()
 
 
+def _theme(brightness: str) -> Any:  # noqa: ANN401 - a flet.Theme
+    flet = require_flet()
+    colors = json.loads(
+        files("orchestrant.pipeline.ui").joinpath(COLORS).read_text(encoding="utf-8")
+    )[brightness]
+    return flet.Theme(
+        font_family="Roboto",
+        color_scheme=flet.ColorScheme(**colors),
+        # Flet takes neither from the scheme.
+        scaffold_bgcolor=colors["surface"],
+        text_theme=flet.TextTheme(
+            body_medium=flet.TextStyle(color=colors["on_surface"])
+        ),
+    )
+
+
 def _panel(heading: str, rows: list[Any]) -> Any:  # noqa: ANN401 - a flet control
     flet = require_flet()
     return flet.Container(
@@ -281,7 +301,7 @@ def _panel(heading: str, rows: list[Any]) -> Any:  # noqa: ANN401 - a flet contr
         ),
         padding=flet.Padding.all(10),
         border=flet.Border.all(1, flet.Colors.OUTLINE_VARIANT),
-        border_radius=flet.BorderRadius.all(8),
+        bgcolor=flet.Colors.SURFACE_CONTAINER_LOW,
     )
 
 
@@ -416,8 +436,7 @@ class FletViewer:
     def _main(self, page: Any) -> None:  # noqa: ANN401 - a flet.Page
         flet = require_flet()
         page.title = self.title
-        page.theme = flet.Theme(color_scheme_seed=flet.Colors.GREEN_ACCENT)
-        page.dark_theme = flet.Theme(color_scheme_seed=flet.Colors.GREEN_ACCENT)
+        page.dark_theme = _theme("dark")
         page.theme_mode = flet.ThemeMode.DARK
         page.padding = 12
         session = _Session(page)
