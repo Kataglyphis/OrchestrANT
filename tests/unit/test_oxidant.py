@@ -474,17 +474,32 @@ def test_only_a_package_must_carry_the_module(
     assert (engines.package_fault(fallback) is not None) is faulty
 
 
-@pytest.mark.parametrize("staged", [True, False], ids=["staged", "missing"])
+@pytest.mark.parametrize(
+    ("manifest", "text", "staged"),
+    [
+        ('{"packages": [{"files": [{"path": "tract/LICENSE"}]}]}', True, True),
+        ('{"packages": [{"files": [{"path": "tract/LICENSE"}]}]}', False, False),
+        ('{"packages": []}', True, False),
+        ("{}", True, False),
+        (None, True, False),
+    ],
+    ids=["staged", "no_text", "no_crate", "no_list", "no_manifest"],
+)
 def test_a_package_with_the_module_must_carry_its_crate_notices(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    manifest: str | None,
+    text: bool,  # noqa: FBT001
     staged: bool,  # noqa: FBT001
 ) -> None:
-    """The self-test fails for a module without the manifest that setup.py stages beside it."""
+    """The self-test fails for a module without its manifest, or without a text that the manifest names."""
     module = tmp_path / "_oxidant.pyd"
-    if staged:
-        (tmp_path / "_oxidant_licenses").mkdir()
-        (tmp_path / "_oxidant_licenses/manifest.json").write_text("{}")
+    notices = tmp_path / "_oxidant_licenses"
+    (notices / "tract").mkdir(parents=True)
+    if manifest is not None:
+        (notices / "manifest.json").write_text(manifest)
+    if text:
+        (notices / "tract/LICENSE").write_text("MIT")
     spec = importlib.machinery.ModuleSpec(
         "orchestrant._oxidant", None, origin=str(module)
     )

@@ -1926,5 +1926,37 @@
     "replace": "return None",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
     "why": "The packages' self-test fails for a module without crate notices."
+  },
+  {
+    "id": "yolo.package-on-tract-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "package_backend_fault(engine.get(\"fallback_reason\"))",
+    "replace": "package_backend_fault(None)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "why": "A package whose Rust engine fell back to tract fails its self-test."
+  },
+  {
+    "id": "yolo.checkout-on-tract-refused",
+    "target": "orchestrant/engines.py",
+    "find": "    if fallback_reason is None or packaged_data_dir() is None:\n",
+    "replace": "    if fallback_reason is None:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "why": "A checkout may still run on tract."
+  },
+  {
+    "id": "crates.self-test-reads-manifest-only",
+    "target": "orchestrant/engines.py",
+    "find": "return bool(texts) and all(text.is_file() for text in texts)",
+    "replace": "return bool(texts)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The packages' self-test fails for a crate text that is gone."
+  },
+  {
+    "id": "crates.macos-source-build-refused",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "    if sys.platform not in PUBLISHED_SYSTEMS:\n",
+    "replace": "    if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A build from source on macOS goes on without the stager, which refuses that system."
   }
 ]

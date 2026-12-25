@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import re
 import shutil
 import subprocess
@@ -19,6 +20,8 @@ OXIDANT = "third_party/OxidANT"
 STAGER = (
     "third_party/ANTfrastructure/linux/scripts/06-packaging/stage-cargo-licenses.py"
 )
+# The systems the hub's stager runs on, and the only ones a lane publishes a wheel for.
+PUBLISHED_SYSTEMS = ("linux", "win32")
 # The CPython tag of an extension: .cpython-315t-x86_64-linux-gnu.so or .cp315t-win_amd64.pyd.
 ABI_TAG = re.compile(r"\.(?:cpython-|cp)(\d+t?)-[^.]+\.(?:so|pyd)$")
 
@@ -100,6 +103,11 @@ def stage_notices(package: Path, target: str | None, root: Path | None = None) -
     output = package.resolve() / NOTICES_DIR
     if output.exists():
         shutil.rmtree(output)
+    if sys.platform not in PUBLISHED_SYSTEMS:
+        logging.getLogger(__name__).warning(
+            "This wheel has no notices of its Rust crates: do not publish it."
+        )
+        return
     with tempfile.TemporaryDirectory() as work:
         inputs = {
             "metadata": crate_metadata(root, target),

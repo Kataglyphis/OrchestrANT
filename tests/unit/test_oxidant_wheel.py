@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import runpy
 import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -113,6 +114,32 @@ def test_the_module_never_builds_without_its_crate_notices(
     assert cargo[-1] == "aarch64-unknown-linux-gnu"
     assert stager[1] == str(ROOT / rules["STAGER"])
     assert not stale.exists()
+
+
+def test_a_source_build_on_another_system_goes_on_without_the_notices(
+    rules: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The hub's stager refuses macOS, where pip builds this package for its own machine alone."""
+
+    def run(*_command: object, **_options: object) -> None:
+        pytest.fail("nothing is staged on macOS")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(sys, "platform", "darwin")
+    rules["stage_notices"](tmp_path, "aarch64-apple-darwin", ROOT)
+    assert "do not publish it" in caplog.text
+
+
+def test_no_lane_runs_where_a_wheel_gets_no_notices() -> None:
+    """A macOS lane needs a stager that runs there before it may publish a wheel."""
+    lanes = sorted((ROOT / ".github").rglob("*.yml"))
+    assert lanes
+    assert [
+        lane.name for lane in lanes if "macos" in lane.read_text("utf-8").lower()
+    ] == []
 
 
 def test_setup_stages_the_notices_beside_each_module_it_builds() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import sysconfig
 from pathlib import Path
@@ -25,7 +26,7 @@ NO_BRIDGE_IN_PACKAGE = (
 )
 
 NO_NOTICES_IN_PACKAGE = (
-    "this package has orchestrant._oxidant without orchestrant/_oxidant_licenses, "
+    "this package has orchestrant._oxidant without all files of orchestrant/_oxidant_licenses, "
     "the notices of the Rust crates in it"
 )
 
@@ -43,16 +44,19 @@ def resolve_engine(name: str) -> tuple[str, str | None]:
 
 
 def notices_beside_bridge() -> bool:
-    """Whether the module has the notices of its crates beside it; true without a module."""
+    """Whether the module has every notice that the manifest beside it names; true without a module."""
     spec = importlib.util.find_spec("orchestrant._oxidant")
     if spec is None or spec.origin is None:
         return True
-    return (
-        Path(spec.origin)
-        .with_name("_oxidant_licenses")
-        .joinpath("manifest.json")
-        .is_file()
-    )
+    notices = Path(spec.origin).with_name("_oxidant_licenses")
+    try:
+        crates = json.loads((notices / "manifest.json").read_text(encoding="utf-8"))[
+            "packages"
+        ]
+        texts = [notices / file["path"] for crate in crates for file in crate["files"]]
+    except (OSError, ValueError, KeyError):
+        return False
+    return bool(texts) and all(text.is_file() for text in texts)
 
 
 def package_fault(fallback: str | None) -> str | None:
@@ -63,6 +67,13 @@ def package_fault(fallback: str | None) -> str | None:
         return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE
     # The arm64 cross lane builds no module (setup.py), so its package runs Python by design.
     return None if sysconfig.get_platform() == "win-arm64" else NO_BRIDGE_IN_PACKAGE
+
+
+def package_backend_fault(fallback_reason: str | None) -> str | None:
+    """What is wrong with a package whose Rust engine fell back from ONNX Runtime to tract; None outside a package."""
+    if fallback_reason is None or packaged_data_dir() is None:
+        return None
+    return f"this package's Rust engine cannot use ONNX Runtime and fell back to tract: {fallback_reason}"
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

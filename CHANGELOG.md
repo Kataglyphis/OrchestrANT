@@ -11,14 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in
   `orchestrant/_oxidant_licenses`, about 180 crates and 2 MB. Before, no package named them.
-- A crate without a licence text fails the wheel's build. A package without the texts fails its self-test and the licence
-  checks.
+- A crate without a licence text fails the wheel's build. A package that lacks one of the texts fails its self-test and
+  the licence checks.
+- A build from source on macOS goes on without the texts and says so. No lane publishes a macOS wheel.
 
 ### 2026-12-25 — A wheel holds only libraries that its tag names
 
 - The `py3-none-any` wheel held the x86_64 `orchestrant._oxidant` of the Linux test run, and the x64 cp315t wheel held the
   cp315 one, which it cannot load. `setup.py` now drops both. The cp315 wheel and the packages keep theirs.
-- The free-threaded Linux x64 wheel therefore has no Rust engine and says so. It ran Python's engine before, too.
+- A released Linux cp315t wheel keeps its own Rust engine, because a release tests both Pythons first. The x64 one of a
+  push or pull request run has none, as that run tests only the pinned Python.
 
 ### 2026-12-25 — The Windows x64 packages carry the Rust engine
 
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `native/` nor OxidANT, so every Windows x64 package ran the slower Python engine and nothing failed.
 - A package without `orchestrant._oxidant`, or with one that does not load, now fails `yolo-monitor --self-test`. A
   checkout still runs Python's engine, and so does the Windows arm64 package, whose cross lane builds no module.
+- A package whose Rust engine cannot use ONNX Runtime and falls back to tract fails its self-test, too.
 - The monitor's start log says why Python's engine runs. Before, only the self-test did.
 
 ### 2026-12-25 — The benchmark's load comes from the hub

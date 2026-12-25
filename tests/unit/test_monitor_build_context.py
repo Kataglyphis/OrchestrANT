@@ -6,6 +6,7 @@ import argparse
 import json
 from collections import deque
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -15,10 +16,13 @@ import pytest
 pytest.importorskip("cv2", reason="OpenCV has no free-threaded wheel")
 pytest.importorskip("onnxruntime", reason="the chain ONNX Runtime is GIL-only")
 
-from orchestrant import oxidant
+from orchestrant import engines, oxidant
 from orchestrant.yolo import monitor, self_test, startup
 from orchestrant.yolo.core import detector
 
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 _started: list[_Monitor] = []
 
@@ -202,6 +206,56 @@ def test_the_self_test_fails_when_the_rust_engine_does_not_load(
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is False
     assert "DLL load failed" in report["error"]
+
+
+@pytest.mark.parametrize(
+    ("packaged", "reason", "code"),
+    [(True, "no libonnxruntime", 1), (True, None, 0), (False, "no libonnxruntime", 0)],
+    ids=["package_on_tract", "package_on_ort", "checkout_on_tract"],
+)
+def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
+    wired: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    packaged: bool,  # noqa: FBT001
+    reason: str | None,
+    code: int,
+) -> None:
+    """Tract calls itself cpu as ONNX Runtime does, so only the reason of the fallback shows a broken package."""
+    rust = SimpleNamespace(
+        input_size=(640, 640),
+        describe=lambda: {
+            "engine": "oxidant",
+            "backend": "tract" if reason else "ort",
+            "execution_provider": "cpu",
+            "fallback_reason": reason,
+        },
+        detect=lambda _frame, **_options: SimpleNamespace(
+            detections=[], outputs=[], inference_ms=1.0
+        ),
+    )
+    wired.setattr(self_test, "detector_for", lambda _args, _model: rust)
+    wired.setattr(self_test, "package_fault", lambda _fallback: None)
+    wired.setattr(self_test.plugin_ep, "probe", lambda _ort: None)
+    wired.setattr(engines, "packaged_data_dir", lambda: tmp_path if packaged else None)
+    args = argparse.Namespace(
+        model=__file__,
+        device="auto",
+        engine="oxidant",
+        gpu=0,
+        self_test_image=None,
+        height=8,
+        width=8,
+        conf=0.5,
+        describe=None,
+    )
+    assert monitor.run_self_test(args) == code
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] is (code == 0)
+    if code:
+        assert str(reason) in report["error"]
+    else:
+        assert report["fallback_reason"] == reason
 
 
 @pytest.mark.parametrize("fallback", [None, "no module"])

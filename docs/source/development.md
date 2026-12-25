@@ -13,7 +13,8 @@ the report must stay last, between a bare `{` line and a bare `}` line.
 A package whose wheel lacks `orchestrant._oxidant` fails that self-test (`package_fault` in
 `orchestrant/engines.py`). `setup.py` leaves the module out without an error where it finds no
 OxidANT or no cargo, and `--engine auto` would then run the slower Python engine. A checkout and a
-plain venv are not packages and keep running Python's engine. The Windows arm64 package is the one
+plain venv are not packages and keep running Python's engine. A package also fails when OxidANT cannot
+use ONNX Runtime and falls back to tract; no package is meant to run on tract. The Windows arm64 package is the one
 exception, because its cross lane builds no module. `test_thread_safety.py` asks the same of the
 free-threaded Windows x64 wheel, which no package holds.
 
@@ -25,7 +26,8 @@ The same file puts the licence texts of the module's Rust crates beside it, in
 `orchestrant/_oxidant_licenses`, with the hub's `stage-cargo-licenses.py` and OxidANT's
 `third_party/OxidANT/packaging/cargo-license-policy.json`. A crate that has no text fails the build: add its row to OxidANT's
 policy. The self-test and `third_party_notices.py check` fail for a package that holds the module without
-them. `packaging/THIRD-PARTY-NOTICES.txt` does not repeat the crates.
+one of them. The stager runs on Linux and Windows only, so a build from source on macOS warns and goes on
+without the texts; a test keeps macOS out of the lanes. `packaging/THIRD-PARTY-NOTICES.txt` does not repeat the crates.
 
 The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
 riscv64 git `opencv-python` (4.13) on win32.

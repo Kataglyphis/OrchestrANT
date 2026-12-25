@@ -107,9 +107,9 @@
   - No real release round has built packages with the notices of the Rust crates yet. Done when `check-package-licenses.sh`
     and `Test-PackageLicenses.ps1` pass on one.
   - The Windows x64 packages carry the module once the hub pin has `BinaryWheelSource`. A green `windows-x64.yml` whose
-    self-tests say `"engine": "oxidant"` proves it.
+    self-tests say `"engine": "oxidant"` and `"backend": "ort"` proves it.
   - Linux carries the module because the test sync leaves it in the tree. A cp315t wheel has none where no test leg
-    built that one, as on x64. Done when the Linux lane builds its binary wheels from the checkout, which needs the
+    built that one, as in an x64 push or pull request run; a release runs both legs. Done when the Linux lane builds its binary wheels from the checkout, which needs the
     twin of `BinaryWheelSource` in the hub's `ci_packaging.sh`, and the sdist leaves the library out.
   - The GPU devices (`cuda`, `migraphx`, `directml`) have run on no card through the Rust engine; `xnnpack` and
     `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
