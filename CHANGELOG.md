@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — A card without a CUDA kernel is named again
+
+- CUDA's plugin leaves the name `cudaErrorNoKernelImageForDevice` out of its error, and `yolo/cuda_probe.py` looked for
+  nothing else. So `auto` stayed on such a card instead of taking the CPU. The texts now come from the hub's
+  `ort_plugin_eps.lacks_cuda_kernel`.
+
 ### 2026-12-25 — GPU packages ship with a receipt from the owner's machine
 
 - A release took every GPU package that started on a runner without a GPU. It now ships one only with two receipts for

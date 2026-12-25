@@ -9,9 +9,15 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import onnxruntime as ort
 
+from orchestrant.hub import hub_module
+
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    import ort_plugin_eps as eps
+else:
+    eps = hub_module("ort_plugin_eps")
 
 
 # A single float Relu: ONNX Runtime's own CUDA code, not a vendor library with its own kernels.
@@ -19,7 +25,6 @@ ONE_KERNEL = bytes.fromhex(
     "08083a330a0c0a0178120179220452656c751201705a0f0a0178120a0a08080112040a020801"
     "620f0a0179120a0a08080112040a0208014202100d"
 )
-NO_KERNEL = "cudaErrorNoKernelImageForDevice"
 ORT_LOG_FATAL = 4
 
 
@@ -68,7 +73,7 @@ def require_kernel(gpu: int) -> None:
         run_one_kernel([("CUDAExecutionProvider", {"device_id": gpu})])
     # ONNX Runtime's Fail and its siblings share no base class but Exception.
     except Exception as exc:
-        if NO_KERNEL not in str(exc):
+        if not eps.lacks_cuda_kernel(str(exc)):
             return
     else:
         return
