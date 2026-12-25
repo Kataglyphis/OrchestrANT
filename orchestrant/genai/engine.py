@@ -124,6 +124,9 @@ def option_problem(options: GenerationOptions) -> str:
         or not 0 <= seed < SEED_LIMIT
     ):
         return f"seed {seed!r} is not an integer from 0 to {SEED_LIMIT - 1}"
+    # GenAI holds it in an int32; a greedy run never passes it on.
+    if options.temperature > 0 and not -(2**31) <= options.top_k < 2**31:
+        return f"top_k {options.top_k} is out of GenAI's 32-bit range"
     if any(not isinstance(s, str) or not s or "\0" in s for s in options.stop):
         return "every stop entry must be a non-empty string without a NUL byte"
     return schema_problem(options.json_schema)
@@ -171,7 +174,6 @@ REFUSED_VALUE = re.compile(
     r"|top_k \(\d+\) must be less than or equal to vocab_size"
     r"|max_length \(\d+\) cannot be greater than model context_length"
     r"|search max_length is 0"
-    r"|num_beams \(\d+\) must be in "
 )
 
 
@@ -336,13 +338,16 @@ class GenaiEngine:
             start = time.perf_counter()
             template = self._template(messages)
             prompt = native(lambda: self._tokenizer.encode(template))
-            self._check_context(len(prompt), options.max_new_tokens)
+            self._check_prompt(len(prompt), options.max_new_tokens)
             generator = self._generator(prompt, options)
             result = GenerationResult(prompt_tokens=len(prompt))
             run = Run(generator, StopScan(options.stop), on_text, cancel)
             return self._decode(run, result, start)
 
-    def _check_context(self, prompt_tokens: int, budget: int) -> None:
+    def _check_prompt(self, prompt_tokens: int, budget: int) -> None:
+        if not prompt_tokens:
+            msg = "the chat template makes no token of these messages"
+            raise GenaiError(msg, kind="invalid_options")
         if self._context and prompt_tokens + budget > self._context:
             msg = (
                 f"{prompt_tokens} prompt tokens plus max_new_tokens {budget} "

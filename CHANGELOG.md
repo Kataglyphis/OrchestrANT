@@ -43,7 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now says so and runs the Python engine. The chat ended there with exit 2.
 - A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
   PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python. A value that
-  GenAI refuses, such as `top_p` 7, is a 400 on both engines too.
+  GenAI refuses, such as `top_p` 7, is a 400 on both engines too. So are a sampled `top_k` that no 32-bit number holds
+  and, on the Python engine, messages that the chat template turns into nothing.
 - Out of memory or a lost device is a 500 `generation_failed` on both engines. The Python engine blamed the request when
   that happened before the first token. GenAI's out-of-memory text names `max_length`, so the benchmark lab would have
   taken the 400 for the model's limit.

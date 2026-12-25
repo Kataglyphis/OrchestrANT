@@ -38,8 +38,8 @@ the budget ran out, and `cancelled` after `cancel()` or the caller's own `cancel
 ends the run after its current token; `generate(..., cancel=event)` ends only that run, so one
 caller's cancel never reaches the next one. One generation runs at a time and concurrent callers
 wait. Each failure raises `GenaiError` with its `kind`. A bad request is `invalid_options`,
-`context_length_exceeded` (prompt plus budget over `context_length`), `json_schema_unsupported` (no
-llguidance, as on Windows) or `chat_template_failed`. The rest are `generation_failed`,
+`context_length_exceeded` (prompt plus budget over `context_length`), `json_schema_unsupported` (a
+GenAI built without llguidance) or `chat_template_failed`. The rest are `generation_failed`,
 `model_load_failed`, `provider_unavailable` and `library_unavailable`. `prompt_tokens(messages)`,
 `context_tokens` and `control_tokens` let a caller fit a prompt and fence its data.
 
@@ -132,8 +132,8 @@ Every report carries `language` and `language_source` (`requested`; `detected` b
 `truncated: true`: the summary covers the head only, and no chunking stitches a long document together.
 An answer that hits its budget is `answer_truncated`, a malformed one `invalid_answer`, a cancelled one
 `cancelled`; none becomes a value. `--input` reads text, Office and PDF files through the
-[extractor](#the-nas-document-ai). On Windows GenAI has no guidance (hub LAI-H2), so every task answers
-`json_schema_unsupported` there.
+[extractor](#the-nas-document-ai). With a GenAI built without llguidance every task answers
+`json_schema_unsupported`.
 
 Nothing checks that a label fits, a summary is faithful or a translation is right.
 

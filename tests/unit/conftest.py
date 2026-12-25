@@ -41,7 +41,8 @@ def bridge() -> Any:  # noqa: ANN401
             "invalid_options",
         ),
         ("search max_length is 0", "invalid_options"),
-        ("num_beams (0) must be in [1, 32]", "invalid_options"),
+        # Only the model's own genai_config.json sets it.
+        ("num_beams (0) must be in [1, 32]", "generation_failed"),
         (
             'Guidance is unavailable in this build (guidance_type="json_schema"). Rebuild with use_guidance=true.',
             "json_schema_unsupported",

@@ -24,12 +24,8 @@
   So the schema tests use the tiny model and need no SmolLM2-135M fallback; SmolLM2 accepts the same
   schema too (`{"a":"par"}`). A schema without `maxLength` and with flexible whitespace makes the tiny
   model loop on `\t\n` until the budget, which is why the tests pin the tight one. Seeds 1 to 4 at
-  temperature 1.0 give two distinct 24-token sequences on the tiny model (seed 1 differs). The Windows
-  GenAI builds without llguidance (hub LAI-H2), so a schema there is `json_schema_unsupported`.
-  OxidANT (254b7ea) and AccelerANTgine (2fb3ab7) found the new Windows chain image's GenAI built
-  with llguidance; not re-probed for the Python wheel here. If it holds, the sentence before this
-  one, the Windows sentence in `docs/source/language-models.md` § Text tasks and the docstring at
-  `tests/unit/genai/test_options.py:68` are stale.
+  temperature 1.0 give two distinct 24-token sequences on the tiny model (seed 1 differs). On Windows,
+  PyPI's GenAI 0.19.0 gives the same text and ids (2026-12-25), and the hub builds its own with llguidance.
 
 - [ ] **Prove the CPU and GPU release inventories on the installers.** The tracked
   `packaging/THIRD-PARTY-NOTICES.txt` carries the GPU labels since 6f37d0d, one per vendor on

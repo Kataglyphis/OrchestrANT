@@ -302,7 +302,7 @@ def test_only_a_value_genai_refuses_is_the_requests_fault(
 def test_a_failure_as_the_prompt_goes_in_is_never_the_requests_fault(
     model_dir: Path,
 ) -> None:
-    """GenAI has taken every value of the request by then, so its words do not count here."""
+    """GenAI has taken every value of the request by then, and an empty prompt was refused before it."""
     script = Script(prompt_error="top_k must be 0 or greater")
     engine = GenaiEngine(model_dir, og=fake_genai(script))
     with pytest.raises(GenaiError) as caught:
