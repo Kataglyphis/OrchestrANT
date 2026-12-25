@@ -6,6 +6,7 @@ import functools
 import importlib
 import json
 import math
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -154,6 +155,24 @@ def control_tokens(model_dir: Path) -> frozenset[str]:
     except (ValueError, AttributeError, KeyError, TypeError) as exc:
         msg = f"{model_dir / 'tokenizer.json'}: {exc}"
         raise GenaiError(msg, kind="model_load_failed") from exc
+
+
+# Whole phrases, since GenAI's out-of-memory text names max_length too; words it does not know are no refusal.
+REFUSED_VALUE = re.compile(
+    r"top_p must be between "
+    r"|top_k must be 0 or greater"
+    r"|top_k \(\d+\) must be less than or equal to vocab_size"
+    r"|max_length \(\d+\) cannot be greater than model context_length"
+    r"|search max_length is 0"
+    r"|num_beams \(\d+\) must be in "
+)
+
+
+def refusal_kind(words: str) -> str:
+    """Return why GenAI created no generator, from its own `words`; both engines name it alike."""
+    if words.startswith("Guidance is unavailable in this build"):
+        return "json_schema_unsupported"
+    return "invalid_options" if REFUSED_VALUE.match(words) else "generation_failed"
 
 
 def context_length(model_dir: Path) -> int | None:
@@ -345,19 +364,9 @@ class GenaiEngine:
         # GenAI refuses a prompt plus budget over the model's context here; unwrapped, it escaped the server's error mapping.
         try:
             generator = self._og.Generator(self._model, params)
-            generator.append_tokens(prompt)
         except RuntimeError as exc:
-            said = str(exc).lower()
-            schema = options.json_schema is not None
-            # A grammar llguidance cannot build from the schema is the generator's failure (owner, 2026-11-13; CON237).
-            kind = (
-                "generation_failed"
-                if schema and "grammar" in said
-                else "json_schema_unsupported"
-                if schema and "guidance" in said
-                else "invalid_options"
-            )
-            raise GenaiError(str(exc), kind=kind) from exc
+            raise GenaiError(str(exc), kind=refusal_kind(str(exc))) from exc
+        native(lambda: generator.append_tokens(prompt))
         return generator
 
     def _cancelled(self, run: Run) -> bool:

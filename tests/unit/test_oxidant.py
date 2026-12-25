@@ -17,6 +17,7 @@ from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 
@@ -290,6 +291,47 @@ def test_what_the_bridge_cannot_convert_is_an_invalid_option(
             [{"role": "user", "content": content}], options
         )
     assert raised.value.kind == "invalid_options"
+
+
+@pytest.fixture
+def failed_kind(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> Callable[[str], str]:
+    """The kind of a run that OxidANT calls generation_failed, by GenAI's own words."""
+
+    def kind(words: str) -> str:
+        engine = oxidant.RustGenaiEngine(fake_bridge)
+
+        def refuse(*_args: object, **_options: object) -> None:
+            name = "generation_failed"
+            raise FakeTextFailureError(name, "generation failed", words)
+
+        monkeypatch.setattr(engine._generator, "start", refuse)  # noqa: SLF001
+        with pytest.raises(GenaiError) as raised:
+            engine.generate([{"role": "user", "content": "hi"}])
+        return raised.value.kind
+
+    return kind
+
+
+def test_a_generator_genai_does_not_create_is_the_kind_python_gives_it(
+    failed_kind: Callable[[str], str], generator_words: tuple[str, str]
+) -> None:
+    """A refused value is a 400 though OxidANT names no difference; out of memory and a lost device stay a 500."""
+    words, kind = generator_words
+    assert failed_kind(f"generator: {words}") == kind
+
+
+@pytest.mark.parametrize(
+    "words",
+    ["next token: top_k must be 0 or greater", ""],
+    ids=["decoding", "no_words"],
+)
+def test_a_failure_of_a_later_step_is_never_the_requests_fault(
+    failed_kind: Callable[[str], str], words: str
+) -> None:
+    """Only creating the generator refuses a value, so another step's words do not count."""
+    assert failed_kind(words) == "generation_failed"
 
 
 @pytest.mark.parametrize(

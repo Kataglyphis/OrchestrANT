@@ -24,7 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on stderr. The Rust engine leaves a model's `<think>` block out of the answer and loads only the chain's GenAI build;
   `--engine python` keeps the old behaviour. Both commands open their engine through `orchestrant/engines.py`.
 - A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
-  PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python.
+  PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python. A value that
+  GenAI refuses, such as `top_p` 7, is a 400 on both engines too.
+- Out of memory or a lost device is a 500 `generation_failed` on both engines. The Python engine blamed the request when
+  that happened before the first token. GenAI's out-of-memory text names `max_length`, so the benchmark lab would have
+  taken the 400 for the model's limit.
 - `--engine oxidant` in a build without the bridge exits 2 with the way out; the chat ended in a traceback.
 - A client that leaves ends its run while the model still thinks. The Rust engine shows no text meanwhile, and the server
   noticed a closed connection only when it had text to send. A streaming client that closes only its sending side and

@@ -319,10 +319,19 @@ def test_the_tiny_model_streams_its_oracle_through_the_server(
     [
         ({"top_k": -1}, 200),
         ({"temperature": 0.7, "top_k": -1}, 400),
+        ({"temperature": 0.7, "top_k": 100_000}, 400),
+        ({"temperature": 0.7, "top_p": 7.0}, 400),
         ({"max_tokens": 2**32}, 400),
         ({"messages": [{"role": "user", "content": "\ud800"}]}, 400),
     ],
-    ids=["greedy_top_k", "sampled_top_k", "budget", "surrogate"],
+    ids=[
+        "greedy_top_k",
+        "sampled_top_k",
+        "top_k_over_the_vocabulary",
+        "top_p",
+        "budget",
+        "surrogate",
+    ],
 )
 def test_a_value_the_engine_cannot_take_still_gets_a_status(
     serve: Callable[..., str],
@@ -331,7 +340,7 @@ def test_a_value_the_engine_cannot_take_still_gets_a_status(
     asked: dict[str, Any],
     status: int,
 ) -> None:
-    """The Rust bridge refuses with PyO3's own errors; one that leaves the handler drops the connection."""
+    """The Rust bridge refuses with PyO3's own errors, GenAI with the generator: each is the request's fault, not a 500."""
     messages = [{"role": "user", "content": tiny_model.prompt}]
     body = {"messages": messages, "max_tokens": 4} | asked
     assert post(serve(tiny_engine) + "/v1/chat/completions", body)[0] == status

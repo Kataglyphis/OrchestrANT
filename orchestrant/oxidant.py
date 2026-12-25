@@ -23,6 +23,7 @@ from orchestrant.genai.engine import (
     check_request,
     context_length,
     control_tokens,
+    refusal_kind,
 )
 from orchestrant.yolo.core.detector import Detected
 
@@ -167,6 +168,10 @@ class RustGenaiEngine:
             yield
         except self._bridge.TextFailure as failure:
             kind, message, genai = failure.args
+            # GenAI checks a run's values as it creates the generator, and OxidANT calls each refusal a failed generation.
+            step, _, words = genai.partition(": ")
+            if step == "generator":
+                kind = refusal_kind(words)
             raise GenaiError(
                 f"{message} ({genai})" if genai else message, kind=kind
             ) from failure

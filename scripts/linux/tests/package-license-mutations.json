@@ -346,10 +346,18 @@
   {
     "id": "genai.generator-refusal-kind",
     "target": "orchestrant/genai/engine.py",
-    "find": "                if schema and \"guidance\" in said\n                else \"invalid_options\"",
-    "replace": "                if schema and \"guidance\" in said\n                else \"generation_failed\"",
+    "find": "    return \"invalid_options\" if REFUSED_VALUE.match(words) else \"generation_failed\"\n",
+    "replace": "    return \"generation_failed\"\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_engine_fake_genai.py",
-    "why": "A prompt over the context is an invalid request."
+    "why": "A value GenAI refuses as it creates the generator is an invalid request, not a failure of the server."
+  },
+  {
+    "id": "genai.generator-failure-blames-request",
+    "target": "orchestrant/genai/engine.py",
+    "find": "    return \"invalid_options\" if REFUSED_VALUE.match(words) else \"generation_failed\"\n",
+    "replace": "    return \"invalid_options\"\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_engine_fake_genai.py",
+    "why": "Out of memory, a lost device or unknown words end as a 500; the benchmark lab takes a 400 that names max_length for the model's limit."
   },
   {
     "id": "genai.template-sees-client-keys",

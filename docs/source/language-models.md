@@ -37,10 +37,10 @@ so no streamed piece carries part of a stop string).
 the budget ran out, and `cancelled` after `cancel()` or the caller's own `cancel` event. A cancel
 ends the run after its current token; `generate(..., cancel=event)` ends only that run, so one
 caller's cancel never reaches the next one. One generation runs at a time and concurrent callers
-wait. Each failure raises `GenaiError` with its `kind`: `invalid_options`, `context_length_exceeded`
-(prompt plus budget over `context_length`), `json_schema_unsupported` (a GenAI without llguidance,
-as on Windows), `generation_failed` (a GenAI error mid-answer), `model_load_failed`,
-`provider_unavailable`, `chat_template_failed` or `library_unavailable`. `prompt_tokens(messages)`,
+wait. Each failure raises `GenaiError` with its `kind`. A bad request is `invalid_options`,
+`context_length_exceeded` (prompt plus budget over `context_length`), `json_schema_unsupported` (no
+llguidance, as on Windows) or `chat_template_failed`. The rest are `generation_failed`,
+`model_load_failed`, `provider_unavailable` and `library_unavailable`. `prompt_tokens(messages)`,
 `context_tokens` and `control_tokens` let a caller fit a prompt and fence its data.
 
 Not yet: embeddings.
@@ -80,11 +80,11 @@ It forwards OpenAI's `seed`, `stop` (a string or a list) and `response_format` (
 | Request | Answer |
 |---|---|
 | `model` other than the one it holds | 404 `model_not_found` |
-| `max_tokens` or `top_k` Infinity or out of the engine's range, a malformed seed, stop or response_format | 400 `invalid_options` |
+| `max_tokens`, `top_k` or `top_p` out of the engine's range, a malformed seed, stop or response_format | 400 `invalid_options` |
 | a body that is not JSON, nests too deep, or holds a number no option can take | 400 `invalid_request` |
 | prompt plus `max_tokens` over the model's context | 400 `context_length_exceeded` |
 | a schema on a GenAI without llguidance | 400 `json_schema_unsupported` |
-| a GenAI `RuntimeError` | 500 `generation_failed` |
+| any other GenAI failure, such as out of memory | 500 `generation_failed` |
 | a stream that fails before its first token | its own status and JSON error, as without a stream: a stream's 200 and headers go out with the first token |
 | a stream that fails after its first token | an `error` event, then `[DONE]` |
 | `OPTIONS` | 204; with `--cors-origin ORIGIN`, the CORS headers for that one origin |
