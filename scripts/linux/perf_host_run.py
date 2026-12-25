@@ -29,11 +29,18 @@ from orchestrant.yolo import providers
 core_detector = importlib.import_module("orchestrant.yolo.core.detector")
 postprocess = importlib.import_module("orchestrant.yolo.core.postprocess")
 preprocess = importlib.import_module("orchestrant.yolo.core.preprocess")
+# The family's load: third_party/ANTfrastructure/docs/fleet-health.md, "The shared load".
+LOAD = json.loads(
+    (
+        Path(__file__).resolve().parents[2]
+        / "third_party/ANTfrastructure/shared/contracts/perf-host.json"
+    ).read_text(encoding="utf-8")
+)
 WARM_CAPTURES = 5
-TIMED_CAPTURES = 40
-TIMED_REPLIES = 5
-TEXT_TOKENS = 48
-TEXT_PROMPT = "Tell a short story about two cats on a sofa."
+TIMED_CAPTURES = LOAD["detector"]["timed_runs"]
+TIMED_REPLIES = LOAD["text"]["timed_replies"]
+TEXT_TOKENS = LOAD["text"]["max_new_tokens"]
+TEXT_PROMPT = LOAD["text"]["prompt"]
 
 
 def percentile(samples: list[float], fraction: float) -> float:
