@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — docutils and sqlparse leave their open advisories behind
+
+- The lock takes docutils 0.23.2, sqlparse 0.6.1, Sphinx 9.2.0 and myst-parser 5.2.1.
+- The `docs` extra needs Python 3.13 or newer, because Sphinx for 3.12 still holds the older docutils. The package itself
+  runs on 3.12 as before.
+
 ### 2026-12-25 — The benchmark's load comes from the hub
 
 - `quality-report.sh --perf-host` takes the prompt, the reply's length and the run counts from ANTfrastructure's
