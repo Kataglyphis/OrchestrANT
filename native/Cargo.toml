@@ -25,7 +25,7 @@ cc = "1"
 
 [patch.crates-io]
 # OxidANT's own patch, which a path dependency does not carry: tract-linalg's MASM under clang-cl.
-tract-linalg = { path = "../third_party/OxidANT/third_party/tract-linalg-0.23.8" }
+tract-linalg = { path = "../third_party/OxidANT/third_party/tract-linalg" }
 
 # Its own workspace, apart from OxidANT's, whose lock it starts from.
 [workspace]

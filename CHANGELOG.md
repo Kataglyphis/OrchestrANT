@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The Rust module's lock follows OxidANT
+
+- `native/Cargo.lock` takes tract 0.23.11, windows 0.101 and jiff 1, which OxidANT's newest develop asks for.
+  The patched `tract-linalg` has a folder without a version there, so its next update needs no change here.
+
 ### 2026-12-25 — A card without a CUDA kernel is named again
 
 - CUDA's plugin leaves the name `cudaErrorNoKernelImageForDevice` out of its error, and `yolo/cuda_probe.py` looked for
@@ -59,7 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 2026-12-25 — The packages carry the notices of the Rust crates
 
 - Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in
-  `orchestrant/_oxidant_licenses`, about 180 crates and 2 MB. Before, no package named them.
+  `orchestrant/_oxidant_licenses`, about 190 crates and 2 MB. Before, no package named them.
 - A crate without a licence text fails the wheel's build. A package that lacks one of the texts fails its self-test and
   the licence checks.
 - A build from source on macOS goes on without the texts and says so. No lane publishes a macOS wheel.
