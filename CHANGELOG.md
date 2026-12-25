@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The arm64 test stage carries the hub's notice helpers
+
+- `Stage-Arm64Tests.ps1` copies the hub's `third_party_notices_core.py`. The notice script imports it since 22 December,
+  and every unit test loads that script, so the next arm64 cross run would have stopped before its first test.
+
 ### 2026-12-25 — The docs say that the Renovate app runs here
 
 - `.github/renovate.json` said the app is installed nowhere, and `docs/source/getting-started.md` named only the local
