@@ -41,7 +41,6 @@ to see the error, or run `yolo-monitor --device cpu` to use CPU. Pass `--gpu N` 
 a specific adapter, or `--device auto` to use the general automatic fallback behavior.
 The finished candidate's ONNX Runtime core, Python extension, DirectML DLL and every
 bundled provider DLL must match the same chain wheel and survive packaging byte for byte.
-Before it pulls an image, the workflow checks that the recorded ANTfrastructure pin has that verifier.
 The tracked notice carries both DirectML inventory labels. Regenerate it when an inventory moves; see the
 [backlog](https://github.com/Kataglyphis/OrchestrANT/blob/develop/BACKLOG.md).
 For the inventory round, dispatch the workflow with `inventory-only` selected. It uploads
@@ -49,17 +48,12 @@ separately named ZIPs and an `INVENTORY-ONLY.txt` warning, with no MSI or MSIX a
 claim that the notice is complete. Generate the new notice from the matching CPU and GPU
 archives, then rerun the normal candidate and check each vendor's ZIP independently.
 Both GPU workflows (this one and the Linux inventory below) run on dispatch or as a reusable
-workflow call, and neither promotes its outputs to a release:
+workflow call. A release takes their packages only after a [check on a GPU](#check-a-candidate-on-your-gpu):
 
 - **Uploads** carry the run-attempt number and are never overwritten; each check takes the
   package from its own attempt. Use **Re-run all jobs**: rerunning only failed or downstream
   jobs leaves the attempt without a package, and its checks fail rather than use an older
   upload.
-- **`verify-gpu`** (default off). A hosted build does not prove GPU execution; this profiles
-  on self-hosted Windows x64 runners labelled `directml-gpu-nvidia` and `directml-gpu-amd`,
-  each with a matching physical adapter: explicit `directml`, the packaged defaults and
-  explicit `auto` must all record operators on DirectML, and the default must select that
-  vendor and adapter on a multi-GPU machine.
 - **`inventory-only`** (Windows, default off): the inventory round above.
 - **`gpu-vendor`** (Windows): `all` (default), `amd` or `nvidia`. **`gpu-tuple`** (Linux):
   `all` (default), `nvidia-x64`, `nvidia-arm64` or `amd-x64`.
@@ -69,44 +63,61 @@ workflow call, and neither promotes its outputs to a release:
   not isolated. An invalid scope or target fails before an image is pulled.
 - **A failed matrix row** does not skip the clean-host or licence checks of the rows that
   passed; a missing upload fails its own checks.
-- **Profiling** needs every prerequisite job: to profile one tuple after another failed,
-  run that tuple alone.
-
-On your own GPU, unpack the ZIP and run `scripts/diagnostics/detector_parity.py --device directml`
-with the bundle's `runtime\python.exe`; its [README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/scripts/diagnostics/README.md)
-has the capture and comparison steps.
 
 ### Linux GPU inventory candidates
 
 The Linux GPU inventory candidates workflow uses the registry's
-NVIDIA image for x64 and arm64 and its ROCm image for x64. Its separately named
-`unverified-gpu-*` artifacts are for collecting package inventories; they are not
-release packages and have not been proven on GPU hardware. The packages need the
-compatible CUDA/cuDNN or ROCm/MIGraphX runtime and driver on the host.
-Package and test artifacts include the run-attempt number and are not overwritten.
-The clean-host and optional GPU jobs require the package from their own attempt;
-choose **Re-run all jobs** so each candidate is rebuilt for that attempt. Rerunning only
-failed or downstream jobs can leave no package for that attempt and fails.
+NVIDIA image for x64 and arm64 and its ROCm image for x64. The builds upload wheels, tests
+and packages as `unverified-gpu-*`, for collecting package inventories. The candidate,
+`unverified-orchestrant-linux-VENDOR-ARCH`, has the three packages alone. No GPU has run
+it yet. The packages need the compatible CUDA/cuDNN or ROCm/MIGraphX runtime and driver on
+the host.
 The inventory builds test the pinned GIL interpreter and skip free-threaded wheels;
 the separate CPU lanes retain their free-threaded checks.
-Each candidate's DEB, tarball and AppImage also run the packaged model with
-`--device cpu` on a clean Ubuntu runner before the optional GPU profile. This checks
-CPU fallback from the finished packages; it does not establish GPU execution.
-Select `verify-gpu` to profile each unverified TAR, DEB payload and AppImage on self-hosted runners
-labelled `gpu-nvidia-linux-x64`, `gpu-nvidia-linux-arm64` and `gpu-amd-linux-x64`.
-The profile uses the candidate's own launcher, Python runtime, ONNX Runtime and model.
-It checks both the explicit provider and the normal `yolo-monitor` default selection,
-requiring a model operator on the requested provider in each run. The check invokes the
-AppImage through its `orchestrant-smoke` alias with extract-and-run, without FUSE. Runners
-need `dpkg-deb` and temporary space for extracted packages as well as the host GPU SDK.
-The default check uses the monitor's default GPU index 0; on a mixed-GPU host this may not
-select the vendor being tested, and the check fails rather than claiming the wrong device
-works. A passing hardware profile does not publish or approve the candidate for release.
-
-Before an image is pulled, preflight checks the recorded ANTfrastructure pin for the packaging
-API the build needs, including the plugin provider marker `PYTHON_APP_PLUGIN_EP_API=1`.
 A complete new-round third-party notice and finished-package licence checks are still
 required before these candidates can ship.
+
+### Check a candidate on your GPU
+
+No hosted runner has a GPU, so a release takes a GPU package only after it ran on the owner's.
+`.github/gpu-packages.json` names our packages and their checks. ANTfrastructure describes the
+[whole way](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/gpu-hand-receipts.md)
+from a build to a release:
+
+1. A workflow above builds the packages. Its `clean-host` job installs the same bytes on a runner
+   without a GPU and runs the model on the CPU.
+2. On a machine with the card, check out the run's commit and check the same run's packages:
+
+   ```bash
+   python3 third_party/ANTfrastructure/shared/python/gpu_hand_run.py RUN_ID linux-amd-x64
+   ```
+
+   The other variants are `linux-nvidia-x64`, `windows-nvidia-x64` and `windows-amd-x64`. Windows
+   starts it with `python`. The command files the receipt of a check that passed.
+3. A release waits for the owner's approval. Its `gpu-promote` job then compares both receipts with
+   the packages, and without them the release fails.
+
+`scripts/linux/profile-gpu-candidate.sh` checks the tarball, the DEB and the AppImage, each opened
+without an install. It needs `dpkg-deb`, space for the extracted packages and the host GPU SDK, but
+no FUSE. `scripts/windows/Test-GpuPackage.ps1` checks the ZIP. Both use the package's own launcher,
+Python, ONNX Runtime and model, and want two things:
+
+- Model operators run on the GPU's provider, when the command names it and by default. On Windows
+  that includes `--device auto`.
+- The photo of the two cats gives the CPU's detections, which
+  `tests/unit/detector/two_cats_golden.json` holds.
+
+The checks choose the card themselves, so `--device-index` has no effect. Linux takes GPU 0. If that
+is another vendor's card, the check fails. Windows takes the vendor's card with the most video
+memory. The MSI and the MSIX are not installed there: the clean host does that, and the build
+compares the runtime files of all three packages.
+
+Nobody has a Linux arm64 machine with an NVIDIA card. Those packages are built and checked on the
+CPU, but no release ships them.
+
+To look into a difference, unpack the ZIP and run `scripts/diagnostics/detector_parity.py --device directml`
+with the bundle's `runtime\python.exe`; its [README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/scripts/diagnostics/README.md)
+has the capture and comparison steps.
 
 Use `yolo-monitor --self-test --device cpu` to test CPU inference, or choose `cuda`,
 `migraphx`, or `directml` to require the corresponding ONNX Runtime provider (`--engine`, the
@@ -116,8 +127,8 @@ runtime; MIGraphX needs a compatible AMD driver and ROCm/MIGraphX runtime; Direc
 a compatible Windows GPU and driver. MIGraphX is AMD's plugin module
 ([AMD's MIGraphX plugin](#amds-migraphx-plugin)); it first copies a few bytes to the selected GPU, and
 after 30 seconds without an answer `migraphx` fails and `auto` moves on to the next provider.
-CUDA first runs one kernel on the selected card. On a card this ONNX Runtime has no kernel for
-(an RTX 20xx today), `cuda` fails naming the card and `auto` moves on, to the CPU in the end.
+CUDA first runs one kernel on the selected card. This ONNX Runtime has no kernel for an A100, or
+for a card older than an RTX 20xx. There `cuda` fails naming the card, and `auto` moves on, to the CPU in the end.
 Provider activation does not prove every model
 operator ran on the GPU; use an inference profile to check placement.
 For a Linux bundle, run `bin/orchestrant-smoke --ort-profile cuda` or

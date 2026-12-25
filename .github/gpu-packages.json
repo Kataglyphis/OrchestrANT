@@ -1,0 +1,38 @@
+{
+ "_comment": "Our GPU packages, and the check that proves each on a card: third_party/ANTfrastructure/docs/gpu-hand-receipts.md",
+ "schema_version": 1,
+ "variants": {
+  "linux-nvidia-x64": {
+   "candidate": "unverified-orchestrant-linux-nvidia-x64",
+   "release": "orchestrant-gpu-nvidia-linux-x64",
+   "profile": "bash scripts/linux/profile-gpu-candidate.sh \"$GPU_PACKAGE_DIR\" \"$GPU_VENDOR\" \"$GPU_ARCH\""
+  },
+  "linux-nvidia-arm64": {"candidate": "unverified-orchestrant-linux-nvidia-arm64"},
+  "linux-amd-x64": {
+   "candidate": "unverified-orchestrant-linux-amd-x64",
+   "release": "orchestrant-gpu-amd-linux-x64",
+   "profile": "bash scripts/linux/profile-gpu-candidate.sh \"$GPU_PACKAGE_DIR\" \"$GPU_VENDOR\" \"$GPU_ARCH\""
+  },
+  "windows-nvidia-x64": {
+   "candidate": "unverified-orchestrant-windows-nvidia-x64",
+   "release": "orchestrant-gpu-nvidia-windows-x64",
+   "layout": "zip-installers",
+   "provider": "directml",
+   "profile": "scripts/windows/Test-GpuPackage.ps1"
+  },
+  "windows-amd-x64": {
+   "candidate": "unverified-orchestrant-windows-amd-x64",
+   "release": "orchestrant-gpu-amd-windows-x64",
+   "layout": "zip-installers",
+   "profile": "scripts/windows/Test-GpuPackage.ps1"
+  }
+ },
+ "clean-host": ["--self-test --device cpu"],
+ "hub": {
+  "linux/scripts/lib/fetch-data-lock.py": ["def matches(", "def read_lock("],
+  "linux/scripts/lib/gpu-profile-env.sh": ["gpu_package_open()"],
+  "linux/scripts/verify_package_binary.py": ["PACKAGE_BINARY_WHEEL_API=1"],
+  "windows/scripts/modules/WindowsOrtLicense.Common.psm1": ["PYTHON_ORT_PROVIDER_WHEEL_API=1"],
+  "windows/scripts/modules/WindowsPackageBinary.Common.psm1": ["function Assert-PackagePayload"]
+ }
+}

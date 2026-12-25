@@ -36,10 +36,11 @@
   separately labelled, unverified ZIPs for this without exposing a candidate as an installer.
 
 - [ ] **The NVIDIA packages have not run on a GPU they support** (S, ★★★). The Linux and Windows packages are built and
-  passed on the CPU, and hosted runners have no GPU. Done on an RTX 30xx or newer when
-  `compare_detector_parity.py` passes against the CPU and the profile shows the provider; the hub's
-  `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  The owner runs this on a machine with an NVIDIA GPU. No release until this and the Linux AMD check are done.
+  passed on the CPU, and hosted runners have no GPU. Done when the hub's `gpu_hand_run.py` files the receipts of
+  `linux-nvidia-x64` and `windows-nvidia-x64`: the detections match the CPU's, and the profile shows the provider
+  (`docs/source/getting-started.md` § Check a candidate on your GPU). DirectML on an NVIDIA card is unproven too. The
+  owner runs this on a card that the images have kernels for; an RTX 2080 is one. A release waits for these receipts
+  and the two AMD ones.
 
 - [ ] **AMD's MIGraphX plugin has not run on a card** (S, ★★★). Hub CON231 step 2. Since hub `ffdbcf1c` the ROCm image
   has no in-tree MIGraphX provider, and `--device migraphx` registers AMD's module `libmigraphx-ep.so`
@@ -48,9 +49,9 @@
   missing, hub c9e6e8574; green on ea00cd3), but nothing has run inference with AMD's module: the build host is arm64
   without an AMD GPU and hosted runners have none. Under WSL
   on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so this takes native Linux: the owner runs it
-  under Ubuntu on that machine. Done when a package built from `:latest-rocm` passes `compare_detector_parity.py`
-  against the CPU and `orchestrant-smoke --ort-profile migraphx --verify-default` counts model operators on
-  `MIGraphX`; the hub's `docs/gpu-artifact-receipts.md` has the commands. What is most likely to stop the first run:
+  under Ubuntu on that machine, with the hub's `gpu_hand_run.py RUN_ID linux-amd-x64` on the packages of a new run. Done
+  when it files the receipt: the detections match the CPU's, and `orchestrant-smoke --ort-profile migraphx
+  --verify-default` counts model operators on `MIGraphX`. What is most likely to stop the first run:
   - Three things read in AMD's source and never observed: the session and the profile say `MIGraphX`, `device_id` is
     the only option needed, and the N-th device offered is HIP device N.
   - The hub's `shared/python/verify_ort_profile.py` expects `MIGraphX` for `--device migraphx` since hub 366b8259,

@@ -1282,10 +1282,26 @@
   {
     "id": "amd.profile-keeps-the-image-root",
     "target": "scripts/linux/profile-gpu-candidate.sh",
-    "find": "profile() { gpu_package_env ",
-    "replace": "profile() { gpu_without_migraphx_overrides env ",
+    "find": "in_package() { gpu_package_env ",
+    "replace": "in_package() { gpu_without_migraphx_overrides env ",
     "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
     "why": "Inside the rocm image the variable names the image's module, not the candidate's."
+  },
+  {
+    "id": "packaging.gpu-profile-loses-its-evidence",
+    "target": "scripts/linux/profile-gpu-candidate.sh",
+    "find": "evidence=\"${GPU_EVIDENCE_DIR:-$stage}\"",
+    "replace": "evidence=\"$stage\"",
+    "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
+    "why": "A receipt names the reports of the GPU runs; reports that go with the unpacked packages prove nothing."
+  },
+  {
+    "id": "packaging.gpu-detections-uncompared",
+    "target": "scripts/linux/profile-gpu-candidate.sh",
+    "find": "  python3 -I \"$hub/shared/python/compare_detector_parity.py\" ",
+    "replace": "  : ",
+    "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
+    "why": "A GPU provider can run every operator and still detect something else than the CPU."
   },
   {
     "id": "amd.plugin-module-not-inventoried",
@@ -1932,7 +1948,7 @@
     "target": "scripts/windows/python-ci.psd1",
     "find": "    BinaryWheelSource  = 'checkout'\n",
     "replace": "    BinaryWheelSource  = 'sdist'\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_directml_workflow.py",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_directml_build_wrappers.py",
     "why": "The Windows x64 wheels are built where native/ and OxidANT are."
   },
   {
@@ -2046,5 +2062,29 @@
     "replace": "    if False:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
     "why": "A build from source on macOS goes on without the stager, which refuses that system."
+  },
+  {
+    "id": "packaging.gpu-windows-packages-alone",
+    "target": ".github/workflows/windows-directml.yml",
+    "find": "            ${{ runner.temp }}/orchestrant-directml/*.zip\n",
+    "replace": "            ${{ runner.temp }}/orchestrant-directml/*\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "the hub takes files only, so the folder with FFmpeg's sources would end every GPU build at its upload"
+  },
+  {
+    "id": "packaging.gpu-windows-source-folder",
+    "target": ".github/workflows/windows-directml.yml",
+    "find": "/orchestrant-directml/source-offer*\n",
+    "replace": "/orchestrant-directml/source-offer\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "an upload without the folder's name keeps the sources out of the release"
+  },
+  {
+    "id": "packaging.gpu-windows-source-offer",
+    "target": ".github/workflows/release.yml",
+    "find": "        --include */source-offer/*\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "a GPU image may have another FFmpeg than the plain lanes, and its exact sources must ship too"
   }
 ]

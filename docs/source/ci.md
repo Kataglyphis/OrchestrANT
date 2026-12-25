@@ -51,7 +51,8 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `on-request.yml` | Starts the lanes a commit message's `[ci ...]` tokens name |
 | `release.yml` | A push to `main`: every lane, then `v<version>` |
 | `retry-disk-refusal.yml` | Re-runs one job refused for runner disk, below |
-| `linux-gpu-inventory.yml`, `windows-directml.yml` | Dispatch-only, unverified GPU and DirectML candidates ([getting started](getting-started.md#install-a-package)) |
+| `linux-gpu-inventory.yml`, `windows-directml.yml` | The GPU and DirectML candidates, by hand, on `[ci gpu]` and for a release ([getting started](getting-started.md#install-a-package)) |
+| `gpu-receipt.yml` | Files the receipt of a check on the owner's GPU ([getting started](getting-started.md#check-a-candidate-on-your-gpu)) |
 
 All but the benchmarks lane are configuration for ANTfrastructure's reusable workflows. The lab's offline
 suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.

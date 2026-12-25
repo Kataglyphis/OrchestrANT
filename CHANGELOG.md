@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — GPU packages ship with a receipt from the owner's machine
+
+- A release took every GPU package that started on a runner without a GPU. It now ships one only with two receipts for
+  its exact bytes: the clean runner's, and one from the owner's machine, where ANTfrastructure's `gpu_hand_run.py` runs
+  the package on the card ([how](docs/source/getting-started.md#check-a-candidate-on-your-gpu)).
+- That check also compares the detections in the photo of the two cats with the CPU's. Before, it counted the operators
+  on the GPU and nothing else.
+- `.github/gpu-packages.json` names the packages and their checks once, and `gpu-receipt.yml` files a receipt. The jobs
+  for self-hosted runners are gone, and with them the input `verify-gpu`: no such runner exists.
+- The clean Windows host now installs a candidate's MSI and MSIX too, and starts the monitor from each.
+- The Linux arm64 NVIDIA packages stay a candidate and leave the release, because there is no such device to check them.
+  A release no longer builds them.
+- The sources of the FFmpeg in the Windows GPU packages have an upload of their own, so the release still carries them.
+- The first job now runs the clean host's commands with stand-ins, and fails when one checks nothing. It also asks whether
+  the pinned ANTfrastructure has what we call; the list in `.github/gpu-packages.json` replaces our own checks.
+- The NVIDIA check starts OxidANT's engine with `--device cuda`, so OxidANT moves to its newest develop. The older one
+  could not use CUDA with the images since November.
+
 ### 2026-12-25 — The packages name the source of their GNU and Mozilla code
 
 - The Linux packages list the libraries inside the wheels of opencv-python, numpy and Pillow, which no entry named: FFmpeg
