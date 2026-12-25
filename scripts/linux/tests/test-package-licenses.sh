@@ -11,7 +11,7 @@ fixture="$work/fixture"
 model_dir="share/orchestrant/models"
 mkdir -p "$fixture/resources/models" "$fixture/scripts" "$fixture/packaging/licenses" "$fixture/images" \
   "$work/original" "$work/files/$model_dir" "$work/files/licenses" "$work/packages"
-cp "$repo/scripts/third_party_notices.py" "$repo/scripts/third_party_notices_"{binary,source}.py "$fixture/scripts/"
+cp "$repo/scripts/third_party_notices.py" "$repo/scripts/third_party_notices_"{binary,crates,source}.py "$fixture/scripts/"
 mkdir -p "$fixture/third_party/ANTfrastructure/linux/scripts/06-packaging"
 cp "$repo/third_party/ANTfrastructure/linux/scripts/06-packaging/"third_party_notices_{core,catalogue}.py "$fixture/third_party/ANTfrastructure/linux/scripts/06-packaging/"
 cp "$repo/images/logo.png" "$fixture/images/logo.png"

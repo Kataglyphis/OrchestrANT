@@ -2033,18 +2033,18 @@
   },
   {
     "id": "crates.manifest-not-required",
-    "target": "scripts/third_party_notices.py",
+    "target": "scripts/third_party_notices_crates.py",
     "find": "        if manifest not in package.contents:\n            problems",
     "replace": "        if manifest not in package.contents:\n            continue\n            problems",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_crates.py",
     "why": "The licence check fails for a module without crate notices."
   },
   {
     "id": "crates.text-not-required",
-    "target": "scripts/third_party_notices.py",
+    "target": "scripts/third_party_notices_crates.py",
     "find": "            for path in paths\n            if path not in package.files\n",
     "replace": "            for path in paths\n            if False\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_crates.py",
     "why": "The licence check fails for a crate text that is gone."
   },
   {

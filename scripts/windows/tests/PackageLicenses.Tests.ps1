@@ -11,7 +11,7 @@ Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-
 # Every stored text, so a text that the hub adds needs no edit here.
 $stored = @(Get-ChildItem -LiteralPath (Join-Path $hub 'shared/licenses/texts/openssl') -File | ForEach-Object { "shared/licenses/texts/openssl/$($_.Name)" })
 Copy-TestFile -From $hub -To $fixtureHub -RelativePath $stored
-Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/third_party_notices_source.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
+Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/third_party_notices_crates.py', 'scripts/third_party_notices_source.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
 Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py', 'linux/scripts/06-packaging/third_party_notices_catalogue.py'
 # A ZIP stands in for the MSI, so its table lookups return member names below the asked root folder.
 @'
