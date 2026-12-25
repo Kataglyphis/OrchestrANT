@@ -125,7 +125,13 @@ class FakeGenerator:
         self.cancelled = threading.Event()
 
     def start(self, turns: list[tuple[str, str]], **options: Any) -> None:  # noqa: ANN401
-        """Keep what the run was asked."""
+        """Convert the arguments as PyO3 does, u32 and UTF-8, then keep what the run was asked."""
+        for name in ("max_new_tokens", "top_k", "seed"):
+            if options[name] is not None and not 0 <= options[name] < 2**32:
+                msg = "out of range integral type conversion attempted"
+                raise OverflowError(msg)
+        for text in (*(part for turn in turns for part in turn), *options["stop"]):
+            text.encode()
         self.started = {"turns": turns, **options}
 
     def pull(self) -> tuple[str, dict[str, Any] | None]:
@@ -211,6 +217,51 @@ def test_a_bad_request_is_refused_before_the_bridge(fake_bridge: Path) -> None:
     assert engine._generator.started == {}  # noqa: SLF001
 
 
+@pytest.mark.parametrize(
+    ("content", "options"),
+    [
+        ("hi", GenerationOptions(max_new_tokens=2**32)),
+        ("hi", GenerationOptions(temperature=0.7, top_k=-1)),
+        ("\ud800", GenerationOptions()),
+        ("hi", GenerationOptions(stop=("\ud800",))),
+    ],
+    ids=["budget", "top_k", "message", "stop"],
+)
+def test_what_the_bridge_cannot_convert_is_an_invalid_option(
+    fake_bridge: Path, content: str, options: GenerationOptions
+) -> None:
+    """PyO3 raises OverflowError or UnicodeEncodeError there, and callers of an engine catch only GenaiError."""
+    with pytest.raises(GenaiError) as raised:
+        oxidant.RustGenaiEngine(fake_bridge).generate(
+            [{"role": "user", "content": content}], options
+        )
+    assert raised.value.kind == "invalid_options"
+
+
+@pytest.mark.parametrize(
+    ("temperature", "top_k", "crossed"), [(0.0, -1, None), (0.7, 7, 7)]
+)
+def test_only_a_sampled_run_hands_top_k_over(
+    fake_bridge: Path, temperature: float, top_k: int, crossed: int | None
+) -> None:
+    """Greedy decoding ignores top_k, so a client's -1 for "off" must not refuse the request."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    options = GenerationOptions(temperature=temperature, top_k=top_k)
+    result = engine.generate([{"role": "user", "content": "hi"}], options)
+    assert result.text == "Two cats."
+    assert engine._generator.started["top_k"] == crossed  # noqa: SLF001
+
+
+def test_a_build_without_the_bridge_is_the_contracts_library_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The commands print a GenaiError and exit 2; a ModuleNotFoundError would be their traceback."""
+    monkeypatch.setattr(engines, "bridge_built", lambda: False)
+    with pytest.raises(GenaiError, match="pass --engine python") as raised:
+        oxidant.RustGenaiEngine(tmp_path)
+    assert raised.value.kind == "library_unavailable"
+
+
 def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -246,23 +297,6 @@ def test_choosing_the_engine_imports_neither_engine() -> None:
     )
     done = subprocess.run([sys.executable, "-c", code], check=False)  # nosec B603  # noqa: S603 -- this interpreter, argv built here
     assert done.returncode == 0
-
-
-def bridge_required() -> bool:
-    """CI's builds with ORCHESTRANT_OXIDANT=1 set ORCHESTRANT_REQUIRE_OXIDANT=1, so a lost module fails there."""
-    return os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1"
-
-
-@pytest.fixture(scope="module")
-def bridge() -> Any:  # noqa: ANN401
-    """The built module, or a skip where this install has none."""
-    if not oxidant.available():
-        if bridge_required():
-            pytest.fail(
-                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
-            )
-        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
-    return oxidant.load()
 
 
 def test_the_bridge_offers_auto_first_and_tract_last(bridge: Any) -> None:  # noqa: ANN401

@@ -1496,6 +1496,14 @@
     "why": "After the first token the 200 is gone: a failure travels as an error event, then [DONE]."
   },
   {
+    "id": "genai.serve-engine-option-ignored",
+    "target": "orchestrant/genai/server.py",
+    "find": "\"orchestrant-serve\", args.engine, args.model_dir, args.provider",
+    "replace": "\"orchestrant-serve\", \"python\", args.model_dir, args.provider",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_server.py",
+    "why": "orchestrant-serve opens the engine --engine names: by default the Rust one wherever the build carries it, as the chat does."
+  },
+  {
     "id": "ui.gpu-degree-double-encoded",
     "target": "orchestrant/yolo/resource_log.py",
     "find": "Temp: {:.0f}\u00b0C",

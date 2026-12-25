@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — `orchestrant-serve` takes `--engine`, as the chat does
+
+- `orchestrant-serve` runs OxidANT's Rust engine wherever the build carries it, else the Python engine with the reason
+  on stderr. The Rust engine leaves a model's `<think>` block out of the answer and loads only the chain's GenAI build;
+  `--engine python` keeps the old behaviour. Both commands open their engine through `orchestrant/engines.py`.
+- A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
+  PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python.
+- `--engine oxidant` in a build without the bridge exits 2 with the way out; the chat ended in a traceback.
+
 ### 2026-12-25 — The MIGraphX policy comes from the hub at build time
 
 - `orchestrant/ort_plugin_eps.py`, a tracked copy, is gone. `setup.py` copies the hub's module into the wheel as it does

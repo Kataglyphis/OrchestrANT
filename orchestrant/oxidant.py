@@ -148,7 +148,10 @@ class RustGenaiEngine:
         """Load the model directory; a failure raises `GenaiError` with OxidANT's kind."""
         self._check = check_request
         self.model_dir = Path(model_dir)
-        self._bridge = load()
+        try:
+            self._bridge = load()
+        except ImportError as exc:
+            raise GenaiError(str(exc), kind="library_unavailable") from exc
         with self._failures():
             self._generator = self._bridge.TextGenerator(str(model_dir), provider)
         self.context_tokens = context_length(self.model_dir)
@@ -175,18 +178,8 @@ class RustGenaiEngine:
         """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run at its next piece."""
         options = options or GenerationOptions()
         self._check(messages, options)
-        turns = [(m["role"], m["content"]) for m in messages]
         with self._lock, self._failures():
-            self._generator.start(
-                turns,
-                max_new_tokens=options.max_new_tokens,
-                temperature=options.temperature,
-                top_p=options.top_p,
-                top_k=options.top_k,
-                seed=options.seed,
-                json_schema=options.json_schema,
-                stop=list(options.stop),
-            )
+            self._start(messages, options)
             while True:
                 if cancel is not None and cancel.is_set():
                     self._generator.cancel()
@@ -203,6 +196,27 @@ class RustGenaiEngine:
             time_to_first_token_ms=done["time_to_first_token_ms"],
             decode_tokens_per_second=done["decode_tokens_per_second"],
         )
+
+    def _start(
+        self, messages: Sequence[dict[str, Any]], options: GenerationOptions
+    ) -> None:
+        """Hand the run to the bridge; what its u32 and UTF-8 arguments cannot hold is an invalid option."""
+        # A greedy run ignores top_k, and clients send -1 for "off".
+        top_k = options.top_k if options.temperature > 0 else None
+        try:
+            self._generator.start(
+                [(m["role"], m["content"]) for m in messages],
+                max_new_tokens=options.max_new_tokens,
+                temperature=options.temperature,
+                top_p=options.top_p,
+                top_k=top_k,
+                seed=options.seed,
+                json_schema=options.json_schema,
+                stop=list(options.stop),
+            )
+        except (OverflowError, UnicodeEncodeError) as exc:
+            msg = f"{exc} (max_new_tokens {options.max_new_tokens}, top_k {top_k})"
+            raise GenaiError(msg, kind="invalid_options") from exc
 
     def cancel(self) -> None:
         """End the running generation at its next piece, from any thread."""

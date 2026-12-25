@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import importlib
+import os
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -11,6 +13,19 @@ from .third_party_notices_fixtures import NATIVE_TOML
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+
+@pytest.fixture(scope="session")
+def bridge() -> Any:  # noqa: ANN401
+    """``orchestrant._oxidant``, or a skip without it; ``ORCHESTRANT_REQUIRE_OXIDANT=1``, as in CI, fails instead."""
+    oxidant = importlib.import_module("orchestrant.oxidant")
+    if not oxidant.available():
+        if os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1":
+            pytest.fail(
+                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
+            )
+        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
+    return oxidant.load()
 
 
 @pytest.fixture

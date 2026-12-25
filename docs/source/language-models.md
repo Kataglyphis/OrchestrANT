@@ -56,9 +56,17 @@ orchestrant-bench speed --backend chain-genai --stream --prompts 10
 `orchestrant-chat` streams the answer to stdout and the figures to stderr. Without `--prompt` each
 stdin line is one turn of a single conversation. `--seed N`, `--json-schema FILE` and `--stop TEXT`
 (repeatable) set the options above.
-`--engine auto|python|oxidant` (default `auto`) picks the engine as `yolo-monitor`'s does: oxidant,
-the same GenAI through OxidANT's Rust engine, where this build carries it, else onnxruntime-genai from
-Python ([overview.md](overview.md#yolo-monitor)).
+
+`orchestrant-chat` and `orchestrant-serve` take `--engine auto|python|oxidant`. The default, `auto`,
+chooses as [`yolo-monitor`](overview.md#yolo-monitor) does. It is oxidant, the same GenAI through
+OxidANT's Rust engine, where this build carries it. Elsewhere it is python, the onnxruntime-genai
+module. The two differ:
+
+- The Rust engine leaves a model's `<think>` block out of the answer. Its tokens still count. The
+  Python engine streams the block as text.
+- The Rust engine keeps its last greedy run and decodes only what the next prompt adds to it.
+- The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, pass
+  `--engine python`.
 
 `orchestrant-serve` answers `GET /v1/models` and `POST /v1/chat/completions`, whole or as a
 server-sent stream with `stream_options.include_usage`. Each answer carries a `timings` object with
@@ -72,7 +80,7 @@ It forwards OpenAI's `seed`, `stop` (a string or a list) and `response_format` (
 | Request | Answer |
 |---|---|
 | `model` other than the one it holds | 404 `model_not_found` |
-| `max_tokens` or `top_k` Infinity, a malformed seed, stop or response_format | 400 `invalid_options` |
+| `max_tokens` or `top_k` Infinity or out of the engine's range, a malformed seed, stop or response_format | 400 `invalid_options` |
 | a body that is not JSON, nests too deep, or holds a number no option can take | 400 `invalid_request` |
 | prompt plus `max_tokens` over the model's context | 400 `context_length_exceeded` |
 | a schema on a GenAI without llguidance | 400 `json_schema_unsupported` |
@@ -84,7 +92,7 @@ It forwards OpenAI's `seed`, `stop` (a string or a list) and `response_format` (
 | no turn at the model within 300 s, while other answers run | 503 `busy` with `Retry-After: 30` |
 
 A client that goes away cancels only its own generation, streamed or whole: a whole answer checks
-after each token whether its client is still there. At most 8 requests are handled at once, the
+at each piece of text whether its client is still there. At most 8 requests are handled at once, the
 rest wait for a slot; of those, one at a time runs on the model and the others wait for their turn
 up to 300 s, then get 503 `busy`. A client that stops sending is dropped after 30 s.
 `--api-key-env` naming an unset variable refuses to start rather than serve without the key.
@@ -92,8 +100,8 @@ up to 300 s, then get 503 `busy`. A client that stops sending is dropped after 3
 `chain-genai` in the hub's
 [`backends.json`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/linux/llm-stack/README.md#named-backends)
 names that server, so the bench and every other endpoint client reach it by name, next to `ollama`
-and the `geniex-*` lanes. On 2026-10-30, SmolLM2-135M on the CPU of the amd64 build host
-in the Linux image answered three short prompts at 152 to 184 tokens/s, measured with
+and the `geniex-*` lanes. On 2026-10-30 the Python engine answered three short prompts at 152 to 184
+tokens/s. It ran SmolLM2-135M on the CPU of the amd64 build host in the Linux image, measured with
 `orchestrant-bench speed --prompts 3`.
 
 ## Text tasks, German and English
@@ -222,7 +230,9 @@ nothing checks that it matches them. The JSON line keeps the counts beside it.
 on [the hub's tiny GenAI model](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/language-ai.md#the-test-model),
 whose `fixture.json` holds every answer. Without the GenAI wheel those cases skip; the Linux test
 legs set `ORCHESTRANT_REQUIRE_GENAI=1` in `scripts/linux/ci_tests.sh`, which turns that into a
-failure on GIL legs off riscv64, the ones whose lock installs the wheel.
+failure on GIL legs off riscv64, the ones whose lock installs the wheel. The server's cases run on both
+engines. The Rust ones skip without `orchestrant._oxidant`; `ORCHESTRANT_REQUIRE_OXIDANT=1` turns that
+into a failure.
 
 `tests/unit/genai/test_engine_fake_genai.py` runs `GenaiEngine` itself over a fake
 `onnxruntime_genai` module, so its decode loop, provider choice, cancel and error kinds are

@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
-from orchestrant.engines import resolve_engine
-from orchestrant.genai.engine import GenaiEngine, GenaiError, GenerationOptions
+from orchestrant.engines import add_text_engine_option, open_text_engine
+from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from orchestrant.genai.engine import GenerationResult
+    from orchestrant.genai.engine import GenaiEngine, GenerationResult
     from orchestrant.oxidant import RustGenaiEngine
 
 
@@ -30,13 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--system", help="a system message before the conversation")
     parser.add_argument("--provider", default="cpu", choices=["cpu", "cuda", "dml"])
-    parser.add_argument(
-        "--engine",
-        default="auto",
-        choices=["auto", "python", "oxidant"],
-        help="auto (default): oxidant where this build has it, else python; oxidant: the chain GenAI through "
-        "OxidANT's Rust engine; python: onnxruntime-genai from Python",
-    )
+    add_text_engine_option(parser)
     parser.add_argument(
         "--max-new-tokens", default=GenerationOptions.max_new_tokens, type=int
     )
@@ -102,20 +96,6 @@ def turn(
     return result
 
 
-def open_engine(
-    name: str, model_dir: Path, provider: str
-) -> GenaiEngine | RustGenaiEngine:
-    """The engine ``--engine`` names, ``auto`` resolved; both answer ``generate`` and ``cancel`` alike."""
-    name, fallback = resolve_engine(name)
-    if fallback:
-        sys.stderr.write(f"orchestrant-chat: {fallback}\n")
-    if name == "oxidant":
-        from orchestrant.oxidant import RustGenaiEngine  # noqa: PLC0415 -- only this engine loads the native bridge
-
-        return RustGenaiEngine(model_dir, provider)
-    return GenaiEngine(model_dir, provider)
-
-
 def main(
     argv: Sequence[str] | None = None,
     stdin: TextIO | None = None,
@@ -129,7 +109,9 @@ def main(
     )
     try:
         options = options_from(args)
-        engine = open_engine(args.engine, args.model_dir, args.provider)
+        engine = open_text_engine(
+            "orchestrant-chat", args.engine, args.model_dir, args.provider
+        )
         prompts = (
             [args.prompt]
             if args.prompt is not None

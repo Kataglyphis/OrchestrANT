@@ -1,4 +1,4 @@
-"""``orchestrant-serve`` over a fake engine, and once over the tiny GenAI model."""
+"""``orchestrant-serve`` over a fake engine, and over the tiny GenAI model on each real one."""
 
 from __future__ import annotations
 
@@ -13,17 +13,19 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from orchestrant.genai import server as serve_module
+from orchestrant import engines, oxidant
+from orchestrant.genai import engine as engine_module, server as serve_module
 from orchestrant.genai.engine import (
-    GenaiEngine,
     GenaiError,
     GenerationResult,
 )
 from orchestrant.genai.server import (
     MAX_HANDLERS,
     SOCKET_TIMEOUT,
+    Server,
     api_key_from,
     build_parser,
+    main,
     options_from,
 )
 
@@ -32,8 +34,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from orchestrant.genai.engine import (
+        GenaiEngine,
         GenerationOptions,
     )
+    from orchestrant.genai.server import Engine
     from tests.unit.genai.conftest import FakeEngine, TinyModel
 
 CHAT = {
@@ -239,8 +243,61 @@ def test_the_server_listens_on_loopback_by_default() -> None:
     assert (args.host, args.port) == ("127.0.0.1", 18200)
 
 
+@pytest.mark.parametrize(
+    ("flags", "built", "opened", "reason"),
+    [
+        ([], True, "oxidant", ""),
+        ([], False, "python", engines.NO_BRIDGE),
+        (["--engine", "python"], True, "python", ""),
+    ],
+    ids=["auto_built", "auto_without_the_bridge", "python"],
+)
+def test_the_server_runs_the_engine_the_chat_would(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    fake_engine: type[FakeEngine],
+    flags: list[str],
+    built: bool,  # noqa: FBT001
+    opened: str,
+    reason: str,
+) -> None:
+    """``--engine auto`` is Rust where this build has the bridge, else Python with the reason on stderr."""
+    fakes = {"oxidant": fake_engine(), "python": fake_engine()}
+    served: list[Engine] = []
+
+    def interrupted(server: Server) -> None:
+        served.append(server.engine)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(engines, "bridge_built", lambda: built)
+    monkeypatch.setattr(oxidant, "RustGenaiEngine", lambda *_args: fakes["oxidant"])
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *_args: fakes["python"])
+    monkeypatch.setattr(Server, "serve_forever", interrupted)
+    assert main(["--model-dir", "m", "--port", "0", *flags]) == 0
+    assert served[0] is fakes[opened]
+    said = capsys.readouterr().err
+    assert said == (f"orchestrant-serve: {reason}\n" if reason else "")
+
+
+def test_a_named_rust_engine_this_build_lacks_exits_2(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The way out on stderr, not a traceback."""
+    monkeypatch.setattr(engines, "bridge_built", lambda: False)
+    assert main(["--model-dir", "m", "--engine", "oxidant"]) == 2
+    assert "pass --engine python" in capsys.readouterr().err
+
+
+@pytest.fixture(params=["python", "oxidant"])
+def tiny_engine(request: pytest.FixtureRequest, tiny_model: TinyModel) -> Engine:
+    """Return the tiny model on each engine ``--engine`` names."""
+    if request.param == "oxidant":
+        request.getfixturevalue("bridge")
+    return engines.open_text_engine("test", request.param, tiny_model.path, "cpu")
+
+
 def test_the_tiny_model_streams_its_oracle_through_the_server(
-    serve: Callable[[Any], str], tiny_model: TinyModel
+    serve: Callable[[Any], str], tiny_model: TinyModel, tiny_engine: Engine
 ) -> None:
     """The whole path, GenAI included."""
     body = {
@@ -248,13 +305,36 @@ def test_the_tiny_model_streams_its_oracle_through_the_server(
         "max_tokens": len(tiny_model.ids),
         "stream": True,
     }
-    _, raw = post(serve(GenaiEngine(tiny_model.path)) + "/v1/chat/completions", body)
+    _, raw = post(serve(tiny_engine) + "/v1/chat/completions", body)
     pieces = [
         e["choices"][0]["delta"].get("content", "")
         for e in events(raw)
         if isinstance(e, dict) and e.get("choices")
     ]
     assert "".join(pieces) == tiny_model.continuation
+
+
+@pytest.mark.parametrize(
+    ("asked", "status"),
+    [
+        ({"top_k": -1}, 200),
+        ({"temperature": 0.7, "top_k": -1}, 400),
+        ({"max_tokens": 2**32}, 400),
+        ({"messages": [{"role": "user", "content": "\ud800"}]}, 400),
+    ],
+    ids=["greedy_top_k", "sampled_top_k", "budget", "surrogate"],
+)
+def test_a_value_the_engine_cannot_take_still_gets_a_status(
+    serve: Callable[..., str],
+    tiny_model: TinyModel,
+    tiny_engine: Engine,
+    asked: dict[str, Any],
+    status: int,
+) -> None:
+    """The Rust bridge refuses with PyO3's own errors; one that leaves the handler drops the connection."""
+    messages = [{"role": "user", "content": tiny_model.prompt}]
+    body = {"messages": messages, "max_tokens": 4} | asked
+    assert post(serve(tiny_engine) + "/v1/chat/completions", body)[0] == status
 
 
 def kind_of(raw: bytes) -> str:
@@ -382,16 +462,14 @@ def test_a_budget_over_the_context_is_400_context_length_exceeded(
 
 
 def test_the_tiny_models_context_refuses_a_huge_budget_with_400(
-    serve: Callable[..., str], tiny_model: TinyModel
+    serve: Callable[..., str], tiny_model: TinyModel, tiny_engine: Engine
 ) -> None:
     """The whole path: the 512-token context of the real model."""
     body = {
         "messages": [{"role": "user", "content": tiny_model.prompt}],
         "max_tokens": 10**9,
     }
-    status, raw = post(
-        serve(GenaiEngine(tiny_model.path)) + "/v1/chat/completions", body
-    )
+    status, raw = post(serve(tiny_engine) + "/v1/chat/completions", body)
     assert (status, kind_of(raw)) == (400, "context_length_exceeded")
 
 

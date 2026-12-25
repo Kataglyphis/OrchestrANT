@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -21,18 +20,6 @@ CAT = 15
 
 # The golden's threshold: scripts/diagnostics/detector_parity.py captures at 0.25.
 THRESHOLD = 0.25
-
-
-@pytest.fixture(scope="module")
-def bridge() -> Any:  # noqa: ANN401
-    """The built module, or a skip where this install has none (ORCHESTRANT_REQUIRE_OXIDANT=1 fails instead)."""
-    if not oxidant.available():
-        if os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1":
-            pytest.fail(
-                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
-            )
-        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
-    return oxidant.load()
 
 
 @pytest.mark.parametrize("device", ["tract", "auto", "cpu", "xnnpack", "dnnl"])

@@ -18,8 +18,8 @@ from pathlib import Path
 from socket import MSG_PEEK
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
+from orchestrant.engines import add_text_engine_option, open_text_engine
 from orchestrant.genai.engine import (
-    GenaiEngine,
     GenaiError,
     GenerationOptions,
     check_request,
@@ -498,6 +498,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--model-dir", required=True, type=Path, help="a GenAI model directory"
     )
     parser.add_argument("--provider", default="cpu", choices=["cpu", "cuda", "dml"])
+    add_text_engine_option(parser)
     parser.add_argument(
         "--host",
         default="127.0.0.1",
@@ -535,7 +536,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
         api_key = api_key_from(args.api_key_env)
-        engine = GenaiEngine(args.model_dir, args.provider)
+        engine = open_text_engine(
+            "orchestrant-serve", args.engine, args.model_dir, args.provider
+        )
     except GenaiError as exc:
         sys.stderr.write(f"orchestrant-serve: {exc}\n")
         return 2
