@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 import sysconfig
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from orchestrant.paths import packaged_data_dir
@@ -12,7 +13,6 @@ from orchestrant.paths import packaged_data_dir
 
 if TYPE_CHECKING:
     import argparse
-    from pathlib import Path
 
     from orchestrant.genai.engine import GenaiEngine
     from orchestrant.oxidant import RustGenaiEngine
@@ -22,6 +22,11 @@ NO_BRIDGE = "this build has no orchestrant._oxidant (a cross build, an sdist or 
 NO_BRIDGE_IN_PACKAGE = (
     "this package has no orchestrant._oxidant, so the slower Python engine would run; "
     "build its wheel from a checkout with third_party/OxidANT and cargo"
+)
+
+NO_NOTICES_IN_PACKAGE = (
+    "this package has orchestrant._oxidant without orchestrant/_oxidant_licenses, "
+    "the notices of the Rust crates in it"
 )
 
 
@@ -37,16 +42,27 @@ def resolve_engine(name: str) -> tuple[str, str | None]:
     return ("oxidant", None) if bridge_built() else ("python", NO_BRIDGE)
 
 
+def notices_beside_bridge() -> bool:
+    """Whether the module has the notices of its crates beside it; true without a module."""
+    spec = importlib.util.find_spec("orchestrant._oxidant")
+    if spec is None or spec.origin is None:
+        return True
+    return (
+        Path(spec.origin)
+        .with_name("_oxidant_licenses")
+        .joinpath("manifest.json")
+        .is_file()
+    )
+
+
 def package_fault(fallback: str | None) -> str | None:
-    """What is wrong with a package whose `auto` fell back to Python; None outside a package."""
-    # The arm64 cross lane builds no module (setup.py), so its package runs Python by design.
-    if (
-        fallback is None
-        or packaged_data_dir() is None
-        or sysconfig.get_platform() == "win-arm64"
-    ):
+    """What is wrong with a package's Rust engine: missing, or without its crates' notices; None outside a package."""
+    if packaged_data_dir() is None:
         return None
-    return NO_BRIDGE_IN_PACKAGE
+    if fallback is None:
+        return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE
+    # The arm64 cross lane builds no module (setup.py), so its package runs Python by design.
+    return None if sysconfig.get_platform() == "win-arm64" else NO_BRIDGE_IN_PACKAGE
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

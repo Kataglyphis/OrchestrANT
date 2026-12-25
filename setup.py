@@ -130,11 +130,23 @@ else:
     setup_kwargs.update({"cmdclass": {"build_py": CleanBuildPy}})
 
 if OXIDANT:
-    from setuptools_rust import Binding, RustExtension
+    from setuptools_rust import Binding, RustExtension, build_rust
 
     if not OXIDANT_BRIDGE.is_file():
         msg = f"ORCHESTRANT_OXIDANT=1 needs {OXIDANT_BRIDGE}: git submodule update --init third_party/OxidANT"
         raise SystemExit(msg)
+
+    class BuildRust(build_rust):
+        """Build the module, then put the notices of its crates beside it."""
+
+        def run_for_extension(self, ext: RustExtension) -> None:
+            """Stage after cargo's build, which has fetched every crate."""
+            super().run_for_extension(ext)
+            module = Path(self.get_dylib_ext_path(ext, ext.name))
+            target = self.target if isinstance(self.target, str) else None
+            oxidant_wheel["stage_notices"](module.parent, target)
+
+    setup_kwargs["cmdclass"]["build_rust"] = BuildRust
     setup_kwargs["rust_extensions"] = [
         RustExtension(
             "orchestrant._oxidant",

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The packages carry the notices of the Rust crates
+
+- Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in
+  `orchestrant/_oxidant_licenses`, about 180 crates and 2 MB. Before, no package named them.
+- A crate without a licence text fails the wheel's build. A package without the texts fails its self-test and the licence
+  checks.
+
 ### 2026-12-25 — A wheel holds only libraries that its tag names
 
 - The `py3-none-any` wheel held the x86_64 `orchestrant._oxidant` of the Linux test run, and the x64 cp315t wheel held the

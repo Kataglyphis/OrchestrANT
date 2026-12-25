@@ -104,10 +104,8 @@
   - The cp315t legs have never loaded the module (it declares `gil_used = false`; no free-threaded build has run).
   - riscv64 (QEMU, D10) and the Windows arm64 cross wheel build no module and run Python; a native arm64 or
     riscv64 build of it is untried.
-  - No package carries the notices of the Rust crates `_oxidant` links, on Linux or Windows, and no check says so:
-    `scripts/third_party_notices.py` lists Python distributions and the native files outside `site-packages`. Regenerating
-    the file does not add them. The hub's `stage-cargo-licenses.py` with OxidANT's `packaging/cargo-license-policy.json`
-    collects such texts. Done when every package ships them and its licence check fails without them.
+  - No real release round has built packages with the notices of the Rust crates yet. Done when `check-package-licenses.sh`
+    and `Test-PackageLicenses.ps1` pass on one.
   - The Windows x64 packages carry the module once the hub pin has `BinaryWheelSource`. A green `windows-x64.yml` whose
     self-tests say `"engine": "oxidant"` proves it.
   - Linux carries the module because the test sync leaves it in the tree. A cp315t wheel has none where no test leg

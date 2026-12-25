@@ -21,6 +21,12 @@ A test sync leaves its compiled module in the tree, and the sdist takes it along
 from each wheel the libraries its tag does not name (`build_support/oxidant_wheel.py`): all of them from
 `py3-none-any`, and those of another ABI from a binary wheel.
 
+The same file puts the licence texts of the module's Rust crates beside it, in
+`orchestrant/_oxidant_licenses`, with the hub's `stage-cargo-licenses.py` and OxidANT's
+`third_party/OxidANT/packaging/cargo-license-policy.json`. A crate that has no text fails the build: add its row to OxidANT's
+policy. The self-test and `third_party_notices.py check` fail for a package that holds the module without
+them. `packaging/THIRD-PARTY-NOTICES.txt` does not repeat the crates.
+
 The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
 riscv64 git `opencv-python` (4.13) on win32.
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import json
 import os
 import subprocess
@@ -468,7 +470,28 @@ def test_only_a_package_must_carry_the_module(
         (tmp_path / data_dir).mkdir(parents=True)
     monkeypatch.setattr(sys, "prefix", str(tmp_path / "runtime"))
     monkeypatch.setattr(sysconfig, "get_platform", lambda: platform)
+    monkeypatch.setattr(engines, "notices_beside_bridge", lambda: True)
     assert (engines.package_fault(fallback) is not None) is faulty
+
+
+@pytest.mark.parametrize("staged", [True, False], ids=["staged", "missing"])
+def test_a_package_with_the_module_must_carry_its_crate_notices(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    staged: bool,  # noqa: FBT001
+) -> None:
+    """The self-test fails for a module without the manifest that setup.py stages beside it."""
+    module = tmp_path / "_oxidant.pyd"
+    if staged:
+        (tmp_path / "_oxidant_licenses").mkdir()
+        (tmp_path / "_oxidant_licenses/manifest.json").write_text("{}")
+    spec = importlib.machinery.ModuleSpec(
+        "orchestrant._oxidant", None, origin=str(module)
+    )
+    monkeypatch.setattr(importlib.util, "find_spec", lambda _name: spec)
+    monkeypatch.setattr(engines, "packaged_data_dir", lambda: tmp_path)
+    expected = None if staged else engines.NO_NOTICES_IN_PACKAGE
+    assert engines.package_fault(None) == expected
 
 
 @pytest.mark.parametrize(

@@ -387,6 +387,50 @@ def test_check_rejects_a_dropped_wheel_text(tmp_path: Path, native_toml: Path) -
     assert any("alpha's text" in problem for problem in problems), problems
 
 
+RUST_FILES = {
+    f"{SITE}/orchestrant/_oxidant.cpython-315-x86_64-linux-gnu.so": ELF,
+    f"{SITE}/{notices.CRATE_MANIFEST}": json.dumps(
+        {"packages": [{"files": [{"path": "tract@0.1.0/package/LICENSE"}]}]}
+    ).encode(),
+    f"{SITE}/orchestrant/_oxidant_licenses/tract@0.1.0/package/LICENSE": b"MIT",
+}
+
+
+@pytest.mark.parametrize(
+    ("changed", "expected"),
+    [
+        ({}, None),
+        ({"manifest.json": None}, "orchestrant._oxidant has no crate notices"),
+        ({"manifest.json": b'{"packages": []}'}, "names no crate text"),
+        ({"package/LICENSE": None}, "the crate text"),
+    ],
+    ids=["complete", "no_manifest", "empty_manifest", "no_text"],
+)
+def test_check_requires_the_notices_of_the_rust_crates(
+    tmp_path: Path,
+    native_toml: Path,
+    capsys: pytest.CaptureFixture[str],
+    changed: dict[str, bytes | None],
+    expected: str | None,
+) -> None:
+    """A package with the Rust module carries its crates' manifest and every text that it names."""
+    members = {**_members(), **RUST_FILES}
+    record = next(
+        name for name in members if re.search(r"/orchestrant-.*/RECORD$", name)
+    )
+    members[record] += (
+        f"\n{next(iter(RUST_FILES)).removeprefix(SITE + '/')},,\n".encode()
+    )
+    for end, data in changed.items():
+        path = next(name for name in RUST_FILES if name.endswith(end))
+        members.pop(path)
+        if data is not None:
+            members[path] = data
+    code = notices.main(["check", str(_shipped(tmp_path, native_toml, members))])
+    errors = capsys.readouterr().err
+    assert (code, errors) == (0, "") if expected is None else expected in errors
+
+
 def test_check_rejects_a_package_without_a_notice(tmp_path: Path) -> None:
     """The notice must be in the package, not only in the repository."""
     problems = _problems(

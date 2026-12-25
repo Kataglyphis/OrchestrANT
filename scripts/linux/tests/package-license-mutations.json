@@ -1818,7 +1818,7 @@
   {
     "id": "yolo.checkout-needs-engine",
     "target": "orchestrant/engines.py",
-    "find": "        or packaged_data_dir() is None\n",
+    "find": "    if packaged_data_dir() is None:\n        return None\n",
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
     "why": "A checkout without the module keeps running Python's engine."
@@ -1826,8 +1826,8 @@
   {
     "id": "yolo.arm64-package-needs-engine",
     "target": "orchestrant/engines.py",
-    "find": "        or sysconfig.get_platform() == \"win-arm64\"\n",
-    "replace": "",
+    "find": "return None if sysconfig.get_platform() == \"win-arm64\" else NO_BRIDGE_IN_PACKAGE",
+    "replace": "return NO_BRIDGE_IN_PACKAGE",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
     "why": "The arm64 cross lane builds no module by design, so its package's self-test stays green."
   },
@@ -1870,5 +1870,61 @@
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
     "why": "setup.py applies the rule to every wheel it builds."
+  },
+  {
+    "id": "crates.notices-outlive-module",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "            shutil.rmtree(notices)\n",
+    "replace": "            pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A wheel without the module carries no crate notices."
+  },
+  {
+    "id": "crates.policy-root-dropped",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "                item[\"path\"] = f\"{OXIDANT}/{item['path']}\"\n",
+    "replace": "                pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "OxidANT's policy paths are resolved from this repository's root."
+  },
+  {
+    "id": "crates.stager-failure-ignored",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "\"--output-dir\", str(output)], check=True)",
+    "replace": "\"--output-dir\", str(output)], check=False)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A crate without a licence text fails the build."
+  },
+  {
+    "id": "crates.notices-not-staged",
+    "target": "setup.py",
+    "find": "            oxidant_wheel[\"stage_notices\"](module.parent, target)\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "setup.py stages the crate notices for each module it builds."
+  },
+  {
+    "id": "crates.manifest-not-required",
+    "target": "scripts/third_party_notices.py",
+    "find": "        if manifest not in package.contents:\n            problems",
+    "replace": "        if manifest not in package.contents:\n            continue\n            problems",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "why": "The licence check fails for a module without crate notices."
+  },
+  {
+    "id": "crates.text-not-required",
+    "target": "scripts/third_party_notices.py",
+    "find": "            for path in paths\n            if path not in package.files\n",
+    "replace": "            for path in paths\n            if False\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "why": "The licence check fails for a crate text that is gone."
+  },
+  {
+    "id": "crates.self-test-blind",
+    "target": "orchestrant/engines.py",
+    "find": "return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE",
+    "replace": "return None",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The packages' self-test fails for a module without crate notices."
   }
 ]

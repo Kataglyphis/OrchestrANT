@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import runpy
+import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -47,6 +50,80 @@ def test_a_wheel_holds_only_libraries_its_tag_names(
     assert sorted(path.name for path in tmp_path.iterdir()) == sorted(
         [*kept, "engines.py"]
     )
+
+
+@pytest.mark.parametrize("pure", [True, False])
+def test_the_crate_notices_stay_only_with_the_module(
+    rules: dict[str, Any],
+    tmp_path: Path,
+    pure: bool,  # noqa: FBT001
+) -> None:
+    """A wheel that lost its library does not claim its crates."""
+    (tmp_path / f"_oxidant{GIL}").write_bytes(b"")
+    (tmp_path / rules["NOTICES_DIR"]).mkdir()
+    rules["prune_native"](tmp_path, pure=pure, ext_suffix=GIL)
+    assert (tmp_path / rules["NOTICES_DIR"]).exists() is not pure
+
+
+def test_the_policy_names_files_from_this_repositorys_root(
+    rules: dict[str, Any],
+) -> None:
+    """The hub's stager resolves each text of OxidANT's policy, and this repository's own, from one root."""
+    if not (ROOT / rules["OXIDANT"] / "packaging").is_dir():
+        pytest.skip("no OxidANT checkout")
+    packages = rules["crate_policy"](ROOT)["packages"]
+    paths = {
+        item["path"]
+        for entry in packages.values()
+        for item in entry.get("files", [])
+        if item["root"] == "workspace"
+    }
+    assert "LICENSE" in paths
+    assert [path for path in sorted(paths) if not (ROOT / path).is_file()] == []
+
+
+def test_the_module_never_builds_without_its_crate_notices(
+    rules: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The stager gets the locked graph of native/, OxidANT's policy and the wheel's target; its failure is the build's."""
+    calls: list[list[str]] = []
+
+    def run(command: list[str], **options: object) -> SimpleNamespace:
+        calls.append(command)
+        if command[0] == "cargo":
+            return SimpleNamespace(stdout=b'{"workspace_root": "native"}')
+        metadata = Path(command[command.index("--metadata") + 1])
+        assert json.loads(metadata.read_text(encoding="utf-8")) == {
+            "workspace_root": str(ROOT)
+        }
+        if options.get("check"):
+            raise subprocess.CalledProcessError(1, command)
+        return SimpleNamespace(returncode=1)
+
+    stage = rules["stage_notices"]
+    monkeypatch.setitem(stage.__globals__, "crate_policy", lambda _root: {})
+    monkeypatch.setattr(subprocess, "run", run)
+    stale = tmp_path / rules["NOTICES_DIR"]
+    stale.mkdir()
+    with pytest.raises(subprocess.CalledProcessError):
+        stage(tmp_path, "aarch64-unknown-linux-gnu", ROOT)
+    cargo, stager = calls
+    assert "--locked" in cargo
+    assert cargo[-1] == stager[stager.index("--target") + 1]
+    assert cargo[-1] == "aarch64-unknown-linux-gnu"
+    assert stager[1] == str(ROOT / rules["STAGER"])
+    assert not stale.exists()
+
+
+def test_setup_stages_the_notices_beside_each_module_it_builds() -> None:
+    """The build command calls the stager after cargo, for the target it built."""
+    setup = (ROOT / "setup.py").read_text(encoding="utf-8")
+    built = setup.index("            super().run_for_extension(ext)\n")
+    staged = setup.index(
+        '            oxidant_wheel["stage_notices"](module.parent, target)\n'
+    )
+    assert built < staged
+    assert '    setup_kwargs["cmdclass"]["build_rust"] = BuildRust\n' in setup
 
 
 def test_every_wheel_build_drops_what_its_tag_does_not_name() -> None:

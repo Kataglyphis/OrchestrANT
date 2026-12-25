@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import email.message
 import email.parser
+import json
 import posixpath
 import re
 import sys
@@ -68,6 +69,9 @@ PLATFORM_RE = re.compile(
     r"-(linux-x86_64|linux-aarch64|windows-x64|windows-arm64)\.(tar\.gz|zip)$"
 )
 PYTHON_HEADER = "Python distributions"
+# orchestrant._oxidant and the crate notices build_support/oxidant_wheel.py puts beside it.
+RUST_MODULE = re.compile(r"(?P<site>.*/)?orchestrant/_oxidant\.[^/]+\.(so|pyd)")
+CRATE_MANIFEST = "orchestrant/_oxidant_licenses/manifest.json"
 NATIVE_HEADER = "Native components outside site-packages"
 NATIVE_TEXTS = REPO / "packaging" / "native-licenses"
 
@@ -204,6 +208,11 @@ def read_package(path: Path, keep: Callable[[str], bool] | None = None) -> Packa
             elif member.issym():
                 _add_member(package, path.name, member.name, None, keep)
     return package
+
+
+def is_crate_manifest(path: str) -> bool:
+    """Whether the check reads this file for the Rust crates' notices."""
+    return path.endswith(CRATE_MANIFEST)
 
 
 def package_dists(
@@ -595,6 +604,34 @@ def _check_components(package: Package, components: list[Component]) -> list[str
     return problems
 
 
+def _check_crates(package: Package) -> list[str]:
+    """A Rust module whose crate notices the package lacks, whole or in part."""
+    problems = []
+    for site in sorted(
+        {m["site"] or "" for m in map(RUST_MODULE.fullmatch, package.files) if m}
+    ):
+        manifest = f"{site}{CRATE_MANIFEST}"
+        if manifest not in package.contents:
+            problems.append(
+                f"{package.platform}: orchestrant._oxidant has no crate notices: {manifest} is missing"
+            )
+            continue
+        crates = json.loads(package.contents[manifest])["packages"]
+        paths = [
+            f"{posixpath.dirname(manifest)}/{file['path']}"
+            for crate in crates
+            for file in crate["files"]
+        ]
+        if not paths:
+            problems.append(f"{package.platform}: {manifest} names no crate text")
+        problems += [
+            f"{package.platform}: the crate text {path} is missing"
+            for path in paths
+            if path not in package.files
+        ]
+    return problems
+
+
 def check(package: Package) -> list[str]:
     """Differences between a built package and the notice it ships; empty when they agree."""
     if NOTICE_NAME not in package.contents:
@@ -603,7 +640,11 @@ def check(package: Package) -> list[str]:
         dists, components = parse(package.contents[NOTICE_NAME].decode("utf-8"))
     except (NoticeError, ValueError, UnicodeDecodeError) as error:
         return [f"{package.platform}: the shipped {NOTICE_NAME} is malformed: {error}"]
-    return _check_dists(package, dists) + _check_components(package, components)
+    return (
+        _check_dists(package, dists)
+        + _check_components(package, components)
+        + _check_crates(package)
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -650,7 +691,7 @@ def main(argv: list[str] | None = None) -> int:
                 notice = generate(packages, components, supplied, archived)
             args.output.write_text(notice, encoding="utf-8", newline="\n")
             return 0
-        packages = [read_package(p) for p in args.packages]
+        packages = [read_package(p, is_crate_manifest) for p in args.packages]
         problems = [problem for package in packages for problem in check(package)]
     except (NoticeError, OSError, tarfile.TarError, zipfile.BadZipFile) as error:
         print(f"third-party notices: {error}", file=sys.stderr)  # noqa: T201
