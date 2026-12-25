@@ -179,10 +179,10 @@ The heavy dependencies are extras, chosen at install time:
 | `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone. The CLI imports it, and suites that fake numpy import the CLI |
 | `orchestrant/oxidant.py` | `RustDetector` behind the monitor's `Detector`, `RustGenaiEngine` behind `GenaiEngine`. `--engine auto`, the default of `yolo-monitor` and `orchestrant-chat`, is oxidant where the build carries the module, else python with `engine_fallback` |
 | `native/` | `orchestrant._oxidant`, the PyO3 module over OxidANT's `kataglyphis_py_bridge`, with its own `Cargo.lock`. Wheels build it when the submodule and cargo exist, except the arm64 cross wheel (`setup.py`). An editable sync builds it only with `ORCHESTRANT_OXIDANT=1`, which `ci_tests.sh` sets with `ORCHESTRANT_REQUIRE_OXIDANT=1` (off riscv64); `0` skips it |
-| `tests/` | `unit/`, `integration/` |
+| `tests/` | `unit/` |
 | `benchmarks/` | The LLM benchmark lab: `bench_*.py`, `nas_census.py`, prompts, tracked results, `docs/` ([README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md)) |
 | `frontend/` | The Flet benchmark viewer (the `frontend` extra): `python -m frontend.frontend [--web]` from the root |
-| `bench/` | The profiling demos and hot-path timings, not the lab |
+| `bench/` | The hot-path timings, not the lab |
 | `examples/` | Example scripts, run as [getting started § Demos](getting-started.md#demos) shows |
 | `scripts/linux/` | The hub wrappers ([ci.md § The wrappers](ci.md#the-wrappers)), and this repo's `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
 | `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the DirectML candidate scripts, `Invoke-Lint.ps1` and `Initialize-HubScript.ps1`, the dot-sourced prologue (callers set `$ErrorActionPreference = 'Stop'` first) |

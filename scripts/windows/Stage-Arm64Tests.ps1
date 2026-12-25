@@ -62,9 +62,8 @@ if ($ftWheel.Count -ne 1) {
 }
 $ftSite = Join-Path $out "site-ft"
 $ftWork = [IO.Directory]::CreateTempSubdirectory('orchestrant-ft-').FullName
-# line-profiler declares no free-threading and py-spy is a Rust binary from an sdist: neither has a cp3XYt win_arm64 wheel, and no test imports them.
 Install-PythonCrossSite -HostPython (Find-UvPython -Request "${PythonVersion}t") -SitePackages (Join-Path $ftWork "site") -RepoRoot $RepoRoot -Wheel $ftWheel[0].FullName `
-	-Extras test -Exclude line-profiler, py-spy -WorkDir $ftWork -Platform aarch64-pc-windows-msvc -PythonVersion $PythonVersion `
+	-Extras test -WorkDir $ftWork -Platform aarch64-pc-windows-msvc -PythonVersion $PythonVersion `
 	-Store (Join-Path $env:PYTHON_WHEELS_FREE_THREADED "deps") -StoreTag "cp$($PythonVersion -replace '\.', '')t-win_arm64"
 # The wheel ships no .py, but tool_fingerprint and the source-text tests read each module's source; the .pyd still outranks it on import.
 function Copy-CompiledModuleSource {

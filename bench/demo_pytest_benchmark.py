@@ -17,7 +17,6 @@ import pytest
 
 from orchestrant.benchmark.client import RESULT_FORMAT, write_report
 from orchestrant.benchmark.provenance import tool_fingerprint
-from orchestrant.dummy import SimpleMLPreprocessor
 from orchestrant.genai.engine import GenaiError, GenerationOptions
 from orchestrant.genai.server import parse_request
 from orchestrant.yolo.core.postprocess import DecodeConfig, postprocess
@@ -232,15 +231,6 @@ def test_request_parsing(reports: list[dict[str, Any]]) -> None:
     with pytest.raises(GenaiError, match="role"):
         parse_request(json.dumps(bad).encode())
     reports.append(_row("serve_request_parse", samples, body_bytes=len(raw)))
-
-
-def test_pipeline_benchmark() -> None:
-    """The profiling demos' dummy pipeline still z-scores its features."""
-    result = SimpleMLPreprocessor(10000).run_pipeline()
-    normalized = np.asarray(result["normalized"])
-    np.testing.assert_equal(normalized.shape, (10000, 3))
-    np.testing.assert_allclose(normalized.mean(axis=0), 0, atol=1e-9)
-    np.testing.assert_allclose(normalized.std(axis=0), 1, rtol=1e-9)
 
 
 def test_report_envelope(tmp_path: Path) -> None:

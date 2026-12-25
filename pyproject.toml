@@ -157,9 +157,6 @@ test = [
     "pytest",
     "requests",                                         # benchmark live-contract tests
     "pre-commit",
-    "line_profiler",                                    # line-by-line profiling
-    "memory-profiler",                                  # memory profiling
-    "py-spy; platform_machine != 'riscv64'",            # profiling
     "pytest-cov",
     "pytest-timeout",                                   # a hung test fails by name, not as the lane's limit
     "pytest-md-report",

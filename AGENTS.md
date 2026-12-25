@@ -13,7 +13,7 @@ the importable package is `orchestrant`, and nothing may derive one from the oth
 | --- | --- |
 | `orchestrant/` | The package: `pipeline/`, `yolo/` (`yolo-monitor`), `monitoring/`, `smoke/`, `benchmark/`, `genai/`, `documents/`, `engines.py`, `oxidant.py` |
 | `native/` | `orchestrant_oxidant`, the PyO3 module `orchestrant._oxidant` over OxidANT |
-| `bench/`, `build_support/` | Profiling demos and hot-path timings; the hub's wheel build |
+| `bench/`, `build_support/` | Hot-path timings; the hub's wheel build |
 | `benchmarks/`, `frontend/` | The LLM benchmark lab and its Flet viewer |
 | `tests/`, `examples/`, `resources/models/` | Tests; example scripts; the model locks |
 | `scripts/linux/`, `scripts/windows/` | Thin wrappers over hub drivers, and this repo's own scripts |

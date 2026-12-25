@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The dummy pipeline goes
+
+- `orchestrant/dummy.py`, its tests and the four profiling demos in `bench/` that ran it are gone, so the wheel no longer
+  ships them. `bench/demo_pytest_benchmark.py` stays: it times the product's own hot paths.
+- The `test` extra drops `line_profiler`, `memory-profiler` and `py-spy`, which only the demos used. The arm64 test stage
+  no longer has to leave two of them out.
+
 ### 2026-12-25 — The coding benchmark reads its stream as every other lane does
 
 - `bench_coding.ask` uses `answers.read_stream`, and `benchmarks/bench_coding_stream.py` is gone. A chunk that is no JSON,

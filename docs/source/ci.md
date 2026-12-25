@@ -166,9 +166,9 @@ package is what it tests, and under the free-threaded kit's `python3.Yt.exe` wit
 - The free-threaded leg (`run-pytest-ft.cmd`) gets `site-ft`. It holds the cross lane's cp3XYt wheel and the
   lock's core and `test` set, installed for the target with the image's `python3.Yt` by the hub's
   `Install-PythonCrossSite`. psutil's cp315t wheel, which PyPI lacks, comes from the image's
-  `wheels-free-threaded\deps`; pyyaml builds pure. line-profiler and py-spy stay out, since no test imports
-  them. The wheel ships no `.py`, so the stage copies each compiled module's source beside its `.pyd` for the
-  tool fingerprints. The import still takes the `.pyd`, which `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
+  `wheels-free-threaded\deps`; pyyaml builds pure. The wheel ships no `.py`, so the stage copies each compiled
+  module's source beside its `.pyd` for the tool fingerprints. The import still takes the `.pyd`, which
+  `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
 - The stage adds a manifest entry for x64's `bench/demo_pytest_benchmark.py`, but no `orchestrant` package
   beside the tests. Static analysis and the Cython wheel stay on x64.
 - `test-results-path: results/*` uploads the device's coverage, junit, html and md reports as the
