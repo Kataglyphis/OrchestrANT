@@ -254,10 +254,11 @@ Compiled wheels use `build_support/kataglyphis_wheel.py`, the manifest-checked c
 ANTfrastructure's shared wheel build. It sets up the compiler and holds the Cython directives.
 It also provides the build commands. The wheel loses its sources and signatures, and `RECORD`
 is written again. `setup.py` keeps the metadata and module list.
-`MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Change the
-canonical helper in ANTfrastructure and refresh the copy rather than editing it locally.
+`MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Edit the helper in
+ANTfrastructure, then refresh the copy.
 
-Dependency upgrades go through Renovate as a local CLI, never by hand:
+Dependency upgrades go through Renovate, never by hand. Its GitHub App opens the pull requests.
+To run it locally:
 
 ```bash
 bash scripts/linux/renovate-local.sh                           # what is behind, every manager

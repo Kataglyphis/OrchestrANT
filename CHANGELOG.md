@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The docs say that the Renovate app runs here
+
+- `.github/renovate.json` said the app is installed nowhere, and `docs/source/getting-started.md` named only the local
+  CLI. The app opens this repository's upgrade pull requests.
+
 ### 2026-12-25 — The actionlint config and the sponsor file have one shared copy
 
 - `.github/actionlint.yaml` is gone. The hub's linter uses its own file where a repository has none, and that file names
