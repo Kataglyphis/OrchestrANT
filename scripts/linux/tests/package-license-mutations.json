@@ -1914,8 +1914,8 @@
   {
     "id": "yolo.package-without-engine-accepted",
     "target": "orchestrant/yolo/self_test.py",
-    "find": "    if fault := package_fault(engine_fallback):\n",
-    "replace": "    if (fault := package_fault(engine_fallback)) and False:\n",
+    "find": "    if fault := package_fault():\n",
+    "replace": "    if (fault := package_fault()) and False:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
     "why": "A package that lost the Rust module fails its self-test instead of running the slower Python engine."
   },
@@ -1954,10 +1954,34 @@
   {
     "id": "wheel.pure-keeps-library",
     "target": "build_support/oxidant_wheel.py",
-    "find": "            pure or not loads_here(path.name, suffix)\n",
-    "replace": "            not loads_here(path.name, suffix)\n",
+    "find": "        kept = keep_module and path.name",
+    "replace": "        kept = path.name",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
-    "why": "A py3-none-any wheel holds no compiled library."
+    "why": "A py3-none-any wheel holds no compiled library, and a checkout's wheel only the module it builds."
+  },
+  {
+    "id": "wheel.stale-library-kept",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "keep_module and path.name.startswith(\"_oxidant.\")",
+    "replace": "keep_module",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A compiled file of an earlier build in the checkout reaches no wheel."
+  },
+  {
+    "id": "wheel.checkout-keeps-old-module",
+    "target": "setup.py",
+    "find": "keep_module=CYTHONIZE and not OXIDANT)",
+    "replace": "keep_module=CYTHONIZE)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A checkout that builds its own module leaves an older one out of the wheel."
+  },
+  {
+    "id": "yolo.named-engine-hides-missing-module",
+    "target": "orchestrant/engines.py",
+    "find": "    if bridge_built():\n        return None if notices",
+    "replace": "    if True:\n        return None if notices",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "A package without the module fails its self-test for a named engine too."
   },
   {
     "id": "wheel.foreign-abi-kept",
@@ -1970,7 +1994,7 @@
   {
     "id": "wheel.prune-not-called",
     "target": "setup.py",
-    "find": "        oxidant_wheel[\"prune_native\"](build_lib, pure=not (CYTHONIZE or OXIDANT))\n",
+    "find": "        oxidant_wheel[\"prune_native\"](build_lib, keep_module=CYTHONIZE and not OXIDANT)\n",
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
     "why": "setup.py applies the rule to every wheel it builds."

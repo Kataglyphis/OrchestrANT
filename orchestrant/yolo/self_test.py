@@ -91,8 +91,7 @@ def engine_report(detector: Detector | RustDetector) -> dict[str, Any]:
 
 def run_self_test(args: argparse.Namespace) -> int:
     """One inference on a blank frame, printed as JSON: the install check CI runs with no camera or display."""
-    engine_fallback = getattr(args, "engine_fallback", None)
-    if fault := package_fault(engine_fallback):
+    if fault := package_fault():
         sys.stdout.write(json.dumps({"ok": False, "error": fault}) + "\n")
         return 1
     model = Path(args.model)
@@ -125,6 +124,7 @@ def run_self_test(args: argparse.Namespace) -> int:
         return 1
     found = detector.detect(frame, conf_threshold=args.conf)
     detections = found.detections
+    engine_fallback = getattr(args, "engine_fallback", None)
     report = {
         "ok": True,
         "python": platform.python_version(),

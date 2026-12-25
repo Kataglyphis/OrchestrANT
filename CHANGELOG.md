@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — No old compiled file reaches a wheel
+
+- A wheel built in a developer's checkout took any `.pyd` or `.so` that an earlier build had left there. `setup.py` now
+  leaves them all out, and the module comes from the build itself. Only a binary wheel from the sdist keeps the module it finds.
+- `yolo-monitor --self-test --engine python` fails too in a package without `orchestrant._oxidant`. Before, only
+  `--engine auto` noticed.
+
 ### 2026-12-25 — The Rust module's lock follows OxidANT
 
 - `native/Cargo.lock` takes tract 0.23.11, windows 0.101 and jiff 1, which OxidANT's newest develop asks for.

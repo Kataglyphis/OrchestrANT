@@ -58,7 +58,8 @@ class CleanBuildPy(build_py):
         if build_lib.exists():
             shutil.rmtree(build_lib)
         super().run()
-        oxidant_wheel["prune_native"](build_lib, pure=not (CYTHONIZE or OXIDANT))
+        # Only a binary wheel from the sdist takes the module a test sync left; a checkout builds its own.
+        oxidant_wheel["prune_native"](build_lib, keep_module=CYTHONIZE and not OXIDANT)
 
 
 dist_name = "OrchestrANT"

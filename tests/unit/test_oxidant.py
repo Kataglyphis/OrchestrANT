@@ -444,13 +444,13 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
 
 
 @pytest.mark.parametrize(
-    ("layout", "platform", "fallback", "faulty"),
+    ("layout", "platform", "built", "faulty"),
     [
-        ("package", "win-amd64", engines.NO_BRIDGE, True),
-        ("package", "linux-x86_64", engines.NO_BRIDGE, True),
-        ("package", "win-arm64", engines.NO_BRIDGE, False),
-        ("package", "win-amd64", None, False),
-        ("checkout", "win-amd64", engines.NO_BRIDGE, False),
+        ("package", "win-amd64", False, True),
+        ("package", "linux-x86_64", False, True),
+        ("package", "win-arm64", False, False),
+        ("package", "win-amd64", True, False),
+        ("checkout", "win-amd64", False, False),
     ],
     ids=["windows_x64", "linux", "windows_arm64", "with_the_module", "checkout"],
 )
@@ -459,10 +459,10 @@ def test_only_a_package_must_carry_the_module(
     tmp_path: Path,
     layout: str,
     platform: str,
-    fallback: str | None,
+    built: bool,  # noqa: FBT001
     faulty: bool,  # noqa: FBT001
 ) -> None:
-    """A checkout runs Python's engine as before; only the arm64 cross package is built without the module."""
+    """A package without it fails whichever engine is named; only the arm64 cross package is built that way."""
     data_dir = json.loads(
         (Path(__file__).parents[2] / "packaging/app.json").read_text(encoding="utf-8")
     )["data_dir"]
@@ -470,8 +470,9 @@ def test_only_a_package_must_carry_the_module(
         (tmp_path / data_dir).mkdir(parents=True)
     monkeypatch.setattr(sys, "prefix", str(tmp_path / "runtime"))
     monkeypatch.setattr(sysconfig, "get_platform", lambda: platform)
+    monkeypatch.setattr(engines, "bridge_built", lambda: built)
     monkeypatch.setattr(engines, "notices_beside_bridge", lambda: True)
-    assert (engines.package_fault(fallback) is not None) is faulty
+    assert (engines.package_fault() is not None) is faulty
 
 
 @pytest.mark.parametrize(
@@ -506,7 +507,7 @@ def test_a_package_with_the_module_must_carry_its_crate_notices(
     monkeypatch.setattr(importlib.util, "find_spec", lambda _name: spec)
     monkeypatch.setattr(engines, "packaged_data_dir", lambda: tmp_path)
     expected = None if staged else engines.NO_NOTICES_IN_PACKAGE
-    assert engines.package_fault(None) == expected
+    assert engines.package_fault() == expected
 
 
 @pytest.mark.parametrize(

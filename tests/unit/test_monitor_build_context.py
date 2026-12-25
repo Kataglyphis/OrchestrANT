@@ -182,12 +182,10 @@ def test_the_self_test_fails_a_package_without_the_rust_engine(
     wired: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The package check goes red when its wheel lost the module, before it runs Python's engine."""
-    wired.setattr(self_test, "package_fault", lambda fallback: f"fault: {fallback}")
-    args = _args()
-    args.engine_fallback = "no module"
-    assert monitor.run_self_test(args) == 1
+    wired.setattr(self_test, "package_fault", lambda: "no module")
+    assert monitor.run_self_test(_args()) == 1
     report = json.loads(capsys.readouterr().out)
-    assert report == {"ok": False, "error": "fault: no module"}
+    assert report == {"ok": False, "error": "no module"}
 
 
 def test_the_self_test_fails_when_the_rust_engine_does_not_load(
@@ -235,7 +233,7 @@ def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
         ),
     )
     wired.setattr(self_test, "detector_for", lambda _args, _model: rust)
-    wired.setattr(self_test, "package_fault", lambda _fallback: None)
+    wired.setattr(self_test, "package_fault", lambda: None)
     wired.setattr(self_test.plugin_ep, "probe", lambda _ort: None)
     wired.setattr(engines, "packaged_data_dir", lambda: tmp_path if packaged else None)
     args = argparse.Namespace(

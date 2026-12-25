@@ -32,15 +32,18 @@ def loads_here(name: str, ext_suffix: str) -> bool:
     return named is None or wanted is None or named.group(1) == wanted.group(1)
 
 
-def prune_native(package: Path, *, pure: bool, ext_suffix: str | None = None) -> None:
-    """Drop the libraries a test sync left in the tree: each from a pure wheel, those of another ABI from a binary one.
+def prune_native(
+    package: Path, *, keep_module: bool, ext_suffix: str | None = None
+) -> None:
+    """Drop the libraries an earlier build left in the tree, all but a module of this ABI that the wheel is to keep.
 
     The crate notices go with the last module they belong to.
     """
     suffix = ext_suffix or str(sysconfig.get_config_var("EXT_SUFFIX"))
     for path in sorted(package.rglob("*")):
-        if path.suffix in NATIVE_SUFFIXES and (
-            pure or not loads_here(path.name, suffix)
+        kept = keep_module and path.name.startswith("_oxidant.")
+        if path.suffix in NATIVE_SUFFIXES and not (
+            kept and loads_here(path.name, suffix)
         ):
             path.unlink()
     for notices in sorted(package.rglob(NOTICES_DIR)):

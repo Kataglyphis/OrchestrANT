@@ -59,11 +59,11 @@ def notices_beside_bridge() -> bool:
     return bool(texts) and all(text.is_file() for text in texts)
 
 
-def package_fault(fallback: str | None) -> str | None:
+def package_fault() -> str | None:
     """What is wrong with a package's Rust engine: missing, or without its crates' notices; None outside a package."""
     if packaged_data_dir() is None:
         return None
-    if fallback is None:
+    if bridge_built():
         return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE
     # The arm64 cross lane builds no module (setup.py), so its package runs Python by design.
     return None if sysconfig.get_platform() == "win-arm64" else NO_BRIDGE_IN_PACKAGE

@@ -10,7 +10,7 @@ CI starts every MSI, MSIX, zip, deb, AppImage and tar.gz with `yolo-monitor --se
 `self_test` in `packaging/app.json`. ONNX Runtime prints a notice with braces before the report, so
 the report must stay last, between a bare `{` line and a bare `}` line.
 
-A package whose wheel lacks `orchestrant._oxidant` fails that self-test (`package_fault` in
+A package whose wheel lacks `orchestrant._oxidant` fails that self-test, whichever `--engine` it names (`package_fault` in
 `orchestrant/engines.py`). `setup.py` leaves the module out without an error where it finds no
 OxidANT or no cargo, and `--engine auto` would then run the slower Python engine. A checkout and a
 plain venv are not packages and keep running Python's engine. A package also fails when OxidANT cannot
@@ -19,8 +19,8 @@ exception, because its cross lane builds no module. `test_thread_safety.py` asks
 free-threaded Windows x64 wheel, which no package holds.
 
 A test sync leaves its compiled module in the tree, and the sdist takes it along. `setup.py` drops
-from each wheel the libraries its tag does not name (`build_support/oxidant_wheel.py`): all of them from
-`py3-none-any`, and those of another ABI from a binary wheel.
+the compiled files of earlier builds from each wheel (`build_support/oxidant_wheel.py`). Only a binary wheel
+from the sdist keeps one: the module, if its ABI is the wheel's.
 
 The same file puts the licence texts of the module's Rust crates beside it, in
 `orchestrant/_oxidant_licenses`, with the hub's `stage-cargo-licenses.py` and OxidANT's

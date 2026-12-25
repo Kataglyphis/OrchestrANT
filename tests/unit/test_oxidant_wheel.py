@@ -27,43 +27,44 @@ def rules() -> dict[str, Any]:
 
 
 @pytest.mark.parametrize(
-    ("pure", "ext_suffix", "kept"),
+    ("keep_module", "ext_suffix", "kept"),
     [
-        (True, GIL, []),
-        (False, GIL, [f"_oxidant{GIL}"]),
-        (False, FREE_THREADED, [f"_oxidant{FREE_THREADED}"]),
-        (False, ".cp315-win_amd64.pyd", [f"_oxidant{GIL}"]),
-        (False, ".cp316t-win_amd64.pyd", []),
+        (False, GIL, []),
+        (True, GIL, [f"_oxidant{GIL}"]),
+        (True, FREE_THREADED, [f"_oxidant{FREE_THREADED}"]),
+        (True, ".cp315-win_amd64.pyd", [f"_oxidant{GIL}"]),
+        (True, ".cp316t-win_amd64.pyd", []),
     ],
-    ids=["pure", "gil", "free_threaded", "windows_name", "no_match"],
+    ids=["pure_or_own_module", "gil", "free_threaded", "windows_name", "no_match"],
 )
 def test_a_wheel_holds_only_libraries_its_tag_names(
     rules: dict[str, Any],
     tmp_path: Path,
-    pure: bool,  # noqa: FBT001
+    keep_module: bool,  # noqa: FBT001
     ext_suffix: str,
     kept: list[str],
 ) -> None:
-    """A py3-none-any wheel holds no library, and a cp315t wheel none that only cp315 loads."""
-    for name in (f"_oxidant{GIL}", f"_oxidant{FREE_THREADED}", "engines.py"):
+    """A cp315t wheel takes no module that only cp315 loads, and no wheel a compiled file of an earlier build."""
+    stale = (f"gone{GIL}", f"gone{FREE_THREADED}", "plain.pyd")
+    for name in (*stale, f"_oxidant{GIL}", f"_oxidant{FREE_THREADED}", "engines.py"):
         (tmp_path / name).write_bytes(b"")
-    rules["prune_native"](tmp_path, pure=pure, ext_suffix=ext_suffix)
+    rules["prune_native"](tmp_path, keep_module=keep_module, ext_suffix=ext_suffix)
     assert sorted(path.name for path in tmp_path.iterdir()) == sorted(
         [*kept, "engines.py"]
     )
 
 
-@pytest.mark.parametrize("pure", [True, False])
+@pytest.mark.parametrize("keep_module", [True, False])
 def test_the_crate_notices_stay_only_with_the_module(
     rules: dict[str, Any],
     tmp_path: Path,
-    pure: bool,  # noqa: FBT001
+    keep_module: bool,  # noqa: FBT001
 ) -> None:
     """A wheel that lost its library does not claim its crates."""
     (tmp_path / f"_oxidant{GIL}").write_bytes(b"")
     (tmp_path / rules["NOTICES_DIR"]).mkdir()
-    rules["prune_native"](tmp_path, pure=pure, ext_suffix=GIL)
-    assert (tmp_path / rules["NOTICES_DIR"]).exists() is not pure
+    rules["prune_native"](tmp_path, keep_module=keep_module, ext_suffix=GIL)
+    assert (tmp_path / rules["NOTICES_DIR"]).exists() is keep_module
 
 
 def test_the_policy_names_files_from_this_repositorys_root(
@@ -158,6 +159,6 @@ def test_every_wheel_build_drops_what_its_tag_does_not_name() -> None:
     setup = (ROOT / "setup.py").read_text(encoding="utf-8")
     copied = setup.index("        super().run()\n")
     pruned = setup.index(
-        '        oxidant_wheel["prune_native"](build_lib, pure=not (CYTHONIZE or OXIDANT))\n'
+        '        oxidant_wheel["prune_native"](build_lib, keep_module=CYTHONIZE and not OXIDANT)\n'
     )
     assert copied < pruned
