@@ -1064,22 +1064,6 @@
     "why": "Without the flag no model is loaded."
   },
   {
-    "id": "amd.root-variable-ignored",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    root_value = settings.get(plugin.root_variable, \"\")\n",
-    "replace": "    root_value = \"\"\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "In the rocm image the module is under ORT_AMDGPU_EP_ROOT, and that place is searched first."
-  },
-  {
-    "id": "amd.empty-root-searched",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    if root_value:\n",
-    "replace": "    if root_value is not None:\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "Every image but the rocm one sets the variable to nothing; that must name no place."
-  },
-  {
     "id": "amd.unreadable-place-raises",
     "target": "orchestrant/yolo/plugin_ep.py",
     "find": "    except (OSError, ValueError) as error:\n",
@@ -1088,28 +1072,12 @@
     "why": "Before Python 3.14 a place that may not be read raises; auto must go on and a named request must name the place."
   },
   {
-    "id": "amd.name-registered-twice",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "                raise RuntimeError(message)\n            return previous\n",
-    "replace": "                raise RuntimeError(message)\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "ONNX Runtime refuses a second registration of a name."
-  },
-  {
     "id": "amd.other-registration-repeated",
     "target": "orchestrant/yolo/plugin_ep.py",
-    "find": "        register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)\n",
-    "replace": "        register_plugin_library(ort, plugin, environ=environ, reuse_existing=False)\n",
+    "find": "        eps.register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)\n",
+    "replace": "        eps.register_plugin_library(ort, plugin, environ=environ, reuse_existing=False)\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
     "why": "A name another library of the process registered is used, not registered again."
-  },
-  {
-    "id": "amd.registration-lock-dropped",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    with _LOCK:\n        previous = _REGISTERED.get(binding, {}).get(plugin.name)\n",
-    "replace": "    if True:\n        previous = _REGISTERED.get(binding, {}).get(plugin.name)\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_thread_safety.py -k plugin",
-    "why": "Threads that open their first session together must make one registration."
   },
   {
     "id": "amd.registration-error-swallowed",
@@ -1146,7 +1114,7 @@
   {
     "id": "amd.old-provider-name",
     "target": "orchestrant/yolo/plugin_ep.py",
-    "find": "PLUGINS = {\"migraphx\": MIGRAPHX}\n",
+    "find": "PLUGINS = {\"migraphx\": eps.MIGRAPHX}\n",
     "replace": "PLUGINS = {\"migraphx\": Plugin(\"MIGraphXExecutionProvider\", \"ORT_AMDGPU_EP_ROOT\", \"libmigraphx-ep.so\", \"migraphx-ep.dll\")}\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
     "why": "The registration name is the hub's, and it is the name sessions and profiles report."

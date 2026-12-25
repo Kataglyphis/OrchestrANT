@@ -10,6 +10,7 @@ from __future__ import annotations
 import functools
 import importlib
 import importlib.util
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -32,5 +33,7 @@ def hub_module(name: str) -> ModuleType:
     if not path.is_file() or spec is None or spec.loader is None:
         return importlib.import_module(f"orchestrant._hub.{name}")
     module = importlib.util.module_from_spec(spec)
+    # As an import registers it: dataclasses resolve their annotations through this entry.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module

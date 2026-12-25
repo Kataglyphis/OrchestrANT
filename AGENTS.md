@@ -69,7 +69,7 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - Never edit `packaging/THIRD-PARTY-NOTICES.txt`; generate it. A new native binary needs a row in `packaging/third-party-native.toml`.
 - Move the inference contract pin only in `scripts/linux/ai-regression.lock`; re-record the golden only on purpose ([overview § The model](docs/source/overview.md#the-model)).
 - Keep value checks out of the named-layout decode path.
-- Never edit `orchestrant/ort_plugin_eps.py`: it is the hub's MIGraphX policy ([getting started](docs/source/getting-started.md#amds-migraphx-plugin)).
+- Change the MIGraphX policy in the hub, never in `orchestrant/_hub/` ([getting started](docs/source/getting-started.md#amds-migraphx-plugin)).
 - Register MIGraphX once, never unregister it, never fall back from a set `$ORT_AMDGPU_EP_ROOT`. A new branch gets a test and an `amd.*` recipe.
 - `ci_tests.sh` and `ci_static_analysis.sh` export `PACKAGE_NAME=orchestrant`; without it they check nothing.
 - Keep `STATIC_ANALYSIS_EXTRA_PATHS` and `BANDIT_EXCLUDES` equal to `ExtraPaths` and `BanditExcludes` in `scripts/windows/python-ci.psd1`.

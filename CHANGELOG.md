@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The MIGraphX policy comes from the hub at build time
+
+- `orchestrant/ort_plugin_eps.py`, a tracked copy, is gone. `setup.py` copies the hub's module into the wheel as it does
+  `verify_ort_profile`, and a checkout reads the hub's own file. `yolo-monitor` behaves as before.
+- `hub_module` registers what it loads in `sys.modules`; without that a hub module with a dataclass could not load.
+- The four `amd.*` recipes on the copy go; the hub's suite holds those rules.
+
 ### 2026-12-25 — The dummy pipeline goes
 
 - `orchestrant/dummy.py`, its tests and the four profiling demos in `bench/` that ran it are gone, so the wheel no longer
