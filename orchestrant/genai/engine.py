@@ -77,6 +77,8 @@ class GenerationResult:
     prompt_tokens: int = 0
     time_to_first_token_ms: float = 0.0
     decode_tokens_per_second: float = 0.0
+    # Tokens of a thinking block that neither the text nor the stream holds; the Python engine shows the block.
+    hidden_thinking_tokens: int = 0
 
     @property
     def completion_tokens(self) -> int:
@@ -145,13 +147,18 @@ def end_tokens(model_dir: Path) -> frozenset[int]:
 
 def control_tokens(model_dir: Path) -> frozenset[str]:
     """Return the literal tokens the tokenizer turns into control ids: text that would cross a role boundary."""
+    return frozenset(added_tokens(model_dir))
+
+
+def added_tokens(model_dir: Path) -> dict[str, int]:
+    """Return the ids of the literal tokens ``tokenizer.json`` adds to the vocabulary, none without that file."""
     try:
         raw = (model_dir / "tokenizer.json").read_text(encoding="utf-8")
     except FileNotFoundError:
-        return frozenset()
+        return {}
     try:
         added = json.loads(raw).get("added_tokens", [])
-        return frozenset(entry["content"] for entry in added)
+        return {entry["content"]: entry["id"] for entry in added}
     except (ValueError, AttributeError, KeyError, TypeError) as exc:
         msg = f"{model_dir / 'tokenizer.json'}: {exc}"
         raise GenaiError(msg, kind="model_load_failed") from exc

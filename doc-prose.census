@@ -59,10 +59,10 @@ docs/source/getting-started.md | avg-sentence | 18.5
 docs/source/getting-started.md | long-share | 13.3
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 6.0
-docs/source/language-models.md | avg-sentence | 18.4
-docs/source/language-models.md | long-share | 9.6
+docs/source/language-models.md | avg-sentence | 18.3
+docs/source/language-models.md | long-share | 9.3
 docs/source/language-models.md | ids-per-k | 1.2
-docs/source/language-models.md | bold-per-k | 6.0
+docs/source/language-models.md | bold-per-k | 5.9
 docs/source/monitoring.md | avg-sentence | 13.0
 docs/source/monitoring.md | long-share | 2.8
 docs/source/monitoring.md | ids-per-k | 0.0

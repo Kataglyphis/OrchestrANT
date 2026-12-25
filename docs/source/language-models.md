@@ -62,8 +62,12 @@ chooses as [`yolo-monitor`](overview.md#yolo-monitor) does. It is oxidant, the s
 OxidANT's Rust engine, where this build carries it. Elsewhere it is python, the onnxruntime-genai
 module. The two differ:
 
-- The Rust engine leaves a model's `<think>` block out of the answer. Its tokens still count. The
-  Python engine streams the block as text.
+- The Rust engine leaves a model's `<think>` block out of the answer. Its tokens still count, and
+  the server's `usage` names them as `reasoning_tokens`, estimated where the tags are not single
+  tokens. The Python engine streams the block as text.
+- Some chat templates open the block in the prompt. The Rust engine then learns of it only at
+  `</think>`. A stream has shown the thinking as answer text by then. A whole answer comes without it
+  once the block has closed.
 - The Rust engine keeps its last greedy run and decodes only what the next prompt adds to it.
 - The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, pass
   `--engine python`.

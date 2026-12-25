@@ -90,6 +90,7 @@ class FakeEngine:
     failure: Exception | None = None
     fail_after: int = 0
     delay: float = 0.0
+    hidden_thinking_tokens: int = 0
     asked: list[tuple[list[dict[str, Any]], GenerationOptions]] = field(
         default_factory=list
     )
@@ -110,7 +111,10 @@ class FakeEngine:
         if self.failure and not self.fail_after:
             raise self.failure
         result = GenerationResult(
-            prompt_tokens=7, finish_reason="stop", time_to_first_token_ms=1.5
+            prompt_tokens=7,
+            finish_reason="stop",
+            time_to_first_token_ms=1.5,
+            hidden_thinking_tokens=self.hidden_thinking_tokens,
         )
         for piece in self.pieces:
             if self.cancelled.is_set() or (cancel is not None and cancel.is_set()):

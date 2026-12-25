@@ -140,6 +140,19 @@ def test_a_stream_without_include_usage_sends_no_usage(
     assert not any(isinstance(e, dict) and "usage" in e for e in events(raw))
 
 
+def test_the_usage_names_the_thinking_the_answer_leaves_out(
+    serve: Callable[[Any], str], fake_engine: type[FakeEngine]
+) -> None:
+    """Without the count orchestrant-bench divides hidden tokens by the short time the answer took."""
+    url = serve(fake_engine(hidden_thinking_tokens=2)) + "/v1/chat/completions"
+    _, whole = post(url, CHAT)
+    asked = CHAT | {"stream": True, "stream_options": {"include_usage": True}}
+    _, streamed = post(url, asked)
+    want = {"reasoning_tokens": 2}
+    assert json.loads(whole)["usage"]["completion_tokens_details"] == want
+    assert events(streamed)[-2]["usage"]["completion_tokens_details"] == want
+
+
 @pytest.mark.parametrize(
     ("failure", "status", "kind"),
     [

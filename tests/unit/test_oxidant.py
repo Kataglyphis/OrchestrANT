@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -122,6 +123,7 @@ class FakeGenerator:
             kind, why = "provider_unavailable", "'migraphx' is not cpu, cuda or dml"
             raise FakeTextFailureError(kind, why, "")
         self.pieces = ["Two ", "cats."]
+        self.thinking_chars = 0
         self.started: dict[str, Any] = {}
         self.cancelled = threading.Event()
 
@@ -147,6 +149,7 @@ class FakeGenerator:
             "prompt_tokens": 7,
             "time_to_first_token_ms": 1.5,
             "decode_tokens_per_second": 99.0,
+            "thinking_chars": self.thinking_chars,
         }
 
     def cancel(self) -> None:
@@ -191,6 +194,71 @@ def test_the_rust_text_engine_streams_and_reports_like_the_python_one(
     assert started["turns"] == [("user", "hi")]
     assert (started["max_new_tokens"], started["stop"]) == (9, ["\n"])
     assert engine.context_tokens == 2048
+
+
+@pytest.mark.parametrize(
+    ("tokens", "hidden"),
+    [
+        ([5, 6], 0),
+        ([1, 5, 2, 6], 3),
+        ([1, 5, 6], 3),
+        ([5, 6, 2, 7], 3),
+        ([5, 1, 6, 2, 7], 3),
+        ([], 0),
+    ],
+    ids=["none", "block", "cut", "opened_in_the_prompt", "after_text", "nothing"],
+)
+def test_the_tokens_of_a_thinking_block_are_counted_with_its_tags(
+    tokens: list[int], hidden: int
+) -> None:
+    """1 opens and 2 closes; a tokenizer without the tags counts nothing."""
+    assert oxidant.thinking_tokens(tokens, 1, 2) == hidden
+    assert oxidant.thinking_tokens(tokens, None, None) == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "chars", "hidden"),
+    [("Two cats.", 0, 0), ("Two cats.", 9, 2), ("7", 4000, 3), ("", 9, 4)],
+    ids=["no_thinking", "half", "one_word", "no_answer"],
+)
+def test_thinking_whose_tags_are_no_tokens_is_estimated_by_its_characters(
+    text: str, chars: int, hidden: int
+) -> None:
+    """With no count, orchestrant-bench read the thinking as answer tokens; an answer keeps one of the four at least."""
+    done = {"tokens": [5, 6, 7, 8], "text": text, "thinking_chars": chars}
+    assert oxidant.hidden_tokens(done, None, None) == hidden
+
+
+@pytest.mark.parametrize(
+    ("added", "pieces", "chars", "hidden"),
+    [
+        ({"<think>": 1, "</think>": 2}, ["Two ", "cats."], 9, 2),
+        ({"</think>": 2}, ["Hm. ", "Two ", "cats."], 12, 0),
+        ({}, ["Two ", "cats."], 9, 1),
+        ({}, ["Two ", "cats."], 0, 0),
+    ],
+    ids=["hidden", "streamed_before_its_end", "tags_are_no_tokens", "no_thinking"],
+)
+def test_the_result_counts_the_thinking_no_reader_got(
+    fake_bridge: Path,
+    added: dict[str, int],
+    pieces: list[str],
+    chars: int,
+    hidden: int,
+) -> None:
+    """The fake decodes tokens 1 to 3 to "Two cats."; what it streamed beyond that was not hidden."""
+    entries = [{"id": token, "content": text} for text, token in added.items()]
+    (fake_bridge / "tokenizer.json").write_text(
+        json.dumps({"added_tokens": entries}), encoding="utf-8"
+    )
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    engine._generator.pieces = list(pieces)  # noqa: SLF001
+    engine._generator.thinking_chars = chars  # noqa: SLF001
+    result = engine.generate(
+        [{"role": "user", "content": "hi"}], on_text=lambda _text: None
+    )
+    assert (result.hidden_thinking_tokens, result.completion_tokens) == (hidden, 3)
+    assert engine.control_tokens == frozenset(added)
 
 
 def test_a_run_cancel_event_reaches_the_rust_generator(fake_bridge: Path) -> None:

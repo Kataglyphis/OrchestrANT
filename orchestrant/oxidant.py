@@ -20,9 +20,9 @@ from orchestrant.genai.engine import (
     GenaiError,
     GenerationOptions,
     GenerationResult,
+    added_tokens,
     check_request,
     context_length,
-    control_tokens,
     refusal_kind,
 )
 from orchestrant.yolo.core.detector import Detected
@@ -145,6 +145,32 @@ class RustDetector:
         )
 
 
+def thinking_tokens(
+    tokens: Sequence[int], opening: int | None, closing: int | None
+) -> int:
+    """How many of a reply's `tokens` its thinking took, the tags included; 0 for a tokenizer without the tags."""
+    count, inside = 0, False
+    for seen, token in enumerate(tokens, start=1):
+        inside = inside or token == opening
+        count += inside
+        if token == closing:
+            # A close without an open: the chat template opened the block, so all before it was thinking.
+            count, inside = (count if inside else seen), False
+    return count
+
+
+def hidden_tokens(
+    done: dict[str, Any], opening: int | None, closing: int | None
+) -> int:
+    """How many tokens of a finished run its thinking took: counted by the tags, else estimated by its characters."""
+    tokens, chars = done["tokens"], done["thinking_chars"]
+    counted = thinking_tokens(tokens, opening, closing)
+    if counted or not chars:
+        return counted
+    # Rounded down, so an answer keeps a token: a rate divides what is left by the time after the thinking.
+    return len(tokens) * chars // (chars + len(done["text"]))
+
+
 class RustGenaiEngine:
     """The chain GenAI through OxidANT on `cpu`, `cuda` or `dml`, behind `GenaiEngine`'s `generate` and `cancel`."""
 
@@ -159,7 +185,9 @@ class RustGenaiEngine:
         with self._failures():
             self._generator = self._bridge.TextGenerator(str(model_dir), provider)
         self.context_tokens = context_length(self.model_dir)
-        self.control_tokens = control_tokens(self.model_dir)
+        added = added_tokens(self.model_dir)
+        self.control_tokens = frozenset(added)
+        self._think_tags = added.get("<think>"), added.get("</think>")
         self._lock = threading.Lock()
 
     @contextlib.contextmanager
@@ -208,6 +236,7 @@ class RustGenaiEngine:
         """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run after its current token."""
         options = options or GenerationOptions()
         self._check(messages, options)
+        streamed = 0
         # The lock first: a caller that left while it waited must not cancel the run before its own.
         with self._lock, self._failures(), self._forwarded(cancel):
             self._start(messages, options)
@@ -217,6 +246,7 @@ class RustGenaiEngine:
                 text, done = self._generator.pull()
                 if text and on_text is not None:
                     on_text(text)
+                    streamed += len(text)
                 if done is not None:
                     break
         return GenerationResult(
@@ -226,6 +256,10 @@ class RustGenaiEngine:
             prompt_tokens=done["prompt_tokens"],
             time_to_first_token_ms=done["time_to_first_token_ms"],
             decode_tokens_per_second=done["decode_tokens_per_second"],
+            # A block the prompt opened streams as text until its end shows what it was, so it was not hidden.
+            hidden_thinking_tokens=0
+            if streamed > len(done["text"])
+            else hidden_tokens(done, *self._think_tags),
         )
 
     def _start(

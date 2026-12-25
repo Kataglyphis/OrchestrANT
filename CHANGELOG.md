@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that happened before the first token. GenAI's out-of-memory text names `max_length`, so the benchmark lab would have
   taken the 400 for the model's limit.
 - `--engine oxidant` in a build without the bridge exits 2 with the way out; the chat ended in a traceback.
+- The `usage` of `orchestrant-serve` names the hidden thinking as `reasoning_tokens`, as OpenAI's does. Without it,
+  `orchestrant-bench` divided all tokens by the short time after the thinking and printed a rate many times too high.
+  Where a tokenizer has no single token for each `<think>` tag, the count is an estimate from the characters.
 - A client that leaves ends its run while the model still thinks. The Rust engine shows no text meanwhile, and the server
   noticed a closed connection only when it had text to send. A streaming client that closes only its sending side and
   reads on now counts as gone too, as one that waits for a whole answer did before.

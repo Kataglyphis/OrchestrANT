@@ -152,13 +152,16 @@ def failure_of(exc: RuntimeError) -> tuple[int, str, str]:
     return 500, "generation_failed", str(exc)
 
 
-def usage(result: GenerationResult) -> dict[str, int]:
-    """Return the OpenAI usage block of one result."""
-    return {
+def usage(result: GenerationResult) -> dict[str, Any]:
+    """Return the OpenAI usage block of one result, with the thinking its answer leaves out."""
+    block: dict[str, Any] = {
         "prompt_tokens": result.prompt_tokens,
         "completion_tokens": result.completion_tokens,
         "total_tokens": result.prompt_tokens + result.completion_tokens,
     }
+    if hidden := result.hidden_thinking_tokens:
+        block["completion_tokens_details"] = {"reasoning_tokens": hidden}
+    return block
 
 
 def timings(result: GenerationResult) -> dict[str, float]:
