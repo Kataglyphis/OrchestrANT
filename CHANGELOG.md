@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The detector timings hold every frame's preprocessing
+
+- `perf_host_run.py` and `ai_regression_run.py` time `orchestrant.yolo.core.detector`, which yolo-monitor runs. Before,
+  they timed the diagnostic's wiring for old bundles: it preprocesses once for two runs, so half of that work was missing.
+- The `perf.detector_*` figures in `perf/baseline-*.json` are from before. They are not comparable until each host records
+  them again with `bash scripts/linux/quality-report.sh --perf-host --update-baseline`.
+
 ### 2026-12-25 — A leak in a unit test fails the run again
 
 - The offline guard of `tests/unit/benchmark` let every test of the session leak, not only its own folder's, so a

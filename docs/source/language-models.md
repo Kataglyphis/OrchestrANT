@@ -277,8 +277,8 @@ ModelANT's `text-generation-v1.json` and `two_cats.jpg` at one commit from
   every case. On a Pi 5 the three took 342, 138 and 175 s.
 - `ai_regression_run.py replay` greedy-decodes each text-generation-v1 case and fails unless the
   token ids equal `expected_ids` and the text contains `must_contain`.
-- `ai_regression_run.py detector` runs the packaged diagnostic's production pre- and postprocess
-  twice on `two_cats.jpg`, and the hub's `compare_detector_parity.py` requires both cats.
+- `ai_regression_run.py detector` runs yolo-monitor's `Detector` twice on `two_cats.jpg` through the
+  packaged diagnostic, and the hub's `compare_detector_parity.py` requires both cats.
 - `language_e2e.py` runs the language commands on the tiny model and fails on a problem it names; SmolLM2-135M's
   answers go to `language-e2e.json`, ungraded. PDF text is proved only where PyMuPDF is installed, which the image does
   not do (`pdf_proved` in the report).
