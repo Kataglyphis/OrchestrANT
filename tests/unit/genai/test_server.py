@@ -626,14 +626,19 @@ def test_a_request_that_gets_no_turn_in_time_is_503_busy_with_retry_after(
     assert serve_module.TURN_WAIT == 300.0
 
 
-def test_a_whole_answer_whose_client_left_is_cancelled(
-    serve: Callable[..., str], fake_engine: type[FakeEngine]
+@pytest.mark.parametrize("stream", [False, True], ids=["whole", "streamed"])
+@pytest.mark.parametrize("piece", ["x", ""], ids=["text", "hidden_thinking"])
+def test_an_answer_whose_client_left_is_cancelled(
+    serve: Callable[..., str],
+    fake_engine: type[FakeEngine],
+    piece: str,
+    stream: bool,  # noqa: FBT001
 ) -> None:
-    """A caller that leaves before its whole answer is written no longer costs the rest of its budget."""
-    engine = fake_engine(pieces=["x"] * 400, delay=0.01)
+    """A caller that leaves costs no more of its budget, also while the engine shows no text a write could fail on."""
+    engine = fake_engine(pieces=[piece] * 400, delay=0.01)
     base = serve(engine)
     port = int(base.rsplit(":", 1)[1])
-    body = json.dumps(CHAT).encode()
+    body = json.dumps(CHAT | {"stream": stream}).encode()
     head = (
         "POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n"
         f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n"
@@ -643,7 +648,7 @@ def test_a_whole_answer_whose_client_left_is_cancelled(
         assert wait_for(lambda: len(engine.asked) == 1)
     assert wait_for(lambda: len(engine.results) == 1)
     assert engine.results[0].finish_reason == "cancelled"
-    assert len(engine.results[0].text) < 400
+    assert len(engine.results[0].tokens) < 400
     # The next caller gets its whole answer.
     engine.delay = 0.0
     status, raw = post(base + "/v1/chat/completions", CHAT)

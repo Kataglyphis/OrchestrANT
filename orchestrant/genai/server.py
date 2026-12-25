@@ -169,6 +169,21 @@ def timings(result: GenerationResult) -> dict[str, float]:
     }
 
 
+class ClientGone(threading.Event):
+    """One request's cancel, which asks the socket too: while an engine hides a model's thinking, no write can fail."""
+
+    def __init__(self, conn: socket) -> None:
+        """Watch the connection the request came on."""
+        super().__init__()
+        self._conn = conn
+
+    def is_set(self) -> bool:
+        """Whether a write failed or the client closed its end."""
+        if not super().is_set() and client_left(self._conn):
+            self.set()
+        return super().is_set()
+
+
 class Server(ThreadingHTTPServer):
     """One engine behind the HTTP routes; the engine runs one generation at a time, at most MAX_HANDLERS requests are handled."""
 
@@ -353,14 +368,9 @@ class Handler(BaseHTTPRequestHandler):
     def _complete(
         self, messages: list[dict[str, Any]], options: GenerationOptions
     ) -> None:
-        gone = threading.Event()
-
-        def watch(_piece: str) -> None:
-            if client_left(self.connection):
-                gone.set()
-
+        gone = ClientGone(self.connection)
         try:
-            result = self.served.engine.generate(messages, options, watch, gone)
+            result = self.served.engine.generate(messages, options, None, gone)
         except RuntimeError as exc:
             self._error(*failure_of(exc))
             return
@@ -385,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         self._stream_open = False
         envelope = self._envelope("chat.completion.chunk")
-        gone = threading.Event()
+        gone = ClientGone(self.connection)
         try:
             result = self.served.engine.generate(
                 messages,

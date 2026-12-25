@@ -33,6 +33,9 @@ if TYPE_CHECKING:
 
     from orchestrant.yolo.core.postprocess import Detection
 
+# How often a run looks at its cancel event while a pull blocks, in seconds.
+_CANCEL_POLL = 0.1
+
 # The wheel's core is libonnxruntime.so.1.31.1, which Python loads; the amd bundle's plugin core .so.1 beside it is not.
 _ORT_GLOB = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so.*.*.*"
 
@@ -168,6 +171,28 @@ class RustGenaiEngine:
                 f"{message} ({genai})" if genai else message, kind=kind
             ) from failure
 
+    @contextlib.contextmanager
+    def _forwarded(self, cancel: threading.Event | None) -> Generator[None]:
+        """Hand `cancel` to Rust also while a pull blocks: one pull decodes a model's whole hidden thinking."""
+        if cancel is None:
+            yield
+            return
+        done = threading.Event()
+
+        def forward() -> None:
+            # Not once but until the run ends, since a start resets Rust's own flag.
+            while not done.wait(_CANCEL_POLL):
+                if cancel.is_set():
+                    self._generator.cancel()
+
+        thread = threading.Thread(target=forward, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            done.set()
+            thread.join()
+
     def generate(
         self,
         messages: Sequence[dict[str, Any]],
@@ -175,10 +200,11 @@ class RustGenaiEngine:
         on_text: Callable[[str], None] | None = None,
         cancel: threading.Event | None = None,
     ) -> GenerationResult:
-        """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run at its next piece."""
+        """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run after its current token."""
         options = options or GenerationOptions()
         self._check(messages, options)
-        with self._lock, self._failures():
+        # The lock first: a caller that left while it waited must not cancel the run before its own.
+        with self._lock, self._failures(), self._forwarded(cancel):
             self._start(messages, options)
             while True:
                 if cancel is not None and cancel.is_set():
@@ -219,5 +245,5 @@ class RustGenaiEngine:
             raise GenaiError(msg, kind="invalid_options") from exc
 
     def cancel(self) -> None:
-        """End the running generation at its next piece, from any thread."""
+        """End the running generation after its current token, from any thread."""
         self._generator.cancel()

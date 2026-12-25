@@ -119,7 +119,7 @@ class FakeEngine:
             time.sleep(self.delay)
             result.text += piece
             result.tokens.append(len(result.tokens))
-            if on_text:
+            if on_text and piece:
                 on_text(piece)
             if self.failure and len(result.tokens) == self.fail_after:
                 raise self.failure

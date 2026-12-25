@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
   PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python.
 - `--engine oxidant` in a build without the bridge exits 2 with the way out; the chat ended in a traceback.
+- A client that leaves ends its run while the model still thinks. The Rust engine shows no text meanwhile, and the server
+  noticed a closed connection only when it had text to send. A streaming client that closes only its sending side and
+  reads on now counts as gone too, as one that waits for a whole answer did before.
 
 ### 2026-12-25 — The MIGraphX policy comes from the hub at build time
 

@@ -890,10 +890,10 @@
   {
     "id": "genai.serve-whole-answer-not-cancelled",
     "target": "orchestrant/genai/server.py",
-    "find": "            if client_left(self.connection):\n                gone.set()\n",
-    "replace": "            if client_left(self.connection):\n                pass\n",
+    "find": "        if not super().is_set() and client_left(self._conn):\n",
+    "replace": "        if False:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_server.py",
-    "why": "A whole answer whose client left stops decoding instead of spending the rest of its budget."
+    "why": "An answer whose client left stops decoding, whole or while no text flows, instead of spending the rest of its budget."
   },
   {
     "id": "genai.serve-early-bytes-count-as-close",

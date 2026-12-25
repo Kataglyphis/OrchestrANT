@@ -202,6 +202,60 @@ def test_a_run_cancel_event_reaches_the_rust_generator(fake_bridge: Path) -> Non
     assert result.finish_reason == "cancelled"
 
 
+def test_a_cancel_reaches_a_pull_that_hides_thinking(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One pull decodes a whole thinking block, so an event set meanwhile must not wait for the block's end."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    generator = engine._generator  # noqa: SLF001 -- the fake whose pull blocks here
+    cancel = threading.Event()
+    reached: list[bool] = []
+
+    def think() -> tuple[str, dict[str, Any] | None]:
+        cancel.set()
+        reached.append(generator.cancelled.wait(timeout=10))
+        return FakeGenerator.pull(generator)
+
+    monkeypatch.setattr(generator, "pull", think)
+    result = engine.generate([{"role": "user", "content": "hi"}], cancel=cancel)
+    assert (reached, result.finish_reason) == ([True], "cancelled")
+    # The thread that handed it over ended with the run, so it cannot cancel the next one.
+    generator.cancelled.clear()
+    assert not generator.cancelled.wait(timeout=0.5)
+
+
+def test_a_waiting_callers_cancel_leaves_the_run_before_it_alone(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The second caller has left before its turn; the run that holds the generator meanwhile is not its own."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    generator = engine._generator  # noqa: SLF001 -- the fake whose first pull blocks here
+    pulling = threading.Event()
+
+    def pull() -> tuple[str, dict[str, Any] | None]:
+        if not pulling.is_set():
+            pulling.set()
+            # Long enough for a cancel to cross; the right order lets none come.
+            generator.cancelled.wait(timeout=0.5)
+        return FakeGenerator.pull(generator)
+
+    monkeypatch.setattr(generator, "pull", pull)
+    ends: dict[str, str] = {}
+
+    def run(name: str, cancel: threading.Event | None = None) -> None:
+        turn = [{"role": "user", "content": "hi"}]
+        ends[name] = engine.generate(turn, cancel=cancel).finish_reason
+
+    first = threading.Thread(target=run, args=("first",))
+    first.start()
+    assert pulling.wait(timeout=10)
+    left = threading.Event()
+    left.set()
+    run("second", left)
+    first.join(timeout=10)
+    assert ends == {"first": "stop", "second": "cancelled"}
+
+
 def test_a_bridge_failure_is_a_genai_error_of_its_kind(fake_bridge: Path) -> None:
     """The kind survives, so the server maps it to the same HTTP status."""
     with pytest.raises(GenaiError) as raised:
