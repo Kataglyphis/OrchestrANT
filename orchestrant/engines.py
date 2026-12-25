@@ -35,8 +35,8 @@ def add_text_engine_option(parser: argparse.ArgumentParser) -> None:
         "--engine",
         default="auto",
         choices=["auto", "python", "oxidant"],
-        help="auto (default): oxidant where this build has it, else python; oxidant: the chain GenAI through "
-        "OxidANT's Rust engine; python: onnxruntime-genai from Python",
+        help="auto (default): oxidant where this build has it and the chain GenAI is there, else python; "
+        "oxidant: the chain GenAI through OxidANT's Rust engine; python: onnxruntime-genai from Python",
     )
 
 
@@ -44,13 +44,19 @@ def open_text_engine(
     command: str, name: str, model_dir: Path, provider: str
 ) -> GenaiEngine | RustGenaiEngine:
     """The engine `--engine` names, `auto` resolved; both answer `generate` and `cancel` alike."""
-    name, fallback = resolve_engine(name)
-    if fallback:
-        sys.stderr.write(f"{command}: {fallback}\n")
-    if name == "oxidant":
+    from orchestrant.genai.engine import GenaiEngine, GenaiError  # noqa: PLC0415 -- the choice alone imports neither engine
+
+    engine, fallback = resolve_engine(name)
+    if engine == "oxidant":
         from orchestrant.oxidant import RustGenaiEngine  # noqa: PLC0415 -- only this engine loads the native bridge
 
-        return RustGenaiEngine(model_dir, provider)
-    from orchestrant.genai.engine import GenaiEngine  # noqa: PLC0415 -- the choice alone imports neither engine
-
+        try:
+            return RustGenaiEngine(model_dir, provider)
+        except GenaiError as exc:
+            # A wheel carries the bridge but no GenAI, and Rust refuses the one PyPI installs beside it.
+            if name != "auto" or exc.kind != "library_unavailable":
+                raise
+            fallback = f"{exc.detail}, so onnxruntime-genai runs from Python"
+    if fallback:
+        sys.stderr.write(f"{command}: {fallback}\n")
     return GenaiEngine(model_dir, provider)

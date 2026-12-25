@@ -69,8 +69,8 @@ module. The two differ:
   `</think>`. A stream has shown the thinking as answer text by then. A whole answer comes without it
   once the block has closed.
 - The Rust engine keeps its last greedy run and decodes only what the next prompt adds to it.
-- The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, pass
-  `--engine python`.
+- The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, `auto` says so
+  and runs the Python engine. A named `oxidant` stops.
 
 `orchestrant-serve` answers `GET /v1/models` and `POST /v1/chat/completions`, whole or as a
 server-sent stream with `stream_options.include_usage`. Each answer carries a `timings` object with

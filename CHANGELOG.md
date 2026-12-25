@@ -21,8 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 2026-12-25 — `orchestrant-serve` takes `--engine`, as the chat does
 
 - `orchestrant-serve` runs OxidANT's Rust engine wherever the build carries it, else the Python engine with the reason
-  on stderr. The Rust engine leaves a model's `<think>` block out of the answer and loads only the chain's GenAI build;
-  `--engine python` keeps the old behaviour. Both commands open their engine through `orchestrant/engines.py`.
+  on stderr. The Rust engine leaves a model's `<think>` block out of the answer; `--engine python` keeps the old
+  behaviour. Both commands open their engine through `orchestrant/engines.py`.
+- The Rust engine loads only the chain's GenAI build. Beside PyPI's, which the `ml-ai` and `gpu` extras install, `auto`
+  now says so and runs the Python engine. The chat ended there with exit 2.
 - A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
   PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python. A value that
   GenAI refuses, such as `top_p` 7, is a 400 on both engines too.

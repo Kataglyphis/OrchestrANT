@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from orchestrant import engines, oxidant
+from orchestrant.genai import engine as engine_module
 from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 
@@ -437,6 +438,42 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     assert engines.resolve_engine("auto") == ("python", engines.NO_BRIDGE)
     assert engines.resolve_engine("oxidant") == ("oxidant", None)
     assert engines.resolve_engine("python") == ("python", None)
+
+
+@pytest.mark.parametrize(
+    ("named", "kind", "runs"),
+    [
+        ("auto", "library_unavailable", True),
+        ("oxidant", "library_unavailable", False),
+        ("auto", "model_load_failed", False),
+    ],
+    ids=["auto", "named", "another_failure"],
+)
+def test_only_auto_goes_on_without_the_chains_genai(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    named: str,
+    kind: str,
+    runs: bool,  # noqa: FBT001
+) -> None:
+    """A wheel carries the bridge but no GenAI, and Rust refuses the one PyPI installs beside it."""
+
+    def refuse(*_args: object) -> None:
+        said = "not the chain's GenAI"
+        raise GenaiError(said, kind=kind)
+
+    monkeypatch.setattr(engines, "bridge_built", lambda: True)
+    monkeypatch.setattr(oxidant, "RustGenaiEngine", refuse)
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *args: args)
+    if runs:
+        opened = engines.open_text_engine("serve", named, tmp_path, "cpu")
+        assert opened == (tmp_path, "cpu")
+        assert "serve: not the chain's GenAI, so " in capsys.readouterr().err
+        return
+    with pytest.raises(GenaiError) as raised:
+        engines.open_text_engine("serve", named, tmp_path, "cpu")
+    assert raised.value.kind == kind
 
 
 def test_a_rust_only_device_without_the_bridge_names_why(
