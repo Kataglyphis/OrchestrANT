@@ -59,7 +59,9 @@ def test_ask_reads_every_shared_stream_case(case, monkeypatch):
     )
     counts = [prompt, completion]
     assert (None if None in counts else counts) == expect["usage"]
-    assert ttft is not None and ttft >= 0
+    # A reply without a word has no first one.
+    assert (ttft is not None) == bool(text or think)
+    assert ttft is None or ttft >= 0
 
 
 def test_a_reply_with_a_broken_chunk_is_errored_not_graded_on_its_rest(monkeypatch):

@@ -38,6 +38,8 @@ jobs:
         ./Test-PythonAppSelfTest.ps1 -Bundle $unpacked -Command yolo-monitor,--self-test -Root $unpacked
       # In the installed MSI and MSIX, on the device.
       installed-run-command: Assert-InstalledProgram . yolo-monitor.exe --self-test
+      # The latest release's MSI goes in first, and the new one must replace it.
+      upgrade-released-msi: true
       # The pytest suite under the bundle's own arm64 python.exe (Stage-Arm64Tests.ps1); a pure-Python tree, hence floor 0.
       test-artifact-dir: dist/windows-arm64-tests
       test-arch-gate-min-inspected: 0

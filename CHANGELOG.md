@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The benchmark's load comes from the hub
+
+- `quality-report.sh --perf-host` takes the prompt, the reply's length and the run counts from ANTfrastructure's
+  `perf-host.json`. The detector takes 30 timed captures, as in the other repositories, instead of 40.
+- Both files in `perf/` hold 40 captures. They have to be recorded again on their hosts, a Ryzen 9 and a Cortex-A76.
+
+### 2026-12-25 — A new MSI replaces an installed one of the same version
+
+- The MSI comes from ANTfrastructure's one WiX source. Before, a second build of one version stayed installed beside the
+  first. An older version is replaced as before.
+- Both Windows lanes install the MSI of the latest release first, and the new one must replace it.
+
 ### 2026-12-25 — The CPU count, the card choice and the Ruff settings come from the hub
 
 - `orchestrant/cpus.py` and `orchestrant/smoke/directml.py` use the hub's `usable_cpus` and `dxgi_adapters`, which
@@ -3319,7 +3331,6 @@ on windows-11-arm), with the reports uploaded from the device.
 - **The viewer `render()` API takes its nine telemetry arguments by keyword.**
   They were positional-or-keyword (ruff `PLR0917`); every call site already
   passed them by keyword except one internal `wx.CallAfter`.
-
 
 ### Security
 - `orchestrant/pipeline/capture/gstreamer.py` carries explicit, justified
