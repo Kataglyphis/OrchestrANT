@@ -93,15 +93,14 @@
   test with a fake `cv2.VideoCapture` records the FOURCC asked for before the size, and the session summary names the
   FOURCC and the measured camera FPS.
 
-- [ ] **The rest of the lab's copied wire logic** (L, ★★). The stream readers are one since 2026-11-14
-  (`answers.stream_chunks`), and the context-overflow rule since 2026-11-15 (`orchestrant/benchmark/failures.py`,
-  `classify_failure`, used by coding, chat and tools; owner decision: change now, re-record the lab baselines at the
-  next lab session, as the three fingerprints moved). `_determinism_extra` is one since 2026-11-17
-  (`determinism.determinism_extra`). Left: `benchmarks/bench_coding_stream.py:19-41` is a fourth stream reader. Last, as one
-  batch: `bench_coding.ask` on `answers.read_stream` and `bench_coding_stream.py` removed, with a live run before and
-  after as Phase 4b did. Done when a source test holds SSE parsing and `urlopen` to `client.py` and `answers.py`, with
-  a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py`'s `_get_json`). Shared
-  flags and one ranking table are left out: cosmetic.
+- [ ] **The rest of the lab's copied wire logic** (M, ★★). Every lane reads its stream through `answers.stream_chunks`,
+  which a source test holds, and takes the overflow rule from `failures.classify_failure`. Shared flags and one ranking
+  table are left out: cosmetic. Left:
+  - `bench_coding` took `answers.read_stream` on 2026-12-25 without a live run. Run it on one model server from the last
+    commit that has `benchmarks/bench_coding_stream.py` and from the current one, then `bench_compare.py` on the two.
+  - Re-record the coding, chat and tools baselines at the next lab session (owner decision): their fingerprints moved.
+  - `lanes.stream_once` opens its request itself. Done when it goes through `client.post_json` and a source test holds
+    `urlopen` to `client.py`, with a short allow-list (`provenance.py`, `gateway.py`, `openai_api.py`'s `_get_json`).
 
 - [ ] **OxidANT's Rust engine: what is not yet proven** (M, ★★★; owner 2026-11-30). `--engine auto`, the default,
   runs `orchestrant._oxidant` wherever the wheel carries it and Python's ONNX Runtime elsewhere, with
@@ -114,19 +113,12 @@
   - The GPU devices (`cuda`, `migraphx`, `directml`) have run on no card through the Rust engine; `xnnpack` and
     `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
   - Android: detection on tract in a Flet APK waits on hub CON321.
-- [ ] **Oxidation review: retire the fourth stream reader** (S, ★★; owner D10, D11, 2026-11-21). D10 (no
-  Python-to-Rust binding) was reversed by the owner on 2026-11-30: OmniAccelerANT's devices and tasks come through
-  OxidANT's `kataglyphis_py_bridge` and this repository's `native/` PyO3 crate, since OxidANT has no Cargo features.
-  D10's costs are the item above. Left:
-  the fourth stream reader goes as *The rest of the lab's copied wire logic* says, which needs a live run before and after. The ORT-profile
-  counter is the hub's since 2026-11-23 (hub CON289; 3abd84e, ce48210), and `orchestrant-stream` went on 2026-11-21
-  (D11).
 
 ## Quality queue
 
 The top 5 of `logs/code-quality/queue.md` (`bash scripts/linux/quality-report.sh`), leaving out `doc-dupes-hub.allow`, which the owner keeps in every AGENTS.md; re-sync when it moves.
 
-- [ ] `file-size.allow:16` budget 2797, `benchmarks/bench_coding.py` (allow_budget_total)
+- [ ] `file-size.allow:16` budget 2794, `benchmarks/bench_coding.py` (allow_budget_total)
 - [ ] `file-size.allow:17` budget 2490, `benchmarks/bench_tasks.py` (allow_budget_total)
 - [ ] `file-size.allow:18` budget 1746, `benchmarks/bench_tools.py` (allow_budget_total)
 - [ ] `file-size.allow:15` budget 1444, `benchmarks/bench_agent.py` (allow_budget_total)

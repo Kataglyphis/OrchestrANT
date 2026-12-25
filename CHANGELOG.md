@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The coding benchmark reads its stream as every other lane does
+
+- `bench_coding.ask` uses `answers.read_stream`, and `benchmarks/bench_coding_stream.py` is gone. A chunk that is no JSON,
+  or any `error` but null, now makes the attempt `ERROR`. Before, the chunk was skipped and the rest graded as the answer.
+- Whole replies read as before: the recorded transcripts, the hub's stream cases and 20,000 built streams gave the same
+  text, thinking, token counts and finish reason through both readers.
+- The tool's `tool_sha256` moves, so a coding baseline from before reads `BENCHMARK SOURCE CHANGED`. A run against a model
+  server is still open (`BACKLOG.md`).
+
 ### 2026-12-25 — The detector timings hold every frame's preprocessing
 
 - `perf_host_run.py` and `ai_regression_run.py` time `orchestrant.yolo.core.detector`, which yolo-monitor runs. Before,

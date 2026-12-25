@@ -1,5 +1,7 @@
 """Recorded SSE transcripts through every stream reader of the lab: an error inside a stream is an error in each."""
 
+import ast
+import itertools
 import re
 import urllib.request
 from pathlib import Path
@@ -11,6 +13,7 @@ from orchestrant.benchmark.answers import read_stream
 
 
 STREAMS = Path(__file__).with_name("streams")
+ROOT = Path(__file__).resolve().parents[3]
 
 # Per transcript: the answer, the thinking, the counted pieces, whether a usage chunk came, or the error it carries.
 EXPECTED = {
@@ -107,3 +110,17 @@ def test_the_contract_probe(name, monkeypatch):
         assert answer == "error"
     else:
         assert answer == ("yes" if want["usage"] else "no")
+
+
+@pytest.mark.source_tree
+def test_only_answers_py_parses_stream_lines():
+    """A lane with a parser of its own skipped the chunks this one refuses."""
+    sources = [ROOT.glob("orchestrant/benchmark/*.py"), ROOT.glob("benchmarks/*.py")]
+    parsers = {
+        path.name
+        for path in itertools.chain(*sources)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Constant)
+        and node.value in ("data:", b"data:", "[DONE]", b"[DONE]")
+    }
+    assert parsers == {"answers.py"}
