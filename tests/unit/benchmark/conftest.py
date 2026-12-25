@@ -1,10 +1,13 @@
 """Suite-wide guards: tests run offline, reaching only listeners they bind themselves (loopback included)."""
 
 import os
+import pathlib
 import socket
 
 import pytest
 
+
+_HERE = pathlib.Path(__file__).resolve().parent
 
 # The two modules that talk to a live server on purpose; both skip when nothing answers.
 _LIVE_ENDPOINT_MODULES = {"test_harness_against_ollama.py", "test_v1_api.py"}
@@ -82,6 +85,8 @@ def no_network(request, monkeypatch):
         port = address[1] if isinstance(address, tuple) and len(address) > 1 else None
         if port in _OWN_PORTS:
             return real_connect(self, address)
+        # Not an OSError, so socket.create_connection would not close it either.
+        self.close()
         raise NetworkAccessInATest(
             f"{request.node.nodeid} tried to connect to {address!r}, which no "
             f"test in this process is listening on. These tests run offline: "
@@ -99,4 +104,6 @@ def pytest_collection_modifyitems(items):
         "ignore::pytest.PytestUnraisableExceptionWarning",
     )
     for item in items:
-        item.add_marker(marker)
+        # The hook gets the whole session's items; the other suites keep their ResourceWarning errors.
+        if _HERE in item.path.parents:
+            item.add_marker(marker)

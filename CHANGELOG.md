@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — A leak in a unit test fails the run again
+
+- The offline guard of `tests/unit/benchmark` let every test of the session leak, not only its own folder's, so a
+  `ResourceWarning` failed nothing. It now marks its own tests alone and closes the socket it refuses, as the guard of
+  `benchmarks/tests` has done.
+
 ### 2026-12-24 — The two Flet viewers wear the kataglyphis-theme
 
 - The benchmark viewer and the camera viewer take the brand's colours, as the family's websites, slides and apps do:
