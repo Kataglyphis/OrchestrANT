@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The actionlint config and the sponsor file have one shared copy
+
+- `.github/actionlint.yaml` is gone. The hub's linter uses its own file where a repository has none, and that file names
+  the two `ubuntu-26.04` labels. The GPU labels were never checked: actionlint cannot see through `matrix.gpu-runner`.
+- `.github/FUNDING.yml` is gone. GitHub shows the one in the account's public `.github` repository.
+
 ### 2026-12-25 — `orchestrant-serve` takes `--engine`, as the chat does
 
 - `orchestrant-serve` runs OxidANT's Rust engine wherever the build carries it, else the Python engine with the reason

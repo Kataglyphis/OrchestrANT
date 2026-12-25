@@ -61,8 +61,9 @@ suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.
 Workflow names follow the fleet convention of the hub's `adopting-in-a-new-project.md`. Every lane file sets
 a top-level `permissions: contents: read`. `on-request.yml` and `release.yml` start from `{}` and grant per
 job. Only the two `release-publish.yml` calls of `release.yml` get `contents: write`. GitHub checks that
-grant against every job of the called file, its read-only check job included. `.github/actionlint.yaml`
-only adds the `ubuntu-26.04` runner labels the pinned actionlint predates; it disables no rule.
+grant against every job of the called file, its read-only check job included. The lint lane runs actionlint
+with the hub's `third_party/ANTfrastructure/.github/actionlint.yaml`. That file adds the `ubuntu-26.04`
+runner labels the pinned actionlint predates and disables no rule. A run by hand names it with `-config-file`.
 
 `retry-disk-refusal.yml` re-runs one job that the hub's `prepare-linux-ci-host` refused for runner disk. It
 never re-runs `On request`, `release.yml` or the GPU inventory lane.
