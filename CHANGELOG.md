@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — A new MSI replaces an installed one of the same version
+
+- The MSI comes from ANTfrastructure's one WiX source. Before, a second build of one version stayed installed beside the
+  first. An older version is replaced as before.
+- Both Windows lanes install the MSI of the latest release first, and the new one must replace it.
+
 ### 2026-12-25 — The CPU count, the card choice and the Ruff settings come from the hub
 
 - `orchestrant/cpus.py` and `orchestrant/smoke/directml.py` use the hub's `usable_cpus` and `dxgi_adapters`, which
