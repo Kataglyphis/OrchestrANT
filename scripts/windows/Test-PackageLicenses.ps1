@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubRoot $HubRoot -HubModule 'WindowsScripts.Shared', 'WindowsSourceBuild.Common', 'WindowsMsiLicense.Common'
+. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubRoot $HubRoot -HubModule 'WindowsScripts.Shared', 'WindowsDataLock.Common', 'WindowsSourceBuild.Common', 'WindowsMsiLicense.Common'
 $fetcher = Join-Path $HubRoot 'linux/scripts/lib/fetch-data-lock.py'
 function Get-PackageArtifacts([string]$Directory, [string]$TargetArch) {
     $root = [Management.Automation.WildcardPattern]::Escape((Resolve-Path -LiteralPath $Directory).ProviderPath)
@@ -27,7 +27,7 @@ function Invoke-RepoPython([string]$Script, [string[]]$Arguments) {
 $work = New-TemporaryDirectory -Prefix 'orchestrant-package-license-'
 try {
     $lock = Join-Path $RepoRoot 'resources/models/models.lock'
-    $modelTexts = Get-LockedFile -Lock $lock -Pattern '\.(LICENSE|NOTICE)$'
+    $modelTexts = @(Get-DataLockFile -Lock $lock -Suffix '.onnx' -Companion '.LICENSE', '.NOTICE' | Select-Object -Skip 1)
     & python -I $fetcher --lock $lock --dest $work @($modelTexts | ForEach-Object { '--only'; $_ })
     if ($LASTEXITCODE -ne 0) { throw "Fetching locked model texts failed (exit $LASTEXITCODE)" }
     $artifacts = Get-PackageArtifacts -Directory $PackageDirectory -TargetArch $Arch

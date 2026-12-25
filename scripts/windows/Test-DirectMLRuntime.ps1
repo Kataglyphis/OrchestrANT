@@ -9,9 +9,9 @@ param(
     [switch]$InventoryOnly
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubModule 'WindowsOrtLicense.Common', 'WindowsPackageBinary.Common', 'WindowsMsiLicense.Common'
+. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubModule 'WindowsDataLock.Common', 'WindowsOrtLicense.Common', 'WindowsPackageBinary.Common', 'WindowsMsiLicense.Common'
 $lock = Join-Path $repo 'resources/models/models.lock'
-$modelNames = Get-LockedFile -Lock $lock
+$modelNames = Get-DataLockFile -Lock $lock
 $modelDirectory = Join-Path $Bundle 'share/orchestrant/models'
 function Assert-LockedDetectorModel {
     & python -I (Join-Path $hub 'shared/python/verify_locked_files.py') --root $Bundle `

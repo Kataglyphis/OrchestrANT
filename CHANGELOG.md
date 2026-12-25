@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `python scripts/third_party_notices.py refresh` gives the notice the catalogue's present answers without any package,
   and a test fails until that has run.
 
+### 2026-12-25 — The Windows checks read `models.lock` through the hub
+
+- `Test-DirectMLRuntime.ps1` and `Test-PackageLicenses.ps1` call ANTfrastructure's `Get-DataLockFile` instead of a reader of
+  this repository. The license check now stops when the lock pins the model without its `LICENSE` or its `NOTICE`. Before,
+  one of the two was enough.
+
 ### 2026-12-25 — The packages carry the notices of the Rust crates
 
 - Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in
