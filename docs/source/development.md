@@ -69,7 +69,14 @@ python scripts/third_party_notices.py refresh
 ```
 
 A native binary that no row covers stops generation; add a row with its `id`. A library that the catalogue lacks
-gets a full row, with `name`, `license` and `source`. A library copied from the image's Ubuntu packages names one
+gets a full row, with `name`, `license` and `source`.
+
+For code under a GNU or Mozilla license the notice names the source of exactly the shipped version. The catalogue
+gives it for its libraries, a full row needs `version` and that version's `source`, and a Python distribution needs a
+`python_source` row. The libraries that a wheel brings in its own `<name>.libs` folder need rows too. Rows for GNU
+libraries give the hash in the file name, so a new wheel stops generation until its source was looked up.
+
+A library copied from the image's Ubuntu packages names one
 `[component.archive.<arch>]` table per Debian architecture: the .deb's URL (`archive.ubuntu.com` for
 amd64, `ports.ubuntu.com` for arm64), its SHA-256 from Ubuntu's signed package index, and the library
 inside it. `generate` takes every pinned .deb with `--archive` and compares each bundled library with

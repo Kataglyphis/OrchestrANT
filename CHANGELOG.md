@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The packages name the source of their GNU and Mozilla code
+
+- The Linux packages list the libraries inside the wheels of opencv-python, numpy and Pillow, which no entry named: FFmpeg
+  8.1.1, Qt 5.15.19 and GCC's Fortran runtime among them. The Windows x64 package names the GCC runtime in numpy's OpenBLAS.
+- For code under a GNU or Mozilla license `THIRD-PARTY-NOTICES.txt` gives the source of exactly the shipped version,
+  tqdm's too. Generation and the package checks fail without it.
+
 ### 2026-12-25 — The native libraries' licences come from the hub's catalogue
 
 - `packaging/third-party-native.toml` names 53 of its 54 native components by their `id` in the hub's license catalogue.

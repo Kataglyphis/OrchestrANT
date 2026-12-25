@@ -44,6 +44,7 @@ if TYPE_CHECKING:
 
 # check-package-licenses.sh runs this file with python3 -I, which keeps its directory off sys.path.
 sys.path.append(str(Path(__file__).resolve().parent))
+import third_party_notices_source as sources
 from third_party_notices_binary import (
     ELF_MAGIC,
     NoticeError,
@@ -283,10 +284,12 @@ def owned_files(package: Package) -> set[str]:
 
 
 def native_files(package: Package) -> list[str]:
-    """ELF and PE files outside site-packages, or inside it but claimed by no distribution."""
+    """ELF and PE files outside site-packages, or inside it but claimed by no distribution or copied into its wheel."""
     owned = owned_files(package)
     return sorted(
-        p for p in package.native if "site-packages/" not in p or p not in owned
+        p
+        for p in package.native
+        if "site-packages/" not in p or p not in owned or sources.GRAFTED.search(p)
     )
 
 
@@ -353,8 +356,10 @@ def _component(row: dict[str, Any], catalogue: Catalogue) -> Component:
             **row,
             "name": known["name"],
             "license": known["spdx"],
-            "source": known.get("source", known["url"]),
+            "source": sources.shared_source(catalogue, ident, row["platforms"]),
         }
+    else:
+        sources.check_own_source(row)
     archives = archive_specs(row)
     builds = {s.url.rsplit("/", 1)[-1].rpartition("_")[0] for s in archives.values()}
     notices += [row.get("notice", ""), *(f"Ubuntu's {b}." for b in sorted(builds))]
@@ -637,7 +642,7 @@ def parse(text: str) -> tuple[list[Dist], list[Component]]:
             spec, license_id, _ = line[2:].split(" | ", 2)
             name, version = spec.split("==", 1)
             dists.append(Dist(name, version, license_id))
-        elif line.startswith("    ") and dists:
+        elif line.startswith("    ") and dists and "    source: " not in line:
             platform, _, paths = line.strip().partition(": ")
             dists[-1].texts[platform] = [p for p in paths.split("; ") if p]
     components: list[Component] = []
@@ -749,14 +754,32 @@ def check(package: Package) -> list[str]:
     if NOTICE_NAME not in package.contents:
         return [f"{package.platform}: the package ships no {NOTICE_NAME} at its root"]
     try:
-        dists, components = parse(package.contents[NOTICE_NAME].decode("utf-8"))
+        notice = package.contents[NOTICE_NAME].decode("utf-8")
+        dists, components = parse(notice)
     except (NoticeError, ValueError, UnicodeDecodeError) as error:
         return [f"{package.platform}: the shipped {NOTICE_NAME} is malformed: {error}"]
-    return (
-        _check_dists(package, dists)
-        + _check_components(package, components)
-        + _check_crates(package)
-    )
+    return [
+        *_check_dists(package, dists),
+        *_check_components(package, components),
+        *_check_crates(package),
+        *(f"{package.platform}: {entry}" for entry in sources.silent(notice)),
+    ]
+
+
+def _written(args: argparse.Namespace) -> str:
+    """The notice that ``generate`` or ``refresh`` writes."""
+    components, supplied = load_components(args.native)
+    if args.mode == "refresh":
+        notice = refresh(args.output.read_text(encoding="utf-8"), components)
+        return sources.with_sources(notice, args.native)
+    archived = load_archives(args.archive, components, args.texts)
+    packages = [read_package(p, archived_paths(components)) for p in args.packages]
+    if args.update:
+        existing = args.output.read_text(encoding="utf-8")
+        notice = merge(existing, packages, components, supplied, archived)
+    else:
+        notice = generate(packages, components, supplied, archived)
+    return sources.with_sources(notice, args.native)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -795,23 +818,8 @@ def main(argv: list[str] | None = None) -> int:
     if bool(args.packages) == (args.mode == "refresh"):
         parser.error("generate and check need packages, and refresh takes none")
     try:
-        if args.mode == "refresh":
-            existing = args.output.read_text(encoding="utf-8")
-            notice = refresh(existing, load_components(args.native)[0])
-            args.output.write_text(notice, encoding="utf-8", newline="\n")
-            return 0
-        if args.mode == "generate":
-            components, supplied = load_components(args.native)
-            archived = load_archives(args.archive, components, args.texts)
-            packages = [
-                read_package(p, archived_paths(components)) for p in args.packages
-            ]
-            if args.update:
-                existing = args.output.read_text(encoding="utf-8")
-                notice = merge(existing, packages, components, supplied, archived)
-            else:
-                notice = generate(packages, components, supplied, archived)
-            args.output.write_text(notice, encoding="utf-8", newline="\n")
+        if args.mode != "check":
+            args.output.write_text(_written(args), encoding="utf-8", newline="\n")
             return 0
         packages = [read_package(p, is_crate_manifest) for p in args.packages]
         problems = [problem for package in packages for problem in check(package)]

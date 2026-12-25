@@ -338,7 +338,81 @@ files = ["runtime/lib/libGLdispatch*", "runtime/lib/libGLESv2*", "runtime/lib/li
 [[component]]
 id = "msvc-runtime"
 platforms = ["windows", "windows-python"]
-files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll"]
+files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll", "runtime/Lib/site-packages/*.libs/msvcp140-*.dll"]
+
+# Libraries inside a wheel's own *.libs folder. A GNU library is named with the hash of its build, so a new wheel needs its source looked up again.
+[[component]]
+name = "FFmpeg, in opencv-python's wheel"
+version = "8.1.1"
+license = "LGPL-2.1-or-later"
+source = "https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-c4204469.so.62.28.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f388f22c.so.62.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-8d3f2f4f.so.11.14.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-4762a711.so.62.12.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-befbbc48.so.60.26.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-2dfded3b.so.6.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-fe215b0b.so.9.5.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-72930352.so.62.28.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f3cfd3f5.so.62.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-e1324a1e.so.11.14.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-3d8eec66.so.62.12.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-8f5e7298.so.60.26.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-4e764699.so.6.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-9061c2fd.so.9.5.101"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+notice = "Built with --enable-openssl --enable-libvpx --enable-shared by docker/manylinux_2_28 in https://github.com/opencv/opencv-python/tree/93."
+
+[[component]]
+name = "Qt, in opencv-python's wheel"
+version = "5.15.19"
+license = "LGPL-3.0-only"
+source = "https://download.qt.io/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Core-9088e21b.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Gui-afbd4980.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Test-2553f470.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Widgets-5be2f68b.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5XcbQpa-bb93e554.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Core-fd04ed63.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Gui-adaf4505.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Test-3a7669a9.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Widgets-c5b7765c.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5XcbQpa-55972f99.so.5.15.19"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+notice = "Built by docker/manylinux_2_28 in https://github.com/opencv/opencv-python/tree/93."
+
+[[component]]
+name = "GCC's Fortran runtime, in the wheels of numpy and opencv-python"
+version = "8.5.0-28.el8_10.alma.1"
+license = "GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later"
+source = "https://vault.almalinux.org/8.10/BaseOS/Source/Packages/gcc-8.5.0-28.el8_10.alma.1.src.rpm"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libgfortran-83c28eba.so.5.0.0", "runtime/lib/python3.*/site-packages/opencv_python.libs/libquadmath-2284e583.so.0.0.0", "runtime/lib/python3.*/site-packages/opencv_python.libs/libgfortran-e1b7dfc8.so.5.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libgfortran-83c28eba-468e71e5.so.5.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libquadmath-2284e583-a9307bba.so.0.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libgfortran-e1b7dfc8-d8198c01.so.5.0.0"]
+text = ["runtime/lib/python3.*/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+notice = "AlmaLinux 8's libgfortran and libquadmath."
+
+[[component]]
+name = "OpenBLAS with GCC's Fortran runtime linked in, in numpy's Windows x64 wheel"
+version = "10.3.0"
+license = "BSD-3-Clause AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later"
+source = "https://ftp.gnu.org/gnu/gcc/gcc-10.3.0/gcc-10.3.0.tar.xz"
+files = ["runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll"]
+text = ["runtime/Lib/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+notice = "The source is that of the GCC runtime. OpenBLAS: https://github.com/OpenMathLib/OpenBLAS."
+
+[[component]]
+name = "OpenBLAS, in numpy's wheel"
+license = "BSD-3-Clause"
+source = "https://github.com/OpenMathLib/OpenBLAS"
+files = ["runtime/lib/python3.*/site-packages/numpy.libs/libscipy_openblas64_-*.so", "runtime/Lib/site-packages/numpy.libs/scipy_openblas-*.dll"]
+text = ["runtime/lib/python3.*/site-packages/numpy-*.dist-info/licenses/LICENSE.txt", "runtime/Lib/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+
+[[component]]
+name = "Other libraries in opencv-python's wheel (AOM, libavif, OpenSSL, libdrm, OpenBLAS, PCRE2, libpng, libvpx, X11, XCB and xkbcommon)"
+license = "BSD-2-Clause AND BSD-3-Clause AND MIT AND OpenSSL AND libpng-2.0"
+source = "https://github.com/opencv/opencv-python/tree/93"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libaom-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavif-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libcrypto-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libssl-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libdrm-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libopenblasp-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libpcre2-16-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libpng16-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libvpx-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libX11-xcb-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libXau-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libxcb-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libxkbcommon-*"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+
+[[component]]
+name = "FreeType, in Pillow's wheel"
+version = "2.14.3"
+license = "FTL OR GPL-2.0-or-later"
+source = "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libfreetype-57f805ba.so.6.20.6", "runtime/lib/python3.*/site-packages/pillow.libs/libfreetype-6d43b1fe.so.6.20.6"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
+
+[[component]]
+name = "Zstandard, in Pillow's wheel"
+version = "1.5.7"
+license = "BSD-3-Clause OR GPL-2.0-only"
+source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libzstd-40ad5e7e.so.1.5.7", "runtime/lib/python3.*/site-packages/pillow.libs/libzstd-79fd2b21.so.1.5.7"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
+
+[[component]]
+name = "Other libraries in Pillow's wheel (libavif, Brotli, HarfBuzz, libjpeg-turbo, Little CMS, liblzma, OpenJPEG, libpng, LibTIFF, libwebp, Xau and XCB)"
+license = "BSD-2-Clause AND BSD-3-Clause AND MIT AND MIT-Modern-Variant AND IJG AND 0BSD AND libpng-2.0 AND libtiff"
+source = "https://github.com/python-pillow/Pillow/tree/13.0.0"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libXau-*", "runtime/lib/python3.*/site-packages/pillow.libs/libavif-*", "runtime/lib/python3.*/site-packages/pillow.libs/libbrotlicommon-*", "runtime/lib/python3.*/site-packages/pillow.libs/libbrotlidec-*", "runtime/lib/python3.*/site-packages/pillow.libs/libharfbuzz-*", "runtime/lib/python3.*/site-packages/pillow.libs/libjpeg-*", "runtime/lib/python3.*/site-packages/pillow.libs/liblcms2-*", "runtime/lib/python3.*/site-packages/pillow.libs/liblzma-*", "runtime/lib/python3.*/site-packages/pillow.libs/libopenjp2-*", "runtime/lib/python3.*/site-packages/pillow.libs/libpng16-*", "runtime/lib/python3.*/site-packages/pillow.libs/libsharpyuv-*", "runtime/lib/python3.*/site-packages/pillow.libs/libtiff-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebp-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebpdemux-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebpmux-*", "runtime/lib/python3.*/site-packages/pillow.libs/libxcb-*"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
 
 # Upstream texts at the locked version; app.json ships each to the bundle's licenses/.
 [[python_text]]
@@ -356,3 +430,8 @@ files = ["licenses/loguru-LICENSE"]
 [[python_text]]
 name = "antlr4-python3-runtime"
 files = ["licenses/antlr4-python3-runtime-LICENSE.txt"]
+
+# Where the source of a distribution under a GNU or Mozilla license lies; {version} is the shipped one.
+[[python_source]]
+name = "tqdm"
+source = "https://files.pythonhosted.org/packages/source/t/tqdm/tqdm-{version}.tar.gz"

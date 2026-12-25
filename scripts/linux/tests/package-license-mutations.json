@@ -80,6 +80,46 @@
     "why": "The notice must account for every bundled component."
   },
   {
+    "id": "package-source.library-inside-a-wheel",
+    "target": "scripts/third_party_notices.py",
+    "find": " or sources.GRAFTED.search(p)",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "FFmpeg and Qt inside opencv-python's wheel would ship without an entry."
+  },
+  {
+    "id": "package-source.own-row",
+    "target": "scripts/third_party_notices.py",
+    "find": "        sources.check_own_source(row)\n",
+    "replace": "        pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "A full row could point to a project's page instead of the shipped version."
+  },
+  {
+    "id": "package-source.catalogue",
+    "target": "scripts/third_party_notices.py",
+    "find": "sources.shared_source(catalogue, ident, row[\"platforms\"])",
+    "replace": "known[\"url\"]",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "why": "The notice would name the project, not the source of the shipped version."
+  },
+  {
+    "id": "package-source.distribution",
+    "target": "scripts/third_party_notices_source.py",
+    "find": "            if canonical(name) not in known:\n",
+    "replace": "            if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "A Mozilla-licensed distribution would ship without its source."
+  },
+  {
+    "id": "package-source.shipped-notice",
+    "target": "scripts/third_party_notices.py",
+    "find": "        *(f\"{package.platform}: {entry}\" for entry in sources.silent(notice)),\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "The package check would accept a notice that names no source."
+  },
+  {
     "id": "package-license.inventory-native",
     "target": "scripts/third_party_notices.py",
     "find": "        if not covering(path, here)",

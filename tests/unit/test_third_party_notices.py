@@ -680,7 +680,8 @@ def test_the_tracked_notice_gives_todays_answers() -> None:
     """The table and the hub's catalogue are its sources, so a change of either writes it anew."""
     text = (ROOT / "packaging" / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
     components, _ = notices.load_components(NATIVE)
-    assert notices.refresh(text, components) == text, (
+    today = notices.refresh(text, components)
+    assert notices.sources.with_sources(today, NATIVE) == text, (
         "run: python scripts/third_party_notices.py refresh"
     )
 
