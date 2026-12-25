@@ -182,7 +182,6 @@ license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
 source = "https://example.invalid/fake"
 files = ["runtime/lib/libfake.so.1"]
 text = ["licenses/fake-COPYRIGHT.txt"]
-require_all_texts = true
 archive_texts = {{ "licenses/fake-COPYRIGHT.txt" = "usr/share/doc/fake/copyright" }}
 """
         + _archive_table("amd64", sha)
@@ -344,6 +343,9 @@ def test_update_replaces_only_the_given_platform(
     assert merged == notices.generate([x86_less, arm], components, supplied)
     assert "- alpha==1.0 | MIT | linux-aarch64\n" in merged
     assert "alpha==1.0 | MIT | linux-aarch64, linux-x86_64" not in merged
+    components[0].name = "Renamed runtime"
+    renamed = notices.merge(x86_only, [arm], components, supplied)
+    assert "- Renamed runtime | MIT | linux-aarch64, linux-x86_64\n" in renamed
 
 
 def _arm64_setup(tmp_path: Path, *, with_arm64: bool) -> tuple:

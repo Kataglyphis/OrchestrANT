@@ -26,7 +26,7 @@
   {
     "id": "package-license.supplied-native",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": " \"licenses=${repo}/packaging/native-licenses\"",
+    "find": " \"licenses=${native}\"",
     "replace": "",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "Texts for native libraries outside the wheels must ship too."
@@ -96,6 +96,54 @@
     "why": "An arm64 library must never be satisfied by the amd64 archive."
   },
   {
+    "id": "package-license.row-names-the-system",
+    "target": "scripts/third_party_notices.py",
+    "find": "        if component.shared and system not in component.shared:\n",
+    "replace": "        if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k must_name_the_system",
+    "why": "A library would ship on a system for which its row brings no license text."
+  },
+  {
+    "id": "package-license.refresh-follows-files",
+    "target": "scripts/third_party_notices.py",
+    "find": "        if any(glob_match(new, was) for new in component.files for was in old.files)\n",
+    "replace": "        if old.name == component.name\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A component that the catalogue renames would drop out of the notice."
+  },
+  {
+    "id": "package-license.linked-codecs",
+    "target": "scripts/third_party_notices.py",
+    "find": "    rows = [r for row in config[\"component\"] for r in (row, *_held(row, catalogue))]\n",
+    "replace": "    rows = config[\"component\"]\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k codecs",
+    "why": "x264 and x265 in FFmpeg's DLLs would ship without a word."
+  },
+  {
+    "id": "package-license.linked-own-system",
+    "target": "scripts/third_party_notices.py",
+    "find": "            if component.shared and system_of(platform) not in component.shared:\n                continue\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A library that only Linux links would be listed for Windows."
+  },
+  {
+    "id": "package-license.linked-not-by-name",
+    "target": "scripts/third_party_notices.py",
+    "find": "    if not same and not component.linked:\n",
+    "replace": "    if component.files:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A linked library would take the packages of another copy with its name."
+  },
+  {
+    "id": "package-license.refresh-loses-no-file",
+    "target": "scripts/third_party_notices.py",
+    "find": "    if lost:\n",
+    "replace": "    if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A row that left the table would leave the notice without a word."
+  },
+  {
     "id": "package-license.windows-both-model-texts",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
     "find": "-Pattern '\\.(LICENSE|NOTICE)$'",
@@ -154,8 +202,8 @@
   {
     "id": "package-license.windows-supplied",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "        $texts[\"licenses/$($supplied.Name)\"] = $supplied.FullName",
-    "replace": "        $null = $supplied",
+    "find": "            $texts[\"licenses/$([IO.Path]::GetRelativePath($directory, $supplied.FullName).Replace('\\', '/'))\"] = $supplied.FullName",
+    "replace": "            $null = $supplied",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "Texts for wheels that carry none must ship in every Windows package."
   },
@@ -1209,19 +1257,19 @@
   },
   {
     "id": "amd.plugin-texts-optional",
-    "target": "packaging/third-party-native.toml",
-    "find": "\"licenses/onnxruntime-ep-amdgpu-zlib-LICENSE\"]\nrequire_all_texts = true",
-    "replace": "\"licenses/onnxruntime-ep-amdgpu-zlib-LICENSE\"]\nrequire_all_texts = false",
+    "target": "scripts/third_party_notices.py",
+    "find": "            for path in required\n            if path not in package.files\n",
+    "replace": "            for path in required\n            if False\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k amd_plugin",
     "why": "A package with the module must carry every text of what is linked into it."
   },
   {
     "id": "amd.plugin-text-not-shipped",
     "target": "packaging/app.json",
-    "find": "    { \"from\": \"packaging/native-licenses/onnxruntime-ep-amdgpu-protobuf-utf8_range-LICENSE\", \"to\": \"licenses/onnxruntime-ep-amdgpu-protobuf-utf8_range-LICENSE\" },\n",
+    "find": "    { \"catalogue\": \"packaging/third-party-native.toml\", \"to\": \"licenses\" },\n",
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k tracked_notice_ships",
-    "why": "app.json is the only way a tracked text reaches a package."
+    "why": "app.json is the only way a text of the catalogue reaches a package."
   },
   {
     "id": "capture.gst-startup-sleeps-again",

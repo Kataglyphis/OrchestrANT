@@ -66,7 +66,7 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - The model's file name lives only in `models.lock`; code calls `orchestrant.paths.default_model_name()`.
 - Edit the COCO names in the hub, never the synced copy here.
 - Fetch the model only with the hub's `fetch-data-lock.py`; never track it. A new model goes into ModelANT.
-- Never edit `packaging/THIRD-PARTY-NOTICES.txt`; generate it. A new native binary needs a row in `packaging/third-party-native.toml`.
+- Never edit `packaging/THIRD-PARTY-NOTICES.txt`; generate or `refresh` it. A new native binary needs a row in `packaging/third-party-native.toml`.
 - Move the inference contract pin only in `scripts/linux/ai-regression.lock`; re-record the golden only on purpose ([overview § The model](docs/source/overview.md#the-model)).
 - Keep value checks out of the named-layout decode path.
 - Change the MIGraphX policy in the hub, never in `orchestrant/_hub/` ([getting started](docs/source/getting-started.md#amds-migraphx-plugin)).

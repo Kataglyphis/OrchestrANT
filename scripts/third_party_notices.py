@@ -4,7 +4,8 @@
 ``generate`` reads built packages (the Linux ``.tar.gz`` and Windows ``.zip`` of each
 platform) and writes ``packaging/THIRD-PARTY-NOTICES.txt``: every Python distribution
 with its license and the in-package paths of its own license texts, then every native
-component outside ``site-packages`` from ``packaging/third-party-native.toml``.
+component outside ``site-packages`` from ``packaging/third-party-native.toml``. A row there
+that names only an ``id`` takes its name, license, source and texts from the hub's catalogue.
 ``check`` proves one built package against the notice it ships: no distribution,
 license text or native binary may be missing from it, and nothing listed may be absent.
 CPU and GPU package variants have separate inventory labels. Packages with the same
@@ -14,6 +15,8 @@ A component row may name one Ubuntu .deb per Debian architecture by its SHA-256:
 takes that row's library and shipped texts from the archive of the package's own architecture, and
 fails unless each bundled library is that archive's build; another architecture's archive never
 stands in. ``generate --update`` rewrites only the rows of the platforms it is given.
+``refresh`` reads no package: it gives the tracked notice today's answers of the table and the
+catalogue, and keeps which package carries what.
 """
 
 from __future__ import annotations
@@ -30,11 +33,11 @@ import tomllib
 import zipfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
-from typing import IO, TYPE_CHECKING
+from typing import IO, TYPE_CHECKING, Any
 
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
     from third_party_notices_binary import Archived, ArchiveSpec
 
@@ -50,6 +53,12 @@ from third_party_notices_binary import (
     elf_same_build,
     load_archives,
     read_limited,
+)
+from third_party_notices_catalogue import (
+    CATALOGUE,
+    Catalogue,
+    is_catalogue_row,
+    packaged_name,
 )
 from third_party_notices_core import (
     PE_MAGIC,
@@ -73,7 +82,8 @@ PYTHON_HEADER = "Python distributions"
 RUST_MODULE = re.compile(r"(?P<site>.*/)?orchestrant/_oxidant\.[^/]+\.(so|pyd)")
 CRATE_MANIFEST = "orchestrant/_oxidant_licenses/manifest.json"
 NATIVE_HEADER = "Native components outside site-packages"
-NATIVE_TEXTS = REPO / "packaging" / "native-licenses"
+# The catalogue's platforms by the system that a package label starts with.
+SYSTEMS = {"linux": ("linux",), "windows": ("windows", "windows-python")}
 
 
 @dataclass
@@ -107,10 +117,27 @@ class Component:
     text: list[str]
     text_url: str = ""
     platforms: dict[str, list[str]] = field(default_factory=dict)
-    require_all_texts: bool = False
+    notice: str = ""
+    # The catalogue's texts by system, for the systems the row names; a package must carry every one.
+    shared: dict[str, list[str]] = field(default_factory=dict)
     # The Ubuntu .deb per Debian architecture whose build the bundled library must match (see _check_archived_bytes).
     archives: dict[str, ArchiveSpec] = field(default_factory=dict)
     archive_texts: dict[str, str] = field(default_factory=dict)
+    # Only linked into the files, which another row covers.
+    linked: bool = False
+
+    def own_texts(self, paths: Iterable[str]) -> set[str]:
+        """The paths that the row's own ``text`` patterns name."""
+        return {p for p in paths if any(glob_match(p, g) for g in self.text)}
+
+    def shared_texts(self, platform: str) -> list[str]:
+        """The catalogue's texts that a package with this label must carry."""
+        return self.shared.get(system_of(platform), [])
+
+
+def system_of(platform: str) -> str:
+    """The operating system a platform label starts with."""
+    return platform.split("-", 1)[0]
 
 
 def platform_of(path: Path) -> str:
@@ -269,24 +296,81 @@ def load_components(
     """The curated native components, and the texts this repo ships for wheels that carry none."""
     with path.open("rb") as handle:
         config = tomllib.load(handle)
-    components = [
-        Component(
-            r["name"],
-            r["license"],
-            r["source"],
-            r["files"],
-            r.get("text", []),
-            r.get("text_url", ""),
-            require_all_texts=r.get("require_all_texts", False),
-            archives=archive_specs(r),
-            archive_texts=dict(r.get("archive_texts", {})),
-        )
-        for r in config["component"]
-    ]
+    catalogue = Catalogue()
+    rows = [r for row in config["component"] for r in (row, *_held(row, catalogue))]
+    components = [_component(row, catalogue) for row in rows]
     for component in components:
         _check_archive_row(component)
     supplied = {canonical(r["name"]): r["files"] for r in config.get("python_text", [])}
     return components, supplied
+
+
+def _held(row: dict[str, Any], catalogue: Catalogue) -> list[dict[str, Any]]:
+    """One row per library that the catalogue knows to be linked into this row's files."""
+    if not is_catalogue_row(row):
+        return []
+    found: dict[str, dict[str, Any]] = {}
+    for held in catalogue.held(row["id"], row["platforms"]):
+        entry = found.setdefault(
+            held["id"],
+            {"id": held["id"], "platforms": [], "files": [], "linked": True},
+        )
+        for key, values in (
+            ("platforms", held["platforms"]),
+            ("files", [p for b in held["binaries"] for p in _narrowed(row, b)]),
+        ):
+            entry[key] += [value for value in values if value not in entry[key]]
+    return list(found.values())
+
+
+def _narrowed(row: dict[str, Any], binary: str) -> list[str]:
+    """The row's paths cut down to one file pattern; a path that ends in ``*`` alone counts only if no other fits."""
+    named, loose = [], []
+    for glob in row["files"]:
+        folder, _, name = glob.rpartition("/")
+        if glob_match(name, binary):
+            named.append(glob)
+        elif glob_match(binary, name):
+            (loose if name == "*" else named).append(f"{folder}/{binary}")
+    return named or loose
+
+
+def _component(row: dict[str, Any], catalogue: Catalogue) -> Component:
+    """One table row; a row that names only an id gets its answers and texts from the catalogue."""
+    notices = []
+    shared: dict[str, list[str]] = {}
+    if is_catalogue_row(row):
+        catalogue.check_row(row)
+        ident = row["id"]
+        known = catalogue.component(ident)
+        notices.append(catalogue.notice(ident))
+        for system, names in SYSTEMS.items():
+            ships = set(names) & set(row["platforms"])
+            if ships:
+                texts = catalogue.texts(ident, ships)
+                shared[system] = [f"licenses/{ident}/{packaged_name(t)}" for t in texts]
+        row = {
+            **row,
+            "name": known["name"],
+            "license": known["spdx"],
+            "source": known.get("source", known["url"]),
+        }
+    archives = archive_specs(row)
+    builds = {s.url.rsplit("/", 1)[-1].rpartition("_")[0] for s in archives.values()}
+    notices += [row.get("notice", ""), *(f"Ubuntu's {b}." for b in sorted(builds))]
+    return Component(
+        row["name"],
+        row["license"],
+        row["source"],
+        row["files"],
+        row.get("text", []),
+        row.get("text_url", ""),
+        notice=" ".join(" ".join(notices).split()),
+        shared=shared,
+        archives=archives,
+        archive_texts=dict(row.get("archive_texts", {})),
+        linked=row.get("linked", False),
+    )
 
 
 def _check_archive_row(component: Component) -> None:
@@ -302,8 +386,9 @@ def _check_archive_row(component: Component) -> None:
         missing.append("archive_texts")
     if len(component.files) != 1 or set("*?[") & set(component.files[0]):
         missing.append("exactly one literal path in files")
-    if not set(component.archive_texts) <= set(component.text):
-        missing.append("archive_texts keys listed in text")
+    texts = {*component.text, *component.shared.get("linux", [])}
+    if not set(component.archive_texts) <= texts:
+        missing.append("archive_texts keys that are texts of the row")
     if missing:
         msg = f"{component.name}: an archive-backed row needs {', '.join(missing)}"
         raise NoticeError(msg)
@@ -352,20 +437,23 @@ def _add_components(
             owner.platforms.setdefault(package.platform, [])
             if archived is not None and owner.archives:
                 _check_archived_bytes(package, path, owner, archived, problems)
+    system = system_of(package.platform)
     for component in (c for c in components if package.platform in c.platforms):
-        texts = sorted(
-            p for p in package.files if any(glob_match(p, g) for g in component.text)
+        required = component.shared_texts(package.platform)
+        texts = component.own_texts(package.files) | (set(required) & package.files)
+        component.platforms[package.platform] = sorted(texts)
+        problems.extend(
+            f"{package.platform}: {component.name} is missing required text {path}"
+            for path in required
+            if path not in package.files
         )
-        component.platforms[package.platform] = texts
-        if component.require_all_texts:
-            problems.extend(
-                f"{package.platform}: {component.name} is missing required text {pattern}"
-                for pattern in component.text
-                if not any(glob_match(path, pattern) for path in package.files)
-            )
-        if not texts and not component.text_url:
+        if component.shared and system not in component.shared:
             problems.append(
-                f"{package.platform}: {component.name} has neither a shipped text nor a text_url"
+                f"{package.platform}: {component.name}'s row names no {system} platform"
+            )
+        elif not (texts or component.text_url or component.notice):
+            problems.append(
+                f"{package.platform}: {component.name} has no shipped text, text_url or notice"
             )
 
 
@@ -433,6 +521,37 @@ def generate(
     )
 
 
+def _carried(component: Component, listed: list[Component]) -> dict[str, list[str]]:
+    """The platforms whose packages carry this component by a rendered notice, with the texts it has today."""
+    same = [
+        old
+        for old in listed
+        if any(glob_match(new, was) for new in component.files for was in old.files)
+    ]
+    if not same and not component.linked:
+        same = [old for old in listed if old.name == component.name]
+    found: dict[str, set[str]] = {}
+    for old in same:
+        for platform, texts in old.platforms.items():
+            if component.shared and system_of(platform) not in component.shared:
+                continue
+            known = found.setdefault(platform, set(component.shared_texts(platform)))
+            known |= component.own_texts(texts)
+    return {platform: sorted(texts) for platform, texts in found.items()}
+
+
+def refresh(existing: str, components: list[Component]) -> str:
+    """The notice with today's answers of the table and the catalogue; which package carries what stays."""
+    dists, listed = parse(existing)
+    rows = [replace(c, platforms=_carried(c, listed)) for c in components]
+    tabled = {path for component in components for path in component.files}
+    lost = [old.name for old in listed if not set(old.files) <= tabled]
+    if lost:
+        msg = f"the table no longer covers all files of {', '.join(lost)}; generate the notice from packages"
+        raise NoticeError(msg)
+    return render(dists, [c for c in rows if c.platforms])
+
+
 def merge(
     existing: str,
     packages: list[Package],
@@ -457,21 +576,12 @@ def merge(
             merged[key] = Dist(fresh.name, fresh.version, fresh.license)
         merged[key].license = fresh.license
         merged[key].texts.update(fresh.texts)
-    old_by_name = {c.name: c for c in old_components}
-    fresh_by_name = {c.name: c for c in rows}
     out: list[Component] = []
-    for component in components:
-        platforms: dict[str, list[str]] = {}
-        if component.name in old_by_name:
-            platforms = {
-                p: t
-                for p, t in old_by_name[component.name].platforms.items()
-                if p not in given
-            }
-        if component.name in fresh_by_name:
-            platforms.update(fresh_by_name[component.name].platforms)
+    for fresh in rows:
+        kept = _carried(fresh, old_components)
+        platforms = {p: t for p, t in kept.items() if p not in given} | fresh.platforms
         if platforms:
-            out.append(replace(component, platforms=platforms))
+            out.append(replace(fresh, platforms=platforms))
     live = [dist for dist in merged.values() if dist.texts]
     return render(sorted(live, key=lambda d: (canonical(d.name), d.version)), out)
 
@@ -503,6 +613,8 @@ def render(dists: list[Dist], components: list[Component]) -> str:
         )
         out.append(f"    source: {component.source}")
         out.append(f"    files: {'; '.join(component.files)}")
+        if component.notice:
+            out.append(f"    notice: {component.notice}")
         if component.text_url:
             out.append(f"    license text: {component.text_url}")
         out += [
@@ -652,9 +764,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("mode", choices=("generate", "check"))
+    parser.add_argument("mode", choices=("generate", "check", "refresh"))
     parser.add_argument(
-        "packages", nargs="+", type=Path, help="built .tar.gz/.zip packages"
+        "packages",
+        nargs="*",
+        type=Path,
+        help="built .tar.gz/.zip packages; refresh takes none",
     )
     parser.add_argument("--output", type=Path, default=NOTICE)
     parser.add_argument("--native", type=Path, default=NATIVE)
@@ -668,7 +783,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--texts",
         type=Path,
-        default=NATIVE_TEXTS,
+        default=CATALOGUE.with_name("texts"),
         help="the directory of the shipped native texts",
     )
     parser.add_argument(
@@ -677,7 +792,14 @@ def main(argv: list[str] | None = None) -> int:
         help="replace only the rows of the given packages' platforms in the notice at --output",
     )
     args = parser.parse_args(argv)
+    if bool(args.packages) == (args.mode == "refresh"):
+        parser.error("generate and check need packages, and refresh takes none")
     try:
+        if args.mode == "refresh":
+            existing = args.output.read_text(encoding="utf-8")
+            notice = refresh(existing, load_components(args.native)[0])
+            args.output.write_text(notice, encoding="utf-8", newline="\n")
+            return 0
         if args.mode == "generate":
             components, supplied = load_components(args.native)
             archived = load_archives(args.archive, components, args.texts)

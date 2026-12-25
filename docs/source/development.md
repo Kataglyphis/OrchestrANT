@@ -57,11 +57,19 @@ python scripts/third_party_notices.py generate <those archives>
 
 CPU and GPU inventories have separate platform labels, and generation rejects a duplicate label. The
 Windows DirectML AMD and NVIDIA builds have distinct labels, so include both and check each ZIP on its own.
-Every variant carries the original NVIDIA CUDA and cuDNN licence texts, which the inventory names when an
-image's OpenCV closure includes those libraries.
 
-A native binary that no row of `packaging/third-party-native.toml` covers stops generation; add its
-component there with licence and source. A library copied from the image's Ubuntu packages names one
+The native libraries' licences, sources and texts come from the hub's
+[license catalogue](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/native-license-catalogue.md).
+`packaging/third-party-native.toml` names each one's `id`, `platforms` and `files`. Every package carries the texts of
+all rows for its system, as `licenses/<id>/`. When a hub bump or an edit of the table changes an answer,
+`tests/unit/test_third_party_notices.py` fails. Then write the notice anew, without any package:
+
+```bash
+python scripts/third_party_notices.py refresh
+```
+
+A native binary that no row covers stops generation; add a row with its `id`. A library that the catalogue lacks
+gets a full row, with `name`, `license` and `source`. A library copied from the image's Ubuntu packages names one
 `[component.archive.<arch>]` table per Debian architecture: the .deb's URL (`archive.ubuntu.com` for
 amd64, `ports.ubuntu.com` for arm64), its SHA-256 from Ubuntu's signed package index, and the library
 inside it. `generate` takes every pinned .deb with `--archive` and compares each bundled library with
@@ -69,8 +77,6 @@ the archive of its own package's architecture; another architecture's archive ne
 in `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also prove the
 logo on the shipped bytes: the DEB and AppImage icons, and each Windows launcher's icon resource.
 
-The MIGraphX module's licence texts are tracked as `packaging/native-licenses/onnxruntime-ep-amdgpu-*`
-at the hub's `ORT_AMDGPU_EP_*` pins. `tests/unit/test_third_party_notices.py` fails when a pin moves.
 The `amd.*` recipes in `scripts/linux/tests/package-license-mutations.json` hold the plugin rules by
 their source lines, so a new branch there gets a test and a recipe. The plugin's search, registration
 and device rules: [getting-started § AMD's MIGraphX plugin](getting-started.md#amds-migraphx-plugin).

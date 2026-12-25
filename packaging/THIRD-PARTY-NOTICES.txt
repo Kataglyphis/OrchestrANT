@@ -262,85 +262,292 @@ Python distributions
 
 Native components outside site-packages
 =======================================
-- Tcl 9.0.3 (standalone Python) | TCL | linux-x86_64-amd
-    source: https://github.com/tcltk/tcl/tree/core-9-0-3
+- Tcl | TCL AND BSD-3-Clause AND Spencer-99 AND MPL-2.0 | linux-x86_64-amd
+    source: https://github.com/tcltk/tcl
     files: runtime/lib/libtcl9.0.so
-    linux-x86_64-amd: licenses/tcl-9.0.3-LICENSE.txt
-- Tk 9.0.3 (standalone Python) | TCL | linux-x86_64-amd
-    source: https://github.com/tcltk/tk/tree/core-9-0-3
+    notice: Parts: TCL (the library); BSD-3-Clause (the copying of files on Linux, from NetBSD); Spencer-99 (the regular expressions); MPL-2.0 (the list of public suffixes, a data file). Version 9.0.4, from the standalone Python.
+    linux-x86_64-amd: licenses/tcl/MPL-2.0.txt; licenses/tcl/license.terms; licenses/tcl/regcomp.c.txt; licenses/tcl/tclUnixFCmd.c.txt
+- libtommath | Unlicense | linux-x86_64-amd
+    source: https://github.com/libtom/libtommath
+    files: runtime/lib/libtcl9.0.so
+    linux-x86_64-amd: licenses/libtommath/LICENSE
+- zlib | Zlib | linux-x86_64-amd
+    source: https://github.com/madler/zlib
+    files: runtime/lib/libtcl9.0.so
+    linux-x86_64-amd: licenses/zlib/1.3.1/LICENSE
+- Tk | TCL AND HPND-Pbmplus AND Zlib AND CC-BY-SA-4.0 AND MIT | linux-x86_64-amd
+    source: https://github.com/tcltk/tk
     files: runtime/lib/libtcl9tk9.0.so
-    linux-x86_64-amd: licenses/tk-9.0.3-LICENSE.txt
-- Itcl 4.3.5 (standalone Python) | LicenseRef-Itcl-4.3.5 | linux-x86_64-amd
-    source: https://archive.ubuntu.com/ubuntu/pool/universe/i/itcl4/itcl4_4.3.5.orig.tar.gz
-    files: runtime/lib/itcl4.3.5/libtcl9itcl4.3.5.so
-    linux-x86_64-amd: licenses/itcl-4.3.5-DOC-LICENSE.txt; licenses/itcl-4.3.5-LICENSE.txt
-- Tcl Thread 3.0.4 (standalone Python) | TCL | linux-x86_64-amd
-    source: https://github.com/tcltk/thread/tree/thread-3-0-4
-    files: runtime/lib/thread3.0.4/libtcl9thread3.0.4.so
-    linux-x86_64-amd: licenses/thread-3.0.4-LICENSE.txt
-- PCRE2 10.46 (Ubuntu image) | BSD-3-Clause WITH PCRE2-exception (Owner zu prüfen) | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
-    source: https://github.com/PCRE2Project/pcre2/tree/pcre2-10.46 and https://launchpad.net/ubuntu/+source/pcre2
+    notice: Parts: TCL (the library); HPND-Pbmplus (the reading of GIF files); Zlib (NanoSVG); CC-BY-SA-4.0 (the icons of the dialogs, from the Vimix theme); MIT (the pictures of the demo programs, from Bootstrap Icons). Version 9.0.4, from the standalone Python.
+    linux-x86_64-amd: licenses/tk/CC-BY-SA-4.0.txt; licenses/tk/bootstrap-icons/LICENSE; licenses/tk/icons.tcl.txt; licenses/tk/license.terms; licenses/tk/nanosvg.h.txt; licenses/tk/tkImgGIF.c.txt
+- libX11 | MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause AND ICU | linux-x86_64-amd
+    source: https://gitlab.freedesktop.org/xorg/lib/libx11
+    files: runtime/lib/libtcl9tk9.0.so
+    notice: Parts: MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause (the library); ICU (the list of allowed hosts); MIT-open-group AND HPND AND MIT (xtrans, compiled in).
+    linux-x86_64-amd: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+- libXau | MIT-open-group | linux-x86_64-amd
+    source: https://gitlab.freedesktop.org/xorg/lib/libxau
+    files: runtime/lib/libtcl9tk9.0.so
+    linux-x86_64-amd: licenses/libxau/COPYING
+- libxcb | X11 | linux-x86_64-amd
+    source: https://gitlab.freedesktop.org/xorg/lib/libxcb
+    files: runtime/lib/libtcl9tk9.0.so
+    linux-x86_64-amd: licenses/libxcb/COPYING
+- Itcl | LicenseRef-Itcl AND TCL | linux-x86_64-amd
+    source: https://github.com/tcltk/itcl
+    files: runtime/lib/itcl4.3.5/libtcl9itcl4.3.5.so; runtime/lib/itcl4.3.8/libtcl9itcl4.3.8.so
+    notice: Parts: LicenseRef-Itcl (the rewrite: a BSD license, no variant named, or the public domain); TCL (the original Itcl and its documentation: the terms of Tcl). From the standalone Python.
+    linux-x86_64-amd: licenses/itcl/doc/license.terms; licenses/itcl/license.terms
+- Tcl Thread | TCL AND HPND-UC | linux-x86_64-amd
+    source: https://github.com/tcltk/thread
+    files: runtime/lib/thread3.0.4/libtcl9thread3.0.4.so; runtime/lib/thread3.0.6/libtcl9thread3.0.6.so
+    notice: Parts: TCL (the library); HPND-UC (the keyed lists). From the standalone Python.
+    linux-x86_64-amd: licenses/tcl-thread/license.terms; licenses/tcl-thread/tclX.c.txt
+- PCRE2 | BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://github.com/PCRE2Project/pcre2
     files: runtime/lib/libpcre2-8.so.0
-    linux-aarch64: licenses/pcre2-10.46-COPYRIGHT.txt; licenses/pcre2-10.46-LICENSE.txt
-    linux-aarch64-nvidia: licenses/pcre2-10.46-COPYRIGHT.txt; licenses/pcre2-10.46-LICENSE.txt
-    linux-x86_64: licenses/pcre2-10.46-COPYRIGHT.txt; licenses/pcre2-10.46-LICENSE.txt
-    linux-x86_64-amd: licenses/pcre2-10.46-COPYRIGHT.txt; licenses/pcre2-10.46-LICENSE.txt
-    linux-x86_64-nvidia: licenses/pcre2-10.46-COPYRIGHT.txt; licenses/pcre2-10.46-LICENSE.txt
-- libICE 1.1.1 (Ubuntu libice6 2:1.1.1-1build1) | Owner zu prüfen: Copyright-Datei nennt keine Kennung | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
-    source: http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libice
+    notice: Parts: BSD-3-Clause WITH PCRE2-exception (the library); BSD-2-Clause (sljit, compiled into Ubuntu's library only). Ubuntu's libpcre2-8-0_10.46-1ubuntu0.1.
+    linux-aarch64: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
+    linux-aarch64-nvidia: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
+    linux-x86_64: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
+    linux-x86_64-amd: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
+    linux-x86_64-nvidia: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
+- libICE | MIT-open-group AND HPND AND HPND-sell-variant AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libice
     files: runtime/lib/libICE.so.6
-    linux-aarch64: licenses/libice-1.1.1-COPYRIGHT.txt
-    linux-aarch64-nvidia: licenses/libice-1.1.1-COPYRIGHT.txt
-    linux-x86_64: licenses/libice-1.1.1-COPYRIGHT.txt
-    linux-x86_64-nvidia: licenses/libice-1.1.1-COPYRIGHT.txt
-- libSM 1.2.6 (Ubuntu libsm6 2:1.2.6-1build1) | Owner zu prüfen: Copyright-Datei nennt keine Kennung | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
-    source: https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libsm
+    notice: Parts: MIT-open-group (the library); HPND-sell-variant (icetrans.c); MIT-open-group AND HPND AND MIT (xtrans, compiled in). Ubuntu's libice6_1.1.1-1build1.
+    linux-aarch64: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
+    linux-aarch64-nvidia: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
+    linux-x86_64: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
+    linux-x86_64-nvidia: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
+- libSM | MIT AND MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libsm
     files: runtime/lib/libSM.so.6
-    linux-aarch64: licenses/libsm-1.2.6-COPYRIGHT.txt
-    linux-aarch64-nvidia: licenses/libsm-1.2.6-COPYRIGHT.txt
-    linux-x86_64: licenses/libsm-1.2.6-COPYRIGHT.txt
-    linux-x86_64-nvidia: licenses/libsm-1.2.6-COPYRIGHT.txt
-- libX11 1.8.13 (Ubuntu libx11-6 2:1.8.13-1ubuntu0.1) | Owner zu prüfen: Copyright-Datei nennt keine Kennung (Kopf: MIT, MIT/X11) | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
-    source: https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libx11
+    notice: Ubuntu's libsm6_1.2.6-1build1.
+    linux-aarch64: licenses/libsm/COPYING; licenses/libsm/copyright
+    linux-aarch64-nvidia: licenses/libsm/COPYING; licenses/libsm/copyright
+    linux-x86_64: licenses/libsm/COPYING; licenses/libsm/copyright
+    linux-x86_64-nvidia: licenses/libsm/COPYING; licenses/libsm/copyright
+- libX11 | MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause AND ICU | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libx11
     files: runtime/lib/libX11.so.6
-    linux-aarch64: licenses/libx11-1.8.13-COPYRIGHT.txt
-    linux-aarch64-nvidia: licenses/libx11-1.8.13-COPYRIGHT.txt
-    linux-x86_64: licenses/libx11-1.8.13-COPYRIGHT.txt
-    linux-x86_64-nvidia: licenses/libx11-1.8.13-COPYRIGHT.txt
-- libXext 1.3.4 (Ubuntu libxext6 2:1.3.4-1build3) | Owner zu prüfen: Copyright-Datei nennt keine Kennung | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
-    source: http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libxext
+    notice: Parts: MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause (the library); ICU (the list of allowed hosts); MIT-open-group AND HPND AND MIT (xtrans, compiled in). Ubuntu's libx11-6_1.8.13-1ubuntu0.1.
+    linux-aarch64: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+    linux-aarch64-nvidia: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+    linux-x86_64: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+    linux-x86_64-nvidia: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+- libXext | MIT AND MIT-open-group AND X11 AND X11-no-permit-persons AND HPND AND HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libxext
     files: runtime/lib/libXext.so.6
-    linux-aarch64: licenses/libxext-1.3.4-COPYRIGHT.txt
-    linux-aarch64-nvidia: licenses/libxext-1.3.4-COPYRIGHT.txt
-    linux-x86_64: licenses/libxext-1.3.4-COPYRIGHT.txt
-    linux-x86_64-nvidia: licenses/libxext-1.3.4-COPYRIGHT.txt
-- CPython | PSF-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    notice: Ubuntu's libxext6_1.3.4-1build3.
+    linux-aarch64: licenses/libxext/copyright
+    linux-aarch64-nvidia: licenses/libxext/copyright
+    linux-x86_64: licenses/libxext/copyright
+    linux-x86_64-nvidia: licenses/libxext/copyright
+- CPython | Python-2.0.1 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND HPND AND HPND-SMC AND MIT-CMU AND dtoa AND Apache-2.0 AND ISC AND Unicode-3.0 AND Zlib AND LicenseRef-Gottner-getopt AND LicenseRef-Loewis-localemodule AND LicenseRef-Ellinghouse-cursesmodule AND LicenseRef-Dickenson-winsound AND LicenseRef-pyrepl AND LicenseRef-eGenix-platform AND LicenseRef-PyUnit | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://www.python.org/downloads/source/
     files: runtime/bin/python3*; runtime/lib/libpython3*; runtime/lib/python3.*/lib-dynload/*; runtime/lib/python3.*/config-*/*; runtime/python*.exe; runtime/python*.dll; runtime/DLLs/*.pyd; runtime/Lib/venv/scripts/nt/*.exe
-    license text: https://docs.python.org/3/license.html
-    linux-x86_64: runtime/lib/python3.15/LICENSE.txt
-    linux-x86_64-amd: runtime/lib/python3.14/LICENSE.txt
-    linux-x86_64-nvidia: runtime/lib/python3.15/LICENSE.txt
-    windows-arm64: runtime/LICENSE.txt
-    windows-x64: runtime/LICENSE.txt
-    windows-x64-directml-amd: runtime/LICENSE.txt
-    windows-x64-directml-nvidia: runtime/LICENSE.txt
-- OpenCV and opencv_contrib (ANTfrastructure chain build, Windows) | Apache-2.0 | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://github.com/opencv/opencv and https://github.com/opencv/opencv_contrib at the hub's OPENCV_VERSION
+    notice: Parts: Python-2.0.1 (Python itself); MIT (SipHash, mimalloc and the code of asyncio from uvloop); BSD-3-Clause (the random numbers, the hash table and the Zstandard module); BSD-2-Clause (libmpdec and the reclamation of memory without a lock); HPND (the cookies and the uu codec); HPND-SMC (the tracing of execution); MIT-CMU (XML-RPC); dtoa (the conversion of floating point numbers); Apache-2.0 (d3-flame-graph, in the profiler); ISC (d3, in the profiler); Unicode-3.0 (the Unicode data); MIT (expat, in pyexpat); MIT (the hash functions of HACL*, and tarfile); MIT-CMU (the string type and ElementTree); MIT-CMU (the module _winapi, on Windows); HPND (logging); HPND (the module syslog, on Linux); BSD-3-Clause (optparse); Zlib (sqlite3 and turtle); LicenseRef-Gottner-getopt (the reading of command line options); LicenseRef-Loewis-localemodule (the module _locale); LicenseRef-Ellinghouse-cursesmodule (the module _curses, on Linux); LicenseRef-Dickenson-winsound (the module winsound, on Windows); LicenseRef-pyrepl (the interactive prompt); LicenseRef-eGenix-platform (the module platform); LicenseRef-PyUnit (unittest).
+    linux-aarch64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt
+    linux-aarch64-nvidia: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt
+    linux-x86_64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.15/LICENSE.txt
+    linux-x86_64-amd: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.14/LICENSE.txt
+    linux-x86_64-nvidia: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.15/LICENSE.txt
+    windows-arm64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
+    windows-x64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
+    windows-x64-directml-amd: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
+    windows-x64-directml-nvidia: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
+- bzip2 | bzip2-1.0.6 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://sourceware.org/bzip2/
+    files: runtime/DLLs/_bz2.pyd; runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/bzip2/LICENSE
+    linux-aarch64-nvidia: licenses/bzip2/LICENSE
+    linux-x86_64: licenses/bzip2/LICENSE
+    linux-x86_64-amd: licenses/bzip2/LICENSE
+    linux-x86_64-nvidia: licenses/bzip2/LICENSE
+    windows-arm64: licenses/bzip2/LICENSE
+    windows-x64: licenses/bzip2/LICENSE
+    windows-x64-directml-amd: licenses/bzip2/LICENSE
+    windows-x64-directml-nvidia: licenses/bzip2/LICENSE
+- mpdecimal | BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://www.bytereef.org/mpdecimal/
+    files: runtime/DLLs/_decimal.pyd; runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/mpdecimal/COPYRIGHT.txt
+    linux-aarch64-nvidia: licenses/mpdecimal/COPYRIGHT.txt
+    linux-x86_64: licenses/mpdecimal/COPYRIGHT.txt
+    linux-x86_64-amd: licenses/mpdecimal/COPYRIGHT.txt
+    linux-x86_64-nvidia: licenses/mpdecimal/COPYRIGHT.txt
+    windows-arm64: licenses/mpdecimal/4.0.0/COPYRIGHT.txt
+    windows-x64: licenses/mpdecimal/4.0.0/COPYRIGHT.txt
+    windows-x64-directml-amd: licenses/mpdecimal/4.0.0/COPYRIGHT.txt
+    windows-x64-directml-nvidia: licenses/mpdecimal/4.0.0/COPYRIGHT.txt
+- XZ Utils (liblzma) | 0BSD | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://tukaani.org/xz/
+    files: runtime/DLLs/_lzma.pyd; runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-aarch64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64-amd: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    windows-arm64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    windows-x64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    windows-x64-directml-amd: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    windows-x64-directml-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+- zlib-ng | Zlib | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://github.com/python/cpython-source-deps/tree/zlib-ng-2.2.4
+    files: runtime/bin/python3*.dll; runtime/python3*.dll
+    notice: CPython's Windows build links it statically.
+    windows-arm64: licenses/zlib-ng/LICENSE.md
+    windows-x64: licenses/zlib-ng/LICENSE.md
+    windows-x64-directml-amd: licenses/zlib-ng/LICENSE.md
+    windows-x64-directml-nvidia: licenses/zlib-ng/LICENSE.md
+- Zstandard | (BSD-3-Clause OR GPL-2.0-only) AND MIT AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://github.com/facebook/zstd
+    files: runtime/DLLs/_zstd.pyd; runtime/bin/python3*; runtime/lib/libpython3*.so*
+    notice: Parts: BSD-3-Clause OR GPL-2.0-only (the library); MIT (the suffix sorting of the dictionary builder, from libdivsufsort-lite); BSD-2-Clause (the decoders of the formats before 0.8, in Ubuntu's library only).
+    linux-aarch64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-aarch64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64-amd: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    windows-arm64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt
+    windows-x64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt
+    windows-x64-directml-amd: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt
+    windows-x64-directml-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt
+- Expat | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://libexpat.github.io/
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    notice: The standalone Python for Linux links it statically.
+    linux-aarch64: licenses/expat/COPYING
+    linux-aarch64-nvidia: licenses/expat/COPYING
+    linux-x86_64: licenses/expat/COPYING
+    linux-x86_64-amd: licenses/expat/COPYING
+    linux-x86_64-nvidia: licenses/expat/COPYING
+- libedit | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://www.thrysoee.dk/editline/
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    notice: The standalone Python for Linux links it statically.
+    linux-aarch64: licenses/libedit/COPYING
+    linux-aarch64-nvidia: licenses/libedit/COPYING
+    linux-x86_64: licenses/libedit/COPYING
+    linux-x86_64-amd: licenses/libedit/COPYING
+    linux-x86_64-nvidia: licenses/libedit/COPYING
+- libffi | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://github.com/libffi/libffi
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/libffi/3.5.2/LICENSE
+    linux-aarch64-nvidia: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64-amd: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64-nvidia: licenses/libffi/3.5.2/LICENSE
+- libuuid (util-linux) | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://github.com/util-linux/util-linux
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-aarch64-nvidia: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64-amd: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64-nvidia: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+- ncurses | X11-distribute-modifications-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://invisible-island.net/ncurses/
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/ncurses/COPYING
+    linux-aarch64-nvidia: licenses/ncurses/COPYING
+    linux-x86_64: licenses/ncurses/COPYING
+    linux-x86_64-amd: licenses/ncurses/COPYING
+    linux-x86_64-nvidia: licenses/ncurses/COPYING
+- OpenSSL | Apache-2.0 AND BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://github.com/openssl/openssl
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    notice: Parts: Apache-2.0 (the libraries); BSD-3-Clause (the jitterentropy library, which Ubuntu links into libcrypto).
+    linux-aarch64: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-aarch64-nvidia: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-x86_64: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-x86_64-amd: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-x86_64-nvidia: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+- SQLite | blessing | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://sqlite.org/
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-aarch64-nvidia: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-x86_64: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-x86_64-amd: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-x86_64-nvidia: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+- zlib | Zlib | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://github.com/madler/zlib
+    files: runtime/bin/python3*; runtime/lib/libpython3*.so*
+    linux-aarch64: licenses/zlib/1.3.1/LICENSE
+    linux-aarch64-nvidia: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64-amd: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64-nvidia: licenses/zlib/1.3.1/LICENSE
+- Berkeley DB | Sleepycat AND BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz
+    files: runtime/lib/python3.*/lib-dynload/_dbm.*.so; runtime/lib/python3.*/config-*/_dbm.*.so
+    notice: The standalone Python for Linux links it into its module _dbm. The complete source is free to download: Berkeley DB 6.0.19 at https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz, CPython 3.15.2, whose module _dbm uses it, at https://github.com/python/cpython/tree/v3.15.2, and the scripts that build both at https://github.com/astral-sh/python-build-standalone/tree/20261201.
+    linux-aarch64: licenses/berkeley-db/LICENSE.bdb.txt
+    linux-aarch64-nvidia: licenses/berkeley-db/LICENSE.bdb.txt
+    linux-x86_64: licenses/berkeley-db/LICENSE.bdb.txt
+    linux-x86_64-amd: licenses/berkeley-db/LICENSE.bdb.txt
+    linux-x86_64-nvidia: licenses/berkeley-db/LICENSE.bdb.txt
+- OpenCV and opencv_contrib | Apache-2.0 AND BSD-3-Clause AND SunPro AND LicenseRef-Turkowski AND Zlib AND MIT AND BSD-2-Clause AND BSL-1.0 AND LicenseRef-ORourke AND OFL-1.1 AND LicenseRef-videoInput AND LicenseRef-BRISQUE AND IJG AND libpng-2.0 AND libtiff AND MIT-Modern-Variant AND BSD-3-Clause-Open-MPI AND LicenseRef-Intel-Simplified-Software-License | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://github.com/opencv/opencv and https://github.com/opencv/opencv_contrib
     files: runtime/Lib/site-packages/cv2/bin/opencv_*.dll; runtime/Lib/site-packages/cv2/python-3*/*
-    license text: https://github.com/opencv/opencv/blob/5.x/LICENSE
-- FFmpeg (ANTfrastructure chain build, Windows) | GPL-3.0-or-later | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://ffmpeg.org/releases/ at the hub's FFMPEG_VERSION; build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure
+    notice: Parts: Apache-2.0 (OpenCV and opencv_contrib); BSD-3-Clause (core: SoftFloat, the Mersenne Twister and LDA); SunPro (core: fdlibm in the software floating point); LicenseRef-Turkowski (core: the cubic roots); Zlib (core: the vector mathematics; imgcodecs: animated PNG; datasets: TinyXML-2); MIT (core: the matrix product for Intel GPUs); BSD-2-Clause (flann); BSL-1.0 (flann: any.h); Apache-2.0 (features: annoy; gapi: ADE, linked in; dnn: Kaldi's and MNN's code); MIT (features: mman-win32, on Windows); BSD-3-Clause (features: FAST, MSER, SIFT, ORB, affine features and the chi table); BSD-3-Clause (geometry: five-point, IPPE, P3P, RHO, SQPnP and DLS solvers); LicenseRef-ORourke (geometry: the intersection of convex polygons); BSD-3-Clause (dnn: ocl4dnn, and the Vulkan context from ncnn); MIT (dnn: the tokenizer and, in the CUDA build, fast_divmod); OFL-1.1 (imgproc: the font Rubik); BSD-3-Clause (imgproc: Bayer conversion, color maps and phase correlation; videoio: image sequences); MIT (imgproc: StackBlur; objdetect: the color checker); LicenseRef-videoInput (videoio: the DirectShow capture, on Windows); BSD-3-Clause (the contrib modules bgsegm, bioinspired, ccalib, face, fuzzy, line_descriptor, reg, rgbd and ml); BSD-3-Clause (xfeatures2d: KAZE, AKAZE, AGAST, BoostDesc, BRISK, DAISY, FREAK and VGG); BSD-3-Clause (ximgproc: superpixels, edges, the Hough transform, thresholds and the weighted median); MIT (the contrib modules gapi (VAS-OT), intensity_transform, rgbd, surface_matching and xfeatures2d (Logos)); BSD-2-Clause (optflow: TV-L1); LicenseRef-BRISQUE (quality: BRISQUE); Apache-2.0 (wechat_qrcode, with its copy of ZXing); IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo, linked in on Windows); libpng-2.0 (libpng, linked in on Windows); libtiff (LibTIFF, linked in on Windows); BSD-3-Clause (libwebp, linked in on Windows); BSD-3-Clause (Protocol Buffers and Intel's ITT, linked in); BSD-2-Clause (OpenJPEG, linked in on Windows); MIT-Modern-Variant (HarfBuzz, linked in on Windows); Zlib (zlib, linked in on Windows); BSD-3-Clause-Open-MPI (LAPACK, linked in); Apache-2.0 (FlatBuffers and DLPack, compiled in); LicenseRef-Intel-Simplified-Software-License (Intel's Integrated Performance Primitives with their Integration Wrappers, linked into the x64 builds); MIT (the memory functions of these wrappers, on Linux). This software is based in part on the work of the Independent JPEG Group. Intel's primitives may be passed on only in binary form and unmodified, with Intel's copyright notice and terms, and may not be reverse engineered. The ANTfrastructure chain build, at the hub's OPENCV_VERSION.
+    windows-arm64: licenses/opencv/Apache-2.0.txt; licenses/opencv/bgsegm/bgfg_subcnt.cpp.txt; licenses/opencv/bioinspired/retinafasttonemapping.hpp.txt; licenses/opencv/ccalib/multicalib.hpp.txt; licenses/opencv/clapack/lapack_LICENSE; licenses/opencv/core/SoftFloat/COPYING.txt; licenses/opencv/core/hal/intrin_math.hpp.txt; licenses/opencv/core/intel_gpu_gemm.inl.hpp.txt; licenses/opencv/core/lda.cpp.txt; licenses/opencv/core/mathfuncs.cpp.txt; licenses/opencv/core/rand.cpp.txt; licenses/opencv/core/softfloat.cpp.txt; licenses/opencv/datasets/tinyxml2/tinyxml2.cpp.txt; licenses/opencv/dlpack/LICENSE; licenses/opencv/dnn/cuda/fast_divmod.hpp.txt; licenses/opencv/dnn/math_utils.hpp.txt; licenses/opencv/dnn/ocl4dnn/ocl4dnn_conv_spatial.cpp.txt; licenses/opencv/dnn/tokenizer/core_bpe.hpp.txt; licenses/opencv/dnn/tokenizer/unicode-data.hpp.txt; licenses/opencv/dnn/vkcom/command.cpp.txt; licenses/opencv/dnn/vkcom/context.hpp.txt; licenses/opencv/face/eigen_faces.cpp.txt; licenses/opencv/features/affine_feature.cpp.txt; licenses/opencv/features/annoy/LICENSE; licenses/opencv/features/fast.cpp.txt; licenses/opencv/features/mscr/chi_table_LICENSE.txt; licenses/opencv/features/mser.cpp.txt; licenses/opencv/features/orb.cpp.txt; licenses/opencv/features/sift.dispatch.cpp.txt; licenses/opencv/flann/any.h.txt; licenses/opencv/flann/flann_base.hpp.txt; licenses/opencv/fuzzy/fuzzy_image.cpp.txt; licenses/opencv/gapi/vasot/LICENSE.txt; licenses/opencv/geometry/five-point.cpp.txt; licenses/opencv/geometry/geometry.cpp.txt; licenses/opencv/geometry/ippe.cpp.txt; licenses/opencv/geometry/p3p.cpp.txt; licenses/opencv/geometry/rho.cpp.txt; licenses/opencv/geometry/sqpnp.cpp.txt; licenses/opencv/geometry/usac/dls_solver.cpp.txt; licenses/opencv/harfbuzz/COPYING; licenses/opencv/imgcodecs/grfmt_png.cpp.txt; licenses/opencv/imgproc/colormap.cpp.txt; licenses/opencv/imgproc/demosaicing.cpp.txt; licenses/opencv/imgproc/fonts/Rubik_OFL.txt; licenses/opencv/imgproc/phasecorr.cpp.txt; licenses/opencv/imgproc/stackblur.cpp.txt; licenses/opencv/intensity_transform/bimef.cpp.txt; licenses/opencv/ippicv/EULA.txt; licenses/opencv/ittnotify/BSD-3-Clause.txt; licenses/opencv/libjpeg-turbo/LICENSE.txt; licenses/opencv/libjpeg-turbo/README.ijg; licenses/opencv/libjpeg-turbo/nasm/jsimdext.inc.txt; licenses/opencv/libpng/LICENSE; licenses/opencv/libtiff/LICENSE.txt; licenses/opencv/libwebp/COPYING; licenses/opencv/line_descriptor/binary_descriptor.cpp.txt; licenses/opencv/line_descriptor/bitarray.hpp.txt; licenses/opencv/ml/svm.cpp.txt; licenses/opencv/mman-win32/LICENSE; licenses/opencv/objdetect/mcc_checker_detector.hpp.txt; licenses/opencv/openjpeg/LICENSE; licenses/opencv/optflow/tvl1flow.cpp.txt; licenses/opencv/protobuf/LICENSE; licenses/opencv/quality/qualitybrisque.cpp.txt; licenses/opencv/reg/map.cpp.txt; licenses/opencv/rgbd/LICENSE_KinectFusion.txt; licenses/opencv/rgbd/dqb.hpp.txt; licenses/opencv/surface_matching/hash_murmur64.hpp.txt; licenses/opencv/videoio/cap_dshow.cpp.txt; licenses/opencv/videoio/cap_images.cpp.txt; licenses/opencv/wechat_qrcode/LICENSE; licenses/opencv/xfeatures2d/agast.cpp.txt; licenses/opencv/xfeatures2d/boostdesc.cpp.txt; licenses/opencv/xfeatures2d/brisk.cpp.txt; licenses/opencv/xfeatures2d/daisy.cpp.txt; licenses/opencv/xfeatures2d/freak.cpp.txt; licenses/opencv/xfeatures2d/kaze/LICENSE.AKAZE; licenses/opencv/xfeatures2d/kaze/LICENSE.KAZE; licenses/opencv/xfeatures2d/logos/Logos.cpp.txt; licenses/opencv/xfeatures2d/vgg.cpp.txt; licenses/opencv/ximgproc/fast_hough_transform.cpp.txt; licenses/opencv/ximgproc/lsc.cpp.txt; licenses/opencv/ximgproc/slic.cpp.txt; licenses/opencv/zlib/LICENSE
+    windows-x64: licenses/opencv/Apache-2.0.txt; licenses/opencv/bgsegm/bgfg_subcnt.cpp.txt; licenses/opencv/bioinspired/retinafasttonemapping.hpp.txt; licenses/opencv/ccalib/multicalib.hpp.txt; licenses/opencv/clapack/lapack_LICENSE; licenses/opencv/core/SoftFloat/COPYING.txt; licenses/opencv/core/hal/intrin_math.hpp.txt; licenses/opencv/core/intel_gpu_gemm.inl.hpp.txt; licenses/opencv/core/lda.cpp.txt; licenses/opencv/core/mathfuncs.cpp.txt; licenses/opencv/core/rand.cpp.txt; licenses/opencv/core/softfloat.cpp.txt; licenses/opencv/datasets/tinyxml2/tinyxml2.cpp.txt; licenses/opencv/dlpack/LICENSE; licenses/opencv/dnn/cuda/fast_divmod.hpp.txt; licenses/opencv/dnn/math_utils.hpp.txt; licenses/opencv/dnn/ocl4dnn/ocl4dnn_conv_spatial.cpp.txt; licenses/opencv/dnn/tokenizer/core_bpe.hpp.txt; licenses/opencv/dnn/tokenizer/unicode-data.hpp.txt; licenses/opencv/dnn/vkcom/command.cpp.txt; licenses/opencv/dnn/vkcom/context.hpp.txt; licenses/opencv/face/eigen_faces.cpp.txt; licenses/opencv/features/affine_feature.cpp.txt; licenses/opencv/features/annoy/LICENSE; licenses/opencv/features/fast.cpp.txt; licenses/opencv/features/mscr/chi_table_LICENSE.txt; licenses/opencv/features/mser.cpp.txt; licenses/opencv/features/orb.cpp.txt; licenses/opencv/features/sift.dispatch.cpp.txt; licenses/opencv/flann/any.h.txt; licenses/opencv/flann/flann_base.hpp.txt; licenses/opencv/fuzzy/fuzzy_image.cpp.txt; licenses/opencv/gapi/vasot/LICENSE.txt; licenses/opencv/geometry/five-point.cpp.txt; licenses/opencv/geometry/geometry.cpp.txt; licenses/opencv/geometry/ippe.cpp.txt; licenses/opencv/geometry/p3p.cpp.txt; licenses/opencv/geometry/rho.cpp.txt; licenses/opencv/geometry/sqpnp.cpp.txt; licenses/opencv/geometry/usac/dls_solver.cpp.txt; licenses/opencv/harfbuzz/COPYING; licenses/opencv/imgcodecs/grfmt_png.cpp.txt; licenses/opencv/imgproc/colormap.cpp.txt; licenses/opencv/imgproc/demosaicing.cpp.txt; licenses/opencv/imgproc/fonts/Rubik_OFL.txt; licenses/opencv/imgproc/phasecorr.cpp.txt; licenses/opencv/imgproc/stackblur.cpp.txt; licenses/opencv/intensity_transform/bimef.cpp.txt; licenses/opencv/ippicv/EULA.txt; licenses/opencv/ittnotify/BSD-3-Clause.txt; licenses/opencv/libjpeg-turbo/LICENSE.txt; licenses/opencv/libjpeg-turbo/README.ijg; licenses/opencv/libjpeg-turbo/nasm/jsimdext.inc.txt; licenses/opencv/libpng/LICENSE; licenses/opencv/libtiff/LICENSE.txt; licenses/opencv/libwebp/COPYING; licenses/opencv/line_descriptor/binary_descriptor.cpp.txt; licenses/opencv/line_descriptor/bitarray.hpp.txt; licenses/opencv/ml/svm.cpp.txt; licenses/opencv/mman-win32/LICENSE; licenses/opencv/objdetect/mcc_checker_detector.hpp.txt; licenses/opencv/openjpeg/LICENSE; licenses/opencv/optflow/tvl1flow.cpp.txt; licenses/opencv/protobuf/LICENSE; licenses/opencv/quality/qualitybrisque.cpp.txt; licenses/opencv/reg/map.cpp.txt; licenses/opencv/rgbd/LICENSE_KinectFusion.txt; licenses/opencv/rgbd/dqb.hpp.txt; licenses/opencv/surface_matching/hash_murmur64.hpp.txt; licenses/opencv/videoio/cap_dshow.cpp.txt; licenses/opencv/videoio/cap_images.cpp.txt; licenses/opencv/wechat_qrcode/LICENSE; licenses/opencv/xfeatures2d/agast.cpp.txt; licenses/opencv/xfeatures2d/boostdesc.cpp.txt; licenses/opencv/xfeatures2d/brisk.cpp.txt; licenses/opencv/xfeatures2d/daisy.cpp.txt; licenses/opencv/xfeatures2d/freak.cpp.txt; licenses/opencv/xfeatures2d/kaze/LICENSE.AKAZE; licenses/opencv/xfeatures2d/kaze/LICENSE.KAZE; licenses/opencv/xfeatures2d/logos/Logos.cpp.txt; licenses/opencv/xfeatures2d/vgg.cpp.txt; licenses/opencv/ximgproc/fast_hough_transform.cpp.txt; licenses/opencv/ximgproc/lsc.cpp.txt; licenses/opencv/ximgproc/slic.cpp.txt; licenses/opencv/zlib/LICENSE
+    windows-x64-directml-amd: licenses/opencv/Apache-2.0.txt; licenses/opencv/bgsegm/bgfg_subcnt.cpp.txt; licenses/opencv/bioinspired/retinafasttonemapping.hpp.txt; licenses/opencv/ccalib/multicalib.hpp.txt; licenses/opencv/clapack/lapack_LICENSE; licenses/opencv/core/SoftFloat/COPYING.txt; licenses/opencv/core/hal/intrin_math.hpp.txt; licenses/opencv/core/intel_gpu_gemm.inl.hpp.txt; licenses/opencv/core/lda.cpp.txt; licenses/opencv/core/mathfuncs.cpp.txt; licenses/opencv/core/rand.cpp.txt; licenses/opencv/core/softfloat.cpp.txt; licenses/opencv/datasets/tinyxml2/tinyxml2.cpp.txt; licenses/opencv/dlpack/LICENSE; licenses/opencv/dnn/cuda/fast_divmod.hpp.txt; licenses/opencv/dnn/math_utils.hpp.txt; licenses/opencv/dnn/ocl4dnn/ocl4dnn_conv_spatial.cpp.txt; licenses/opencv/dnn/tokenizer/core_bpe.hpp.txt; licenses/opencv/dnn/tokenizer/unicode-data.hpp.txt; licenses/opencv/dnn/vkcom/command.cpp.txt; licenses/opencv/dnn/vkcom/context.hpp.txt; licenses/opencv/face/eigen_faces.cpp.txt; licenses/opencv/features/affine_feature.cpp.txt; licenses/opencv/features/annoy/LICENSE; licenses/opencv/features/fast.cpp.txt; licenses/opencv/features/mscr/chi_table_LICENSE.txt; licenses/opencv/features/mser.cpp.txt; licenses/opencv/features/orb.cpp.txt; licenses/opencv/features/sift.dispatch.cpp.txt; licenses/opencv/flann/any.h.txt; licenses/opencv/flann/flann_base.hpp.txt; licenses/opencv/fuzzy/fuzzy_image.cpp.txt; licenses/opencv/gapi/vasot/LICENSE.txt; licenses/opencv/geometry/five-point.cpp.txt; licenses/opencv/geometry/geometry.cpp.txt; licenses/opencv/geometry/ippe.cpp.txt; licenses/opencv/geometry/p3p.cpp.txt; licenses/opencv/geometry/rho.cpp.txt; licenses/opencv/geometry/sqpnp.cpp.txt; licenses/opencv/geometry/usac/dls_solver.cpp.txt; licenses/opencv/harfbuzz/COPYING; licenses/opencv/imgcodecs/grfmt_png.cpp.txt; licenses/opencv/imgproc/colormap.cpp.txt; licenses/opencv/imgproc/demosaicing.cpp.txt; licenses/opencv/imgproc/fonts/Rubik_OFL.txt; licenses/opencv/imgproc/phasecorr.cpp.txt; licenses/opencv/imgproc/stackblur.cpp.txt; licenses/opencv/intensity_transform/bimef.cpp.txt; licenses/opencv/ippicv/EULA.txt; licenses/opencv/ittnotify/BSD-3-Clause.txt; licenses/opencv/libjpeg-turbo/LICENSE.txt; licenses/opencv/libjpeg-turbo/README.ijg; licenses/opencv/libjpeg-turbo/nasm/jsimdext.inc.txt; licenses/opencv/libpng/LICENSE; licenses/opencv/libtiff/LICENSE.txt; licenses/opencv/libwebp/COPYING; licenses/opencv/line_descriptor/binary_descriptor.cpp.txt; licenses/opencv/line_descriptor/bitarray.hpp.txt; licenses/opencv/ml/svm.cpp.txt; licenses/opencv/mman-win32/LICENSE; licenses/opencv/objdetect/mcc_checker_detector.hpp.txt; licenses/opencv/openjpeg/LICENSE; licenses/opencv/optflow/tvl1flow.cpp.txt; licenses/opencv/protobuf/LICENSE; licenses/opencv/quality/qualitybrisque.cpp.txt; licenses/opencv/reg/map.cpp.txt; licenses/opencv/rgbd/LICENSE_KinectFusion.txt; licenses/opencv/rgbd/dqb.hpp.txt; licenses/opencv/surface_matching/hash_murmur64.hpp.txt; licenses/opencv/videoio/cap_dshow.cpp.txt; licenses/opencv/videoio/cap_images.cpp.txt; licenses/opencv/wechat_qrcode/LICENSE; licenses/opencv/xfeatures2d/agast.cpp.txt; licenses/opencv/xfeatures2d/boostdesc.cpp.txt; licenses/opencv/xfeatures2d/brisk.cpp.txt; licenses/opencv/xfeatures2d/daisy.cpp.txt; licenses/opencv/xfeatures2d/freak.cpp.txt; licenses/opencv/xfeatures2d/kaze/LICENSE.AKAZE; licenses/opencv/xfeatures2d/kaze/LICENSE.KAZE; licenses/opencv/xfeatures2d/logos/Logos.cpp.txt; licenses/opencv/xfeatures2d/vgg.cpp.txt; licenses/opencv/ximgproc/fast_hough_transform.cpp.txt; licenses/opencv/ximgproc/lsc.cpp.txt; licenses/opencv/ximgproc/slic.cpp.txt; licenses/opencv/zlib/LICENSE
+    windows-x64-directml-nvidia: licenses/opencv/Apache-2.0.txt; licenses/opencv/bgsegm/bgfg_subcnt.cpp.txt; licenses/opencv/bioinspired/retinafasttonemapping.hpp.txt; licenses/opencv/ccalib/multicalib.hpp.txt; licenses/opencv/clapack/lapack_LICENSE; licenses/opencv/core/SoftFloat/COPYING.txt; licenses/opencv/core/hal/intrin_math.hpp.txt; licenses/opencv/core/intel_gpu_gemm.inl.hpp.txt; licenses/opencv/core/lda.cpp.txt; licenses/opencv/core/mathfuncs.cpp.txt; licenses/opencv/core/rand.cpp.txt; licenses/opencv/core/softfloat.cpp.txt; licenses/opencv/datasets/tinyxml2/tinyxml2.cpp.txt; licenses/opencv/dlpack/LICENSE; licenses/opencv/dnn/cuda/fast_divmod.hpp.txt; licenses/opencv/dnn/math_utils.hpp.txt; licenses/opencv/dnn/ocl4dnn/ocl4dnn_conv_spatial.cpp.txt; licenses/opencv/dnn/tokenizer/core_bpe.hpp.txt; licenses/opencv/dnn/tokenizer/unicode-data.hpp.txt; licenses/opencv/dnn/vkcom/command.cpp.txt; licenses/opencv/dnn/vkcom/context.hpp.txt; licenses/opencv/face/eigen_faces.cpp.txt; licenses/opencv/features/affine_feature.cpp.txt; licenses/opencv/features/annoy/LICENSE; licenses/opencv/features/fast.cpp.txt; licenses/opencv/features/mscr/chi_table_LICENSE.txt; licenses/opencv/features/mser.cpp.txt; licenses/opencv/features/orb.cpp.txt; licenses/opencv/features/sift.dispatch.cpp.txt; licenses/opencv/flann/any.h.txt; licenses/opencv/flann/flann_base.hpp.txt; licenses/opencv/fuzzy/fuzzy_image.cpp.txt; licenses/opencv/gapi/vasot/LICENSE.txt; licenses/opencv/geometry/five-point.cpp.txt; licenses/opencv/geometry/geometry.cpp.txt; licenses/opencv/geometry/ippe.cpp.txt; licenses/opencv/geometry/p3p.cpp.txt; licenses/opencv/geometry/rho.cpp.txt; licenses/opencv/geometry/sqpnp.cpp.txt; licenses/opencv/geometry/usac/dls_solver.cpp.txt; licenses/opencv/harfbuzz/COPYING; licenses/opencv/imgcodecs/grfmt_png.cpp.txt; licenses/opencv/imgproc/colormap.cpp.txt; licenses/opencv/imgproc/demosaicing.cpp.txt; licenses/opencv/imgproc/fonts/Rubik_OFL.txt; licenses/opencv/imgproc/phasecorr.cpp.txt; licenses/opencv/imgproc/stackblur.cpp.txt; licenses/opencv/intensity_transform/bimef.cpp.txt; licenses/opencv/ippicv/EULA.txt; licenses/opencv/ittnotify/BSD-3-Clause.txt; licenses/opencv/libjpeg-turbo/LICENSE.txt; licenses/opencv/libjpeg-turbo/README.ijg; licenses/opencv/libjpeg-turbo/nasm/jsimdext.inc.txt; licenses/opencv/libpng/LICENSE; licenses/opencv/libtiff/LICENSE.txt; licenses/opencv/libwebp/COPYING; licenses/opencv/line_descriptor/binary_descriptor.cpp.txt; licenses/opencv/line_descriptor/bitarray.hpp.txt; licenses/opencv/ml/svm.cpp.txt; licenses/opencv/mman-win32/LICENSE; licenses/opencv/objdetect/mcc_checker_detector.hpp.txt; licenses/opencv/openjpeg/LICENSE; licenses/opencv/optflow/tvl1flow.cpp.txt; licenses/opencv/protobuf/LICENSE; licenses/opencv/quality/qualitybrisque.cpp.txt; licenses/opencv/reg/map.cpp.txt; licenses/opencv/rgbd/LICENSE_KinectFusion.txt; licenses/opencv/rgbd/dqb.hpp.txt; licenses/opencv/surface_matching/hash_murmur64.hpp.txt; licenses/opencv/videoio/cap_dshow.cpp.txt; licenses/opencv/videoio/cap_images.cpp.txt; licenses/opencv/wechat_qrcode/LICENSE; licenses/opencv/xfeatures2d/agast.cpp.txt; licenses/opencv/xfeatures2d/boostdesc.cpp.txt; licenses/opencv/xfeatures2d/brisk.cpp.txt; licenses/opencv/xfeatures2d/daisy.cpp.txt; licenses/opencv/xfeatures2d/freak.cpp.txt; licenses/opencv/xfeatures2d/kaze/LICENSE.AKAZE; licenses/opencv/xfeatures2d/kaze/LICENSE.KAZE; licenses/opencv/xfeatures2d/logos/Logos.cpp.txt; licenses/opencv/xfeatures2d/vgg.cpp.txt; licenses/opencv/ximgproc/fast_hough_transform.cpp.txt; licenses/opencv/ximgproc/lsc.cpp.txt; licenses/opencv/ximgproc/slic.cpp.txt; licenses/opencv/zlib/LICENSE
+- FFmpeg | GPL-3.0-or-later AND IJG-short AND MIT AND ISC AND BSD-2-Clause AND BSD-3-Clause AND BSD-1-Clause AND Zlib AND BSL-1.0 AND LicenseRef-SoX | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://git.ffmpeg.org/ffmpeg.git, built with --enable-gpl --enable-version3 by https://github.com/Kataglyphis/ANTfrastructure
     files: runtime/Lib/site-packages/cv2/bin/av*.dll; runtime/Lib/site-packages/cv2/bin/sw*.dll; runtime/Lib/site-packages/cv2/bin/postproc*.dll
-    license text: https://www.gnu.org/licenses/gpl-3.0.txt
-- NVIDIA CUDA 13.5 runtime libraries (Windows OpenCV closure) | LicenseRef-NVIDIA-CUDA-Toolkit-13.5 | windows-x64-directml-nvidia
+    notice: Parts: GPL-3.0-or-later (the libraries); IJG-short (the discrete cosine transforms, from libjpeg); MIT (the Cinepak encoder, the Nellymoser decoder, the texture code and VC-1 for x86); MIT (the Ogg demuxer); MIT (sscanf in avutil, from musl); MIT (the filters avgblur, bilateral, bm3d, deband, deesser and morpho, and the loudness code of libebur128); ISC (the floating point transform, the decoders of Interplay ACM and ZeroCodec, and the filter hqx); ISC (the assembler macros of x86inc.asm, from x264); BSD-2-Clause (the filters arnndn and gblur, the film grain of AV1 from dav1d, and the JPEG 2000 encoder from OpenJPEG); BSD-3-Clause (the decoders of high-throughput JPEG 2000, Speex and iLBC, the transforms of VVC, the fixed-point audio code and the filter hdcd); BSD-3-Clause (the UUID code of avutil, from libuuid); BSD-1-Clause (the Audible AA demuxer); Zlib (Adler-32 from zlib, and a transform for arm64 from libjpeg-turbo); BSL-1.0 (the Bessel function of avutil, from Boost); LicenseRef-SoX (the filters chorus and earwax, from SoX); MIT (the loader of nv-codec-headers, in the NVIDIA builds). This software is based in part on the work of the Independent JPEG Group. The x64 builds link other libraries statically: libvpl on Linux and Windows, and dav1d, x264 and x265 on Windows. The ANTfrastructure chain build, at the hub's FFMPEG_VERSION. Build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure.
+    windows-arm64: licenses/ffmpeg/GPL-3.0.txt; licenses/ffmpeg/aacsbr_fixed.c.txt; licenses/ffmpeg/aadec.c.txt; licenses/ffmpeg/adler32.c.txt; licenses/ffmpeg/af_arnndn.c.txt; licenses/ffmpeg/af_chorus.c.txt; licenses/ffmpeg/af_deesser.c.txt; licenses/ffmpeg/af_earwax.c.txt; licenses/ffmpeg/af_hdcd.c.txt; licenses/ffmpeg/aom_film_grain_template.c.txt; licenses/ffmpeg/avsscanf.c.txt; licenses/ffmpeg/cinepakenc.c.txt; licenses/ffmpeg/dynlink_loader.h.txt; licenses/ffmpeg/ebur128.c.txt; licenses/ffmpeg/faandct.c.txt; licenses/ffmpeg/fdctdsp_neon.S.txt; licenses/ffmpeg/ilbcdec.c.txt; licenses/ffmpeg/interplayacm.c.txt; licenses/ffmpeg/itx_1d.c.txt; licenses/ffmpeg/j2kenc.c.txt; licenses/ffmpeg/jfdctfst.c.txt; licenses/ffmpeg/jfdctint_template.c.txt; licenses/ffmpeg/jpeg2000htdec.c.txt; licenses/ffmpeg/jrevdct.c.txt; licenses/ffmpeg/mathematics.c.txt; licenses/ffmpeg/nellymoser.c.txt; licenses/ffmpeg/oggdec.c.txt; licenses/ffmpeg/oggparsespeex.c.txt; licenses/ffmpeg/oggparsetheora.c.txt; licenses/ffmpeg/speexdec.c.txt; licenses/ffmpeg/texturedsp.c.txt; licenses/ffmpeg/texturedspenc.c.txt; licenses/ffmpeg/uuid.c.txt; licenses/ffmpeg/vc1dsp_init.c.txt; licenses/ffmpeg/vf_avgblur.c.txt; licenses/ffmpeg/vf_bilateral.c.txt; licenses/ffmpeg/vf_bm3d.c.txt; licenses/ffmpeg/vf_deband.c.txt; licenses/ffmpeg/vf_gblur.c.txt; licenses/ffmpeg/vf_hqx.c.txt; licenses/ffmpeg/vf_morpho.c.txt; licenses/ffmpeg/x86inc.asm.txt; licenses/ffmpeg/zerocodec.c.txt
+    windows-x64: licenses/ffmpeg/GPL-3.0.txt; licenses/ffmpeg/aacsbr_fixed.c.txt; licenses/ffmpeg/aadec.c.txt; licenses/ffmpeg/adler32.c.txt; licenses/ffmpeg/af_arnndn.c.txt; licenses/ffmpeg/af_chorus.c.txt; licenses/ffmpeg/af_deesser.c.txt; licenses/ffmpeg/af_earwax.c.txt; licenses/ffmpeg/af_hdcd.c.txt; licenses/ffmpeg/aom_film_grain_template.c.txt; licenses/ffmpeg/avsscanf.c.txt; licenses/ffmpeg/cinepakenc.c.txt; licenses/ffmpeg/dynlink_loader.h.txt; licenses/ffmpeg/ebur128.c.txt; licenses/ffmpeg/faandct.c.txt; licenses/ffmpeg/fdctdsp_neon.S.txt; licenses/ffmpeg/ilbcdec.c.txt; licenses/ffmpeg/interplayacm.c.txt; licenses/ffmpeg/itx_1d.c.txt; licenses/ffmpeg/j2kenc.c.txt; licenses/ffmpeg/jfdctfst.c.txt; licenses/ffmpeg/jfdctint_template.c.txt; licenses/ffmpeg/jpeg2000htdec.c.txt; licenses/ffmpeg/jrevdct.c.txt; licenses/ffmpeg/mathematics.c.txt; licenses/ffmpeg/nellymoser.c.txt; licenses/ffmpeg/oggdec.c.txt; licenses/ffmpeg/oggparsespeex.c.txt; licenses/ffmpeg/oggparsetheora.c.txt; licenses/ffmpeg/speexdec.c.txt; licenses/ffmpeg/texturedsp.c.txt; licenses/ffmpeg/texturedspenc.c.txt; licenses/ffmpeg/uuid.c.txt; licenses/ffmpeg/vc1dsp_init.c.txt; licenses/ffmpeg/vf_avgblur.c.txt; licenses/ffmpeg/vf_bilateral.c.txt; licenses/ffmpeg/vf_bm3d.c.txt; licenses/ffmpeg/vf_deband.c.txt; licenses/ffmpeg/vf_gblur.c.txt; licenses/ffmpeg/vf_hqx.c.txt; licenses/ffmpeg/vf_morpho.c.txt; licenses/ffmpeg/x86inc.asm.txt; licenses/ffmpeg/zerocodec.c.txt
+    windows-x64-directml-amd: licenses/ffmpeg/GPL-3.0.txt; licenses/ffmpeg/aacsbr_fixed.c.txt; licenses/ffmpeg/aadec.c.txt; licenses/ffmpeg/adler32.c.txt; licenses/ffmpeg/af_arnndn.c.txt; licenses/ffmpeg/af_chorus.c.txt; licenses/ffmpeg/af_deesser.c.txt; licenses/ffmpeg/af_earwax.c.txt; licenses/ffmpeg/af_hdcd.c.txt; licenses/ffmpeg/aom_film_grain_template.c.txt; licenses/ffmpeg/avsscanf.c.txt; licenses/ffmpeg/cinepakenc.c.txt; licenses/ffmpeg/dynlink_loader.h.txt; licenses/ffmpeg/ebur128.c.txt; licenses/ffmpeg/faandct.c.txt; licenses/ffmpeg/fdctdsp_neon.S.txt; licenses/ffmpeg/ilbcdec.c.txt; licenses/ffmpeg/interplayacm.c.txt; licenses/ffmpeg/itx_1d.c.txt; licenses/ffmpeg/j2kenc.c.txt; licenses/ffmpeg/jfdctfst.c.txt; licenses/ffmpeg/jfdctint_template.c.txt; licenses/ffmpeg/jpeg2000htdec.c.txt; licenses/ffmpeg/jrevdct.c.txt; licenses/ffmpeg/mathematics.c.txt; licenses/ffmpeg/nellymoser.c.txt; licenses/ffmpeg/oggdec.c.txt; licenses/ffmpeg/oggparsespeex.c.txt; licenses/ffmpeg/oggparsetheora.c.txt; licenses/ffmpeg/speexdec.c.txt; licenses/ffmpeg/texturedsp.c.txt; licenses/ffmpeg/texturedspenc.c.txt; licenses/ffmpeg/uuid.c.txt; licenses/ffmpeg/vc1dsp_init.c.txt; licenses/ffmpeg/vf_avgblur.c.txt; licenses/ffmpeg/vf_bilateral.c.txt; licenses/ffmpeg/vf_bm3d.c.txt; licenses/ffmpeg/vf_deband.c.txt; licenses/ffmpeg/vf_gblur.c.txt; licenses/ffmpeg/vf_hqx.c.txt; licenses/ffmpeg/vf_morpho.c.txt; licenses/ffmpeg/x86inc.asm.txt; licenses/ffmpeg/zerocodec.c.txt
+    windows-x64-directml-nvidia: licenses/ffmpeg/GPL-3.0.txt; licenses/ffmpeg/aacsbr_fixed.c.txt; licenses/ffmpeg/aadec.c.txt; licenses/ffmpeg/adler32.c.txt; licenses/ffmpeg/af_arnndn.c.txt; licenses/ffmpeg/af_chorus.c.txt; licenses/ffmpeg/af_deesser.c.txt; licenses/ffmpeg/af_earwax.c.txt; licenses/ffmpeg/af_hdcd.c.txt; licenses/ffmpeg/aom_film_grain_template.c.txt; licenses/ffmpeg/avsscanf.c.txt; licenses/ffmpeg/cinepakenc.c.txt; licenses/ffmpeg/dynlink_loader.h.txt; licenses/ffmpeg/ebur128.c.txt; licenses/ffmpeg/faandct.c.txt; licenses/ffmpeg/fdctdsp_neon.S.txt; licenses/ffmpeg/ilbcdec.c.txt; licenses/ffmpeg/interplayacm.c.txt; licenses/ffmpeg/itx_1d.c.txt; licenses/ffmpeg/j2kenc.c.txt; licenses/ffmpeg/jfdctfst.c.txt; licenses/ffmpeg/jfdctint_template.c.txt; licenses/ffmpeg/jpeg2000htdec.c.txt; licenses/ffmpeg/jrevdct.c.txt; licenses/ffmpeg/mathematics.c.txt; licenses/ffmpeg/nellymoser.c.txt; licenses/ffmpeg/oggdec.c.txt; licenses/ffmpeg/oggparsespeex.c.txt; licenses/ffmpeg/oggparsetheora.c.txt; licenses/ffmpeg/speexdec.c.txt; licenses/ffmpeg/texturedsp.c.txt; licenses/ffmpeg/texturedspenc.c.txt; licenses/ffmpeg/uuid.c.txt; licenses/ffmpeg/vc1dsp_init.c.txt; licenses/ffmpeg/vf_avgblur.c.txt; licenses/ffmpeg/vf_bilateral.c.txt; licenses/ffmpeg/vf_bm3d.c.txt; licenses/ffmpeg/vf_deband.c.txt; licenses/ffmpeg/vf_gblur.c.txt; licenses/ffmpeg/vf_hqx.c.txt; licenses/ffmpeg/vf_morpho.c.txt; licenses/ffmpeg/x86inc.asm.txt; licenses/ffmpeg/zerocodec.c.txt
+- dav1d | BSD-2-Clause AND ISC | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://code.videolan.org/videolan/dav1d
+    files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll
+    notice: Parts: BSD-2-Clause (the library); ISC (the assembler macros of x86inc.asm, from x264). FFmpeg's Windows x64 build links it statically.
+    windows-arm64: licenses/dav1d/COPYING; licenses/dav1d/x86inc.asm.txt
+    windows-x64: licenses/dav1d/COPYING; licenses/dav1d/x86inc.asm.txt
+    windows-x64-directml-amd: licenses/dav1d/COPYING; licenses/dav1d/x86inc.asm.txt
+    windows-x64-directml-nvidia: licenses/dav1d/COPYING; licenses/dav1d/x86inc.asm.txt
+- Intel Video Processing Library (libvpl) | MIT | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://github.com/intel/libvpl
+    files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll; runtime/Lib/site-packages/cv2/bin/avfilter-*.dll; runtime/Lib/site-packages/cv2/bin/avutil-*.dll
+    notice: FFmpeg's x64 builds link it statically, on Linux and on Windows.
+    windows-arm64: licenses/libvpl/LICENSE; licenses/libvpl/third-party-programs.txt
+    windows-x64: licenses/libvpl/LICENSE; licenses/libvpl/third-party-programs.txt
+    windows-x64-directml-amd: licenses/libvpl/LICENSE; licenses/libvpl/third-party-programs.txt
+    windows-x64-directml-nvidia: licenses/libvpl/LICENSE; licenses/libvpl/third-party-programs.txt
+- x264 | GPL-2.0-or-later AND ISC | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://gitlab.freedesktop.org/gstreamer/meson-ports/x264, GStreamer's port to Meson
+    files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll
+    notice: Parts: GPL-2.0-or-later (the library); ISC (the assembler macros of x86inc.asm). FFmpeg's Windows x64 build links it statically.
+    windows-arm64: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
+    windows-x64: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
+    windows-x64-directml-amd: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
+    windows-x64-directml-nvidia: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
+- x265 | GPL-2.0-or-later AND ISC | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://bitbucket.org/multicoreware/x265_git
+    files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll
+    notice: Parts: GPL-2.0-or-later (the library); ISC (the assembler macros of x86inc.asm, from x264). FFmpeg's Windows x64 build links it statically. Its strtok_r for Windows is public domain code by Charlie Gordon.
+    windows-arm64: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt
+    windows-x64: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt
+    windows-x64-directml-amd: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt
+    windows-x64-directml-nvidia: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt
+- NVIDIA CUDA runtime libraries | LicenseRef-NVIDIA-CUDA-Toolkit-13.5 | windows-x64-directml-nvidia
     source: https://developer.nvidia.com/cuda-toolkit
     files: runtime/Lib/site-packages/cv2/bin/cublas64_13.dll; runtime/Lib/site-packages/cv2/bin/cublasLt64_13.dll; runtime/Lib/site-packages/cv2/bin/cufft64_12.dll; runtime/Lib/site-packages/cv2/bin/npp*64_13.dll
-    windows-x64-directml-nvidia: licenses/nvidia-cuda-13.5-LICENSE.txt
-- NVIDIA cuDNN 9.29.0.40 runtime (Windows OpenCV closure) | LicenseRef-NVIDIA-cuDNN-9.29.0.40 | windows-x64-directml-nvidia
+    notice: Part of the Windows OpenCV closure.
+    windows-x64-directml-nvidia: licenses/cuda/LICENSE
+- NVIDIA cuDNN runtime | LicenseRef-NVIDIA-cuDNN-9.29.0.40 | windows-x64-directml-nvidia
     source: https://developer.nvidia.com/cudnn
     files: runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll
-    windows-x64-directml-nvidia: licenses/nvidia-cudnn-9.29.0.40-LICENSE.txt
+    notice: Part of the Windows OpenCV closure.
+    windows-x64-directml-nvidia: licenses/cudnn/LICENSE
 - ANTfrastructure app launcher | MIT | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/Kataglyphis/ANTfrastructure
     files: *.exe
@@ -348,144 +555,294 @@ Native components outside site-packages
 - uv script launchers | MIT OR Apache-2.0 | windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/astral-sh/uv
     files: runtime/Scripts/*.exe
-    license text: https://github.com/astral-sh/uv/blob/main/LICENSE-MIT
-- GNU C Library (the family image's Ubuntu glibc) | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
-    source: https://sourceware.org/glibc/ and https://launchpad.net/ubuntu/+source/glibc
+    windows-x64: licenses/uv/Apache-2.0.txt; licenses/uv/LICENSE-MIT
+    windows-x64-directml-amd: licenses/uv/Apache-2.0.txt; licenses/uv/LICENSE-MIT
+    windows-x64-directml-nvidia: licenses/uv/Apache-2.0.txt; licenses/uv/LICENSE-MIT
+- GNU C Library | LGPL-2.1-or-later AND BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://launchpad.net/ubuntu/+source/glibc
     files: runtime/bin/ld-linux-*; runtime/libexec/gstreamer/ld-linux-*; runtime/lib/glibc/*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- GCC runtime libraries (libstdc++, libgcc_s) | GPL-3.0-or-later WITH GCC-exception-3.1 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
-    source: https://gcc.gnu.org/
+    notice: Parts: LGPL-2.1-or-later (the library); BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND (the parts that LICENSES names, among them Digital's resolver code (LicenseRef-DEC-BIND)). The family image's Ubuntu glibc.
+    linux-aarch64: licenses/glibc/LGPL-2.1.txt; licenses/glibc/LICENSES
+    linux-aarch64-nvidia: licenses/glibc/LGPL-2.1.txt; licenses/glibc/LICENSES
+    linux-x86_64: licenses/glibc/LGPL-2.1.txt; licenses/glibc/LICENSES
+    linux-x86_64-amd: licenses/glibc/LGPL-2.1.txt; licenses/glibc/LICENSES
+    linux-x86_64-nvidia: licenses/glibc/LGPL-2.1.txt; licenses/glibc/LICENSES
+- GCC runtime libraries | GPL-3.0-or-later WITH GCC-exception-3.1 AND MIT AND HPND-sell-variant AND (Apache-2.0 OR BSL-1.0) AND BSL-1.0 AND GPL-2.0-or-later WITH GCC-exception-2.0 AND LGPL-2.1-or-later WITH GCC-exception-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://ftp.gnu.org/gnu/gcc/
     files: runtime/lib/libstdc++*; runtime/lib/libgcc_s*; runtime/lib/libatomic*; runtime/lib/libgomp*
-    license text: https://www.gnu.org/licenses/gcc-exception-3.1.html
-- GStreamer | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    notice: Parts: GPL-3.0-or-later WITH GCC-exception-3.1 (the libraries); MIT (fast_float, in libstdc++); HPND-sell-variant (the containers of libstdc++ from the Standard Template Library); Apache-2.0 OR BSL-1.0 (the printing of floating point numbers in libstdc++, from Ryu); BSL-1.0 (shared_ptr, from Boost); GPL-2.0-or-later WITH GCC-exception-2.0 (the demangler of libstdc++); LGPL-2.1-or-later WITH GCC-exception-2.0 (the software floating point of libgcc).
+    linux-aarch64: licenses/gcc-runtime/COPYING.RUNTIME; licenses/gcc-runtime/GPL-3.0.txt; licenses/gcc-runtime/LGPL-2.1.txt; licenses/gcc-runtime/addtf3.c.txt; licenses/gcc-runtime/cp-demangle.c.txt; licenses/gcc-runtime/d2s.c.txt; licenses/gcc-runtime/fast_float.h.txt; licenses/gcc-runtime/shared_ptr_base.h.txt; licenses/gcc-runtime/tree.cc.txt
+    linux-aarch64-nvidia: licenses/gcc-runtime/COPYING.RUNTIME; licenses/gcc-runtime/GPL-3.0.txt; licenses/gcc-runtime/LGPL-2.1.txt; licenses/gcc-runtime/addtf3.c.txt; licenses/gcc-runtime/cp-demangle.c.txt; licenses/gcc-runtime/d2s.c.txt; licenses/gcc-runtime/fast_float.h.txt; licenses/gcc-runtime/shared_ptr_base.h.txt; licenses/gcc-runtime/tree.cc.txt
+    linux-x86_64: licenses/gcc-runtime/COPYING.RUNTIME; licenses/gcc-runtime/GPL-3.0.txt; licenses/gcc-runtime/LGPL-2.1.txt; licenses/gcc-runtime/addtf3.c.txt; licenses/gcc-runtime/cp-demangle.c.txt; licenses/gcc-runtime/d2s.c.txt; licenses/gcc-runtime/fast_float.h.txt; licenses/gcc-runtime/shared_ptr_base.h.txt; licenses/gcc-runtime/tree.cc.txt
+    linux-x86_64-amd: licenses/gcc-runtime/COPYING.RUNTIME; licenses/gcc-runtime/GPL-3.0.txt; licenses/gcc-runtime/LGPL-2.1.txt; licenses/gcc-runtime/addtf3.c.txt; licenses/gcc-runtime/cp-demangle.c.txt; licenses/gcc-runtime/d2s.c.txt; licenses/gcc-runtime/fast_float.h.txt; licenses/gcc-runtime/shared_ptr_base.h.txt; licenses/gcc-runtime/tree.cc.txt
+    linux-x86_64-nvidia: licenses/gcc-runtime/COPYING.RUNTIME; licenses/gcc-runtime/GPL-3.0.txt; licenses/gcc-runtime/LGPL-2.1.txt; licenses/gcc-runtime/addtf3.c.txt; licenses/gcc-runtime/cp-demangle.c.txt; licenses/gcc-runtime/d2s.c.txt; licenses/gcc-runtime/fast_float.h.txt; licenses/gcc-runtime/shared_ptr_base.h.txt; licenses/gcc-runtime/tree.cc.txt
+- GStreamer | LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-2.1-only AND LGPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND MIT AND ISC AND Apache-2.0 AND LicenseRef-Ooura-Bessel | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/gstreamer/gstreamer
     files: runtime/lib/libgst*; runtime/lib/gstreamer-1.0/*; runtime/libexec/gstreamer/gst-*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- GLib | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    notice: Parts: LGPL-2.0-or-later (most files, by their headers); LGPL-2.1-or-later (the files whose headers name version 2.1 or later); LGPL-2.1-only (the VC-1 parser of videoparsersbad, the gstmse library, and the androidmedia plugin); LGPL-2.0-only (the MPEG-4 audio depayloader of the rtp plugin); BSD-2-Clause (the dtls and openh264 plugins); BSD-2-Clause (the sctp plugin and the gstsctp library); BSD-2-Clause (the socket code of usrsctp in the sctp plugin); BSD-3-Clause (usrsctp in the sctp plugin); BSD-3-Clause (dboolhuff in the rtp plugin); BSD-3-Clause (the VP8 and VP9 code of codecparsers, from the WebM project); BSD-3-Clause (the VP9 and H.264 decoders of gstcodecs, from Chromium); BSD-3-Clause (KissFFT in gstfft); BSD-3-Clause (the processor check of the core library, from xsimd); BSD-3-Clause (strcasestr in the core library, from BSD); MIT (parts of the rtsp and isomp4 plugins and of the rtsp and sdp libraries); MIT (drm_fourcc.h in gstvideo); MIT (the mipmap code of gstd3dshader and gstd3d12, on Windows only); ISC (a macro of the androidmedia plugin, on Android only); Apache-2.0 (two functions of the androidmedia plugin, on Android only); LicenseRef-Ooura-Bessel (Takuya Ooura's Bessel function in gstaudio). The vpx plugin on Windows links libvpx statically.
+    linux-aarch64: licenses/gstreamer/COPYING.MIT; licenses/gstreamer/LGPL-2.0.txt; licenses/gstreamer/LGPL-2.1.txt; licenses/gstreamer/codecparsers/dboolhuff.LICENSE; licenses/gstreamer/codecparsers/dboolhuff.PATENTS; licenses/gstreamer/codecparsers/vp9utils.c.txt; licenses/gstreamer/dbesi0.c.txt; licenses/gstreamer/dboolhuff.LICENSE; licenses/gstreamer/drm_fourcc.h.txt; licenses/gstreamer/gstcpuid.c.txt; licenses/gstreamer/gstdtlsdec.c.txt; licenses/gstreamer/gstsctpdec.c.txt; licenses/gstreamer/gsturi.c.txt; licenses/gstreamer/gstvp9decoder.c.txt; licenses/gstreamer/kissfft/BSD-3-Clause; licenses/gstreamer/kissfft/COPYING; licenses/gstreamer/usrsctp-LICENSE.txt; licenses/gstreamer/usrsctp-user_socket.c.txt; licenses/gstreamer/xsimd/LICENSE
+    linux-aarch64-nvidia: licenses/gstreamer/COPYING.MIT; licenses/gstreamer/LGPL-2.0.txt; licenses/gstreamer/LGPL-2.1.txt; licenses/gstreamer/codecparsers/dboolhuff.LICENSE; licenses/gstreamer/codecparsers/dboolhuff.PATENTS; licenses/gstreamer/codecparsers/vp9utils.c.txt; licenses/gstreamer/dbesi0.c.txt; licenses/gstreamer/dboolhuff.LICENSE; licenses/gstreamer/drm_fourcc.h.txt; licenses/gstreamer/gstcpuid.c.txt; licenses/gstreamer/gstdtlsdec.c.txt; licenses/gstreamer/gstsctpdec.c.txt; licenses/gstreamer/gsturi.c.txt; licenses/gstreamer/gstvp9decoder.c.txt; licenses/gstreamer/kissfft/BSD-3-Clause; licenses/gstreamer/kissfft/COPYING; licenses/gstreamer/usrsctp-LICENSE.txt; licenses/gstreamer/usrsctp-user_socket.c.txt; licenses/gstreamer/xsimd/LICENSE
+    linux-x86_64: licenses/gstreamer/COPYING.MIT; licenses/gstreamer/LGPL-2.0.txt; licenses/gstreamer/LGPL-2.1.txt; licenses/gstreamer/codecparsers/dboolhuff.LICENSE; licenses/gstreamer/codecparsers/dboolhuff.PATENTS; licenses/gstreamer/codecparsers/vp9utils.c.txt; licenses/gstreamer/dbesi0.c.txt; licenses/gstreamer/dboolhuff.LICENSE; licenses/gstreamer/drm_fourcc.h.txt; licenses/gstreamer/gstcpuid.c.txt; licenses/gstreamer/gstdtlsdec.c.txt; licenses/gstreamer/gstsctpdec.c.txt; licenses/gstreamer/gsturi.c.txt; licenses/gstreamer/gstvp9decoder.c.txt; licenses/gstreamer/kissfft/BSD-3-Clause; licenses/gstreamer/kissfft/COPYING; licenses/gstreamer/usrsctp-LICENSE.txt; licenses/gstreamer/usrsctp-user_socket.c.txt; licenses/gstreamer/xsimd/LICENSE
+    linux-x86_64-amd: licenses/gstreamer/COPYING.MIT; licenses/gstreamer/LGPL-2.0.txt; licenses/gstreamer/LGPL-2.1.txt; licenses/gstreamer/codecparsers/dboolhuff.LICENSE; licenses/gstreamer/codecparsers/dboolhuff.PATENTS; licenses/gstreamer/codecparsers/vp9utils.c.txt; licenses/gstreamer/dbesi0.c.txt; licenses/gstreamer/dboolhuff.LICENSE; licenses/gstreamer/drm_fourcc.h.txt; licenses/gstreamer/gstcpuid.c.txt; licenses/gstreamer/gstdtlsdec.c.txt; licenses/gstreamer/gstsctpdec.c.txt; licenses/gstreamer/gsturi.c.txt; licenses/gstreamer/gstvp9decoder.c.txt; licenses/gstreamer/kissfft/BSD-3-Clause; licenses/gstreamer/kissfft/COPYING; licenses/gstreamer/usrsctp-LICENSE.txt; licenses/gstreamer/usrsctp-user_socket.c.txt; licenses/gstreamer/xsimd/LICENSE
+    linux-x86_64-nvidia: licenses/gstreamer/COPYING.MIT; licenses/gstreamer/LGPL-2.0.txt; licenses/gstreamer/LGPL-2.1.txt; licenses/gstreamer/codecparsers/dboolhuff.LICENSE; licenses/gstreamer/codecparsers/dboolhuff.PATENTS; licenses/gstreamer/codecparsers/vp9utils.c.txt; licenses/gstreamer/dbesi0.c.txt; licenses/gstreamer/dboolhuff.LICENSE; licenses/gstreamer/drm_fourcc.h.txt; licenses/gstreamer/gstcpuid.c.txt; licenses/gstreamer/gstdtlsdec.c.txt; licenses/gstreamer/gstsctpdec.c.txt; licenses/gstreamer/gsturi.c.txt; licenses/gstreamer/gstvp9decoder.c.txt; licenses/gstreamer/kissfft/BSD-3-Clause; licenses/gstreamer/kissfft/COPYING; licenses/gstreamer/usrsctp-LICENSE.txt; licenses/gstreamer/usrsctp-user_socket.c.txt; licenses/gstreamer/xsimd/LICENSE
+- GLib | LGPL-2.1-or-later AND MIT AND LicenseRef-GBSearchArray AND MPL-1.1 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.gnome.org/GNOME/glib
     files: runtime/lib/libglib-2.0*; runtime/lib/libgmodule-2.0*; runtime/lib/libgobject-2.0*; runtime/lib/libgio-2.0*; runtime/lib/libgthread-2.0*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+    notice: Parts: LGPL-2.1-or-later (the library); MIT (the lookup of the user's folders on Linux and Android, from xdg-user-dirs); LicenseRef-GBSearchArray (Tim Janik's GBSearchArray); MPL-1.1 (cmph, in the girepository library only).
+    linux-aarch64: licenses/glib/LGPL-2.1.txt; licenses/glib/MPL-1.1.txt; licenses/glib/gbsearcharray.h.txt; licenses/glib/gutils.c.txt
+    linux-aarch64-nvidia: licenses/glib/LGPL-2.1.txt; licenses/glib/MPL-1.1.txt; licenses/glib/gbsearcharray.h.txt; licenses/glib/gutils.c.txt
+    linux-x86_64: licenses/glib/LGPL-2.1.txt; licenses/glib/MPL-1.1.txt; licenses/glib/gbsearcharray.h.txt; licenses/glib/gutils.c.txt
+    linux-x86_64-amd: licenses/glib/LGPL-2.1.txt; licenses/glib/MPL-1.1.txt; licenses/glib/gbsearcharray.h.txt; licenses/glib/gutils.c.txt
+    linux-x86_64-nvidia: licenses/glib/LGPL-2.1.txt; licenses/glib/MPL-1.1.txt; licenses/glib/gbsearcharray.h.txt; licenses/glib/gutils.c.txt
 - libgudev | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.gnome.org/GNOME/libgudev
     files: runtime/lib/libgudev-*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+    linux-aarch64: licenses/libgudev/LGPL-2.1.txt
+    linux-aarch64-nvidia: licenses/libgudev/LGPL-2.1.txt
+    linux-x86_64: licenses/libgudev/LGPL-2.1.txt
+    linux-x86_64-amd: licenses/libgudev/LGPL-2.1.txt
+    linux-x86_64-nvidia: licenses/libgudev/LGPL-2.1.txt
 - ORC | BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/gstreamer/orc
     files: runtime/lib/liborc-*
-    license text: https://gitlab.freedesktop.org/gstreamer/orc/-/raw/main/COPYING
-- libv4l (v4l-utils) | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    linux-aarch64: licenses/orc/COPYING
+    linux-aarch64-nvidia: licenses/orc/COPYING
+    linux-x86_64: licenses/orc/COPYING
+    linux-x86_64-amd: licenses/orc/COPYING
+    linux-x86_64-nvidia: licenses/orc/COPYING
+- libv4l (v4l-utils) | LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND IJG AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://git.linuxtv.org/v4l-utils.git
     files: runtime/lib/libv4l*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+    notice: Parts: LGPL-2.1-or-later (the library); LGPL-2.0-or-later (the MR97310A decoder); BSD-3-Clause (tinyjpeg); IJG (tinyjpeg's inverse transform, from the Independent JPEG Group); BSD-2-Clause (the system call layer). This software is based in part on the work of the Independent JPEG Group.
+    linux-aarch64: licenses/v4l-utils/LGPL-2.1.txt; licenses/v4l-utils/jidctflt.c.txt; licenses/v4l-utils/libv4lsyscall-priv.h.txt; licenses/v4l-utils/tinyjpeg.c.txt
+    linux-aarch64-nvidia: licenses/v4l-utils/LGPL-2.1.txt; licenses/v4l-utils/jidctflt.c.txt; licenses/v4l-utils/libv4lsyscall-priv.h.txt; licenses/v4l-utils/tinyjpeg.c.txt
+    linux-x86_64: licenses/v4l-utils/LGPL-2.1.txt; licenses/v4l-utils/jidctflt.c.txt; licenses/v4l-utils/libv4lsyscall-priv.h.txt; licenses/v4l-utils/tinyjpeg.c.txt
+    linux-x86_64-amd: licenses/v4l-utils/LGPL-2.1.txt; licenses/v4l-utils/jidctflt.c.txt; licenses/v4l-utils/libv4lsyscall-priv.h.txt; licenses/v4l-utils/tinyjpeg.c.txt
+    linux-x86_64-nvidia: licenses/v4l-utils/LGPL-2.1.txt; licenses/v4l-utils/jidctflt.c.txt; licenses/v4l-utils/libv4lsyscall-priv.h.txt; licenses/v4l-utils/tinyjpeg.c.txt
 - libudev (systemd) | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/systemd/systemd
     files: runtime/lib/libudev*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+    linux-aarch64: licenses/systemd-libudev/LGPL-2.1.txt
+    linux-aarch64-nvidia: licenses/systemd-libudev/LGPL-2.1.txt
+    linux-x86_64: licenses/systemd-libudev/LGPL-2.1.txt
+    linux-x86_64-amd: licenses/systemd-libudev/LGPL-2.1.txt
+    linux-x86_64-nvidia: licenses/systemd-libudev/LGPL-2.1.txt
 - libdrm | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/mesa/drm
     files: runtime/lib/libdrm*
-    license text: https://gitlab.freedesktop.org/mesa/drm/-/blob/main/xf86drm.c
-- libxcb, libXau, libXdmcp (X.Org) | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
-    source: https://gitlab.freedesktop.org/xorg/lib
-    files: runtime/lib/libxcb*; runtime/lib/libXau*; runtime/lib/libXdmcp*
-    license text: https://gitlab.freedesktop.org/xorg/lib/libxcb/-/raw/master/COPYING
+    linux-aarch64: licenses/libdrm/copyright
+    linux-aarch64-nvidia: licenses/libdrm/copyright
+    linux-x86_64: licenses/libdrm/copyright
+    linux-x86_64-amd: licenses/libdrm/copyright
+    linux-x86_64-nvidia: licenses/libdrm/copyright
+- libxcb | X11 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libxcb
+    files: runtime/lib/libxcb*
+    linux-aarch64: licenses/libxcb/COPYING
+    linux-aarch64-nvidia: licenses/libxcb/COPYING
+    linux-x86_64: licenses/libxcb/COPYING
+    linux-x86_64-amd: licenses/libxcb/COPYING
+    linux-x86_64-nvidia: licenses/libxcb/COPYING
+- libXau | MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libxau
+    files: runtime/lib/libXau*
+    linux-aarch64: licenses/libxau/COPYING
+    linux-aarch64-nvidia: licenses/libxau/COPYING
+    linux-x86_64: licenses/libxau/COPYING
+    linux-x86_64-amd: licenses/libxau/COPYING
+    linux-x86_64-nvidia: licenses/libxau/COPYING
+- libXdmcp | MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    source: https://gitlab.freedesktop.org/xorg/lib/libxdmcp
+    files: runtime/lib/libXdmcp*
+    linux-aarch64: licenses/libxdmcp/COPYING
+    linux-aarch64-nvidia: licenses/libxdmcp/COPYING
+    linux-x86_64: licenses/libxdmcp/COPYING
+    linux-x86_64-amd: licenses/libxdmcp/COPYING
+    linux-x86_64-nvidia: licenses/libxdmcp/COPYING
 - libjpeg-turbo | IJG AND BSD-3-Clause AND Zlib | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/libjpeg-turbo/libjpeg-turbo
     files: runtime/lib/libjpeg*; runtime/lib/libturbojpeg*
-    license text: https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md
+    notice: Parts: IJG (libjpeg); BSD-3-Clause (TurboJPEG and the build system); Zlib (the SIMD code).
+    linux-aarch64: licenses/libjpeg-turbo/2.1.5/LICENSE.txt; licenses/libjpeg-turbo/2.1.5/README.ijg; licenses/libjpeg-turbo/2.1.5/jcphuff-neon.c.txt; licenses/libjpeg-turbo/2.1.5/jsimdext.inc.txt
+    linux-aarch64-nvidia: licenses/libjpeg-turbo/2.1.5/LICENSE.txt; licenses/libjpeg-turbo/2.1.5/README.ijg; licenses/libjpeg-turbo/2.1.5/jcphuff-neon.c.txt; licenses/libjpeg-turbo/2.1.5/jsimdext.inc.txt
+    linux-x86_64: licenses/libjpeg-turbo/2.1.5/LICENSE.txt; licenses/libjpeg-turbo/2.1.5/README.ijg; licenses/libjpeg-turbo/2.1.5/jcphuff-neon.c.txt; licenses/libjpeg-turbo/2.1.5/jsimdext.inc.txt
+    linux-x86_64-amd: licenses/libjpeg-turbo/2.1.5/LICENSE.txt; licenses/libjpeg-turbo/2.1.5/README.ijg; licenses/libjpeg-turbo/2.1.5/jcphuff-neon.c.txt; licenses/libjpeg-turbo/2.1.5/jsimdext.inc.txt
+    linux-x86_64-nvidia: licenses/libjpeg-turbo/2.1.5/LICENSE.txt; licenses/libjpeg-turbo/2.1.5/README.ijg; licenses/libjpeg-turbo/2.1.5/jcphuff-neon.c.txt; licenses/libjpeg-turbo/2.1.5/jsimdext.inc.txt
 - zlib | Zlib | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
-    source: https://zlib.net/
+    source: https://github.com/madler/zlib
     files: runtime/lib/libz.so*
-    license text: https://zlib.net/zlib_license.html
+    linux-aarch64: licenses/zlib/1.3.1/LICENSE
+    linux-aarch64-nvidia: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64-amd: licenses/zlib/1.3.1/LICENSE
+    linux-x86_64-nvidia: licenses/zlib/1.3.1/LICENSE
 - bzip2 | bzip2-1.0.6 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
     source: https://sourceware.org/bzip2/
     files: runtime/lib/libbz2*
-    license text: https://sourceware.org/git/?p=bzip2.git;a=blob;f=LICENSE
+    linux-aarch64: licenses/bzip2/LICENSE
+    linux-aarch64-nvidia: licenses/bzip2/LICENSE
+    linux-x86_64: licenses/bzip2/LICENSE
+    linux-x86_64-nvidia: licenses/bzip2/LICENSE
 - XZ Utils (liblzma) | 0BSD | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
     source: https://tukaani.org/xz/
     files: runtime/lib/liblzma*
-    license text: https://github.com/tukaani-project/xz/blob/master/COPYING.0BSD
-- Zstandard | BSD-3-Clause OR GPL-2.0-only | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    linux-aarch64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-aarch64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+- Zstandard | (BSD-3-Clause OR GPL-2.0-only) AND MIT AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
     source: https://github.com/facebook/zstd
     files: runtime/lib/libzstd*
-    license text: https://github.com/facebook/zstd/blob/dev/LICENSE
-- OpenSSL | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://www.openssl.org/source/
+    notice: Parts: BSD-3-Clause OR GPL-2.0-only (the library); MIT (the suffix sorting of the dictionary builder, from libdivsufsort-lite); BSD-2-Clause (the decoders of the formats before 0.8, in Ubuntu's library only).
+    linux-aarch64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-aarch64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+- OpenSSL | Apache-2.0 AND BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://github.com/openssl/openssl
     files: runtime/lib/libssl*; runtime/lib/libcrypto*; runtime/DLLs/libssl-*; runtime/DLLs/libcrypto-*
-    license text: https://www.openssl.org/source/license.html
+    notice: Parts: Apache-2.0 (the libraries); BSD-3-Clause (the jitterentropy library, which Ubuntu links into libcrypto).
+    linux-aarch64: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-aarch64-nvidia: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-x86_64: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    linux-x86_64-nvidia: licenses/openssl/LICENSE.txt; licenses/openssl/jitterentropy/LICENSE
+    windows-arm64: licenses/openssl/LICENSE.txt
+    windows-x64: licenses/openssl/LICENSE.txt
+    windows-x64-directml-amd: licenses/openssl/LICENSE.txt
+    windows-x64-directml-nvidia: licenses/openssl/LICENSE.txt
 - libffi | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/libffi/libffi
     files: runtime/lib/libffi*; runtime/DLLs/libffi-*
-    license text: https://github.com/libffi/libffi/blob/master/LICENSE
+    linux-aarch64: licenses/libffi/3.5.2/LICENSE
+    linux-aarch64-nvidia: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64-amd: licenses/libffi/3.5.2/LICENSE
+    linux-x86_64-nvidia: licenses/libffi/3.5.2/LICENSE
+    windows-arm64: licenses/libffi/3.4.4/LICENSE
+    windows-x64: licenses/libffi/3.4.4/LICENSE
+    windows-x64-directml-amd: licenses/libffi/3.4.4/LICENSE
+    windows-x64-directml-nvidia: licenses/libffi/3.4.4/LICENSE
 - mpdecimal | BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
     source: https://www.bytereef.org/mpdecimal/
     files: runtime/lib/libmpdec*
-    license text: https://www.bytereef.org/mpdecimal/doc/libmpdec/license.html
-- ncurses | X11 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+    linux-aarch64: licenses/mpdecimal/COPYRIGHT.txt
+    linux-aarch64-nvidia: licenses/mpdecimal/COPYRIGHT.txt
+    linux-x86_64: licenses/mpdecimal/COPYRIGHT.txt
+    linux-x86_64-nvidia: licenses/mpdecimal/COPYRIGHT.txt
+- ncurses | X11-distribute-modifications-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
     source: https://invisible-island.net/ncurses/
     files: runtime/lib/libncurses*; runtime/lib/libpanel*; runtime/lib/libtinfo*; runtime/lib/libform*; runtime/lib/libmenu*
-    license text: https://invisible-island.net/ncurses/ncurses-license.html
+    linux-aarch64: licenses/ncurses/COPYING
+    linux-aarch64-nvidia: licenses/ncurses/COPYING
+    linux-x86_64: licenses/ncurses/COPYING
+    linux-x86_64-nvidia: licenses/ncurses/COPYING
 - SQLite | blessing | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://sqlite.org/
     files: runtime/lib/libsqlite3*; runtime/DLLs/sqlite3.dll
     license text: https://sqlite.org/copyright.html
+    linux-aarch64: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-aarch64-nvidia: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-x86_64: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    linux-x86_64-nvidia: licenses/sqlite/3.46.1/LICENSE.txt; licenses/sqlite/3.55.0/LICENSE.txt
+    windows-arm64: licenses/sqlite/sqlite3.h.txt
+    windows-x64: licenses/sqlite/sqlite3.h.txt
+    windows-x64-directml-amd: licenses/sqlite/sqlite3.h.txt
+    windows-x64-directml-nvidia: licenses/sqlite/sqlite3.h.txt
 - libuuid (util-linux) | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/util-linux/util-linux
     files: runtime/lib/libuuid*
-    license text: https://github.com/util-linux/util-linux/blob/master/libuuid/COPYING
+    linux-aarch64: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-aarch64-nvidia: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64-amd: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
+    linux-x86_64-nvidia: licenses/libuuid/COPYING.BSD-3-Clause; licenses/libuuid/gen_uuid.c.txt
 - libtommath | Unlicense | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/libtom/libtommath
     files: runtime/DLLs/libtommath.dll
-    license text: https://github.com/libtom/libtommath/blob/develop/LICENSE
+    windows-arm64: licenses/libtommath/LICENSE
+    windows-x64: licenses/libtommath/LICENSE
+    windows-x64-directml-amd: licenses/libtommath/LICENSE
+    windows-x64-directml-nvidia: licenses/libtommath/LICENSE
 - libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://git.libcamera.org/libcamera/libcamera.git
     files: runtime/lib/libcamera*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- libpisp (Raspberry Pi) | BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia
+    linux-aarch64: licenses/libcamera/LGPL-2.1.txt
+    linux-aarch64-nvidia: licenses/libcamera/LGPL-2.1.txt
+    linux-x86_64: licenses/libcamera/LGPL-2.1.txt
+- libpisp (Raspberry Pi) | BSD-2-Clause AND MIT | linux-aarch64, linux-aarch64-nvidia
     source: https://github.com/raspberrypi/libpisp
     files: runtime/lib/libpisp*
-    license text: https://github.com/raspberrypi/libpisp/blob/main/LICENSE
+    notice: Parts: BSD-2-Clause (the library); MIT (nlohmann/json, compiled in). Its four kernel uapi headers are GPL-2.0-only WITH Linux-syscall-note, which leaves userspace code that uses them under its own license.
+    linux-aarch64: licenses/libpisp/BSD-2-Clause.txt; licenses/libpisp/nlohmann-json-LICENSE.MIT
+    linux-aarch64-nvidia: licenses/libpisp/BSD-2-Clause.txt; licenses/libpisp/nlohmann-json-LICENSE.MIT
 - libyaml | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://github.com/yaml/libyaml
     files: runtime/lib/libyaml*
-    license text: https://github.com/yaml/libyaml/blob/master/License
+    linux-aarch64: licenses/libyaml/License
+    linux-aarch64-nvidia: licenses/libyaml/License
+    linux-x86_64: licenses/libyaml/License
 - elfutils (libdw, libelf) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://sourceware.org/elfutils/
     files: runtime/lib/libdw*; runtime/lib/libelf*
-    license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- GnuTLS | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-aarch64: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
+    linux-aarch64-nvidia: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
+    linux-x86_64: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
+- GnuTLS | LGPL-2.1-or-later AND (GPL-2.0-or-later OR LGPL-3.0-or-later) AND BSD-3-Clause AND MIT AND BSD-2-Clause AND CC0-1.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gnutls.org/
     files: runtime/lib/libgnutls*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- Nettle (libnettle, libhogweed) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    notice: Parts: LGPL-2.1-or-later (the library); GPL-2.0-or-later OR LGPL-3.0-or-later (the GOST algorithms and the other code taken from Nettle); BSD-3-Clause (the assembler code for AES, SHA and GHASH); BSD-3-Clause (inih, which reads the configuration file); MIT (the GOST 28147-89 and Magma ciphers, with their key wrap and CMAC); BSD-2-Clause (the drawing of a key's fingerprint, from OpenBSD); CC0-1.0 (the hexadecimal conversion, from CCAN). Its AES code for processors with SSSE3 is Mike Hamburg's public domain code.
+    linux-aarch64: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
+    linux-aarch64-nvidia: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
+    linux-x86_64: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
+- Nettle (libnettle, libhogweed) | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.lysator.liu.se/~nisse/nettle/
     files: runtime/lib/libnettle*; runtime/lib/libhogweed*
-    license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+    notice: Parts: GPL-2.0-or-later OR LGPL-3.0-or-later (the library); MIT (the Poly1305 and GOST code).
+    linux-aarch64: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
+    linux-aarch64-nvidia: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
+    linux-x86_64: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
 - GMP | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gmplib.org/
     files: runtime/lib/libgmp*
-    license text: https://www.gnu.org/licenses/lgpl-3.0.txt
-- libidn2 | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-aarch64: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
+    linux-aarch64-nvidia: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
+    linux-x86_64: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
+- libidn2 | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND Unicode-DFS-2016 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://gitlab.com/libidn/libidn2
     files: runtime/lib/libidn2*
-    license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+    notice: Parts: GPL-2.0-or-later OR LGPL-3.0-or-later (the library); Unicode-DFS-2016 (the Unicode data tables, compiled in).
+    linux-aarch64: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
+    linux-aarch64-nvidia: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
+    linux-x86_64: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
 - libunistring | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.gnu.org/software/libunistring/
     files: runtime/lib/libunistring*
-    license text: https://www.gnu.org/licenses/lgpl-3.0.txt
+    linux-aarch64: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
+    linux-aarch64-nvidia: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
+    linux-x86_64: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
 - libtasn1 | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://www.gnu.org/software/libtasn1/
     files: runtime/lib/libtasn1*
-    license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
-- p11-kit | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-aarch64: licenses/libtasn1/LGPL-2.1.txt
+    linux-aarch64-nvidia: licenses/libtasn1/LGPL-2.1.txt
+    linux-x86_64: licenses/libtasn1/LGPL-2.1.txt
+- p11-kit | BSD-3-Clause AND ISC | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
     source: https://github.com/p11-glue/p11-kit
     files: runtime/lib/libp11-kit*
-    license text: https://github.com/p11-glue/p11-kit/blob/master/COPYING
-- libglvnd (libGLdispatch, libGLESv2) | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
+    notice: Parts: BSD-3-Clause (the library); ISC (the SHA-1 code).
+    linux-aarch64: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
+    linux-aarch64-nvidia: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
+    linux-x86_64: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
+- libglvnd (libGLdispatch, libGLESv2) | MIT AND BSD-1-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/glvnd/libglvnd
     files: runtime/lib/libGLdispatch*; runtime/lib/libGLESv2*; runtime/lib/libGLX*; runtime/lib/libEGL*; runtime/lib/libOpenGL*
-    license text: https://gitlab.freedesktop.org/glvnd/libglvnd/-/blob/master/README.md
-- Microsoft Visual C++ runtime (redistributable, not open source) | LicenseRef-Microsoft-Visual-Cpp-Redistributable | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+    notice: Parts: MIT (the library); BSD-1-Clause (uthash, compiled in).
+    linux-aarch64: licenses/libglvnd/copyright
+    linux-aarch64-nvidia: licenses/libglvnd/copyright
+    linux-x86_64: licenses/libglvnd/copyright
+    linux-x86_64-amd: licenses/libglvnd/copyright
+    linux-x86_64-nvidia: licenses/libglvnd/copyright
+- Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redistributable | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
     files: runtime/*140*.dll; runtime/DLLs/*140*.dll; runtime/Lib/site-packages/cv2/bin/*140*.dll
-    license text: https://visualstudio.microsoft.com/license-terms/
+    notice: Distributable Code of Microsoft Visual Studio, not open source, redistributed under its license terms: https://visualstudio.microsoft.com/license-terms/.

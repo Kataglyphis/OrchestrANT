@@ -177,9 +177,8 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime. `--device migra
 - **Package proofs use the package's module.** `orchestrant-smoke --ort-profile migraphx`
   fails when the module found is outside the bundle, and `scripts/linux/profile-gpu-candidate.sh`
   unsets `ORT_AMDGPU_EP_ROOT`: inside the ROCm image the variable names the image's copy.
-- **Licence texts.** Every package carries the texts of the module and of what is linked into
-  it as `licenses/onnxruntime-ep-amdgpu-*`; `packaging/native-license-provenance.md` names the
-  source of each. The tracked `THIRD-PARTY-NOTICES.txt` still describes the AMD package of the
+- **Licence texts.** Every Linux package carries the texts of the module and of its linked code in
+  `licenses/onnxruntime-ep-amdgpu/`; the hub's license catalogue names their sources. The tracked `THIRD-PARTY-NOTICES.txt` still describes the AMD package of the
   old form and is generated again from the first package that carries the module.
 - **The hub's profile checker.** `third_party/ANTfrastructure/shared/python/verify_ort_profile.py` expects the provider
   `MIGraphX` for `--device migraphx`; no trace from a card has been checked with it.

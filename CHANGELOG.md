@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The native libraries' licences come from the hub's catalogue
+
+- `packaging/third-party-native.toml` names 53 of its 54 native components by their `id` in the hub's license catalogue.
+  Name, licence, source and texts come from there, so `packaging/native-licenses/` and its provenance page are gone.
+- A package now carries the licence texts of every native library that its table lists for its system, in
+  `licenses/<id>/`. Before, 39 of the 54 rows only named a web address.
+- The notice names each part under another licence. PCRE2, libICE, libSM, libX11 and libXext have a settled licence.
+- The notice also lists the libraries that are linked into another one: dav1d, libvpl, x264 and x265 in FFmpeg, and those
+  in the Python that `uv` installs on Linux. For Berkeley DB, in its module `_dbm`, it says where the complete source is.
+- `python scripts/third_party_notices.py refresh` gives the notice the catalogue's present answers without any package,
+  and a test fails until that has run.
+
 ### 2026-12-25 — The packages carry the notices of the Rust crates
 
 - Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in

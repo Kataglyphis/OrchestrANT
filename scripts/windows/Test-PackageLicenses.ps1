@@ -37,9 +37,13 @@ try {
         $texts["share/orchestrant/models/$name"] = Join-Path $work $name
     }
     $texts['THIRD-PARTY-NOTICES.txt'] = Join-Path $RepoRoot 'packaging/THIRD-PARTY-NOTICES.txt'
-    foreach ($directory in 'packaging/licenses', 'packaging/native-licenses') {
-        foreach ($supplied in @(Get-ChildItem -LiteralPath (Join-Path $RepoRoot $directory) -File)) {
-            $texts["licenses/$($supplied.Name)"] = $supplied.FullName
+    # The native libraries' texts come from the hub's catalogue, as the bundle builder takes them.
+    $native = Join-Path $work 'native-licenses'
+    & python -I (Join-Path $HubRoot 'linux/scripts/06-packaging/third_party_notices_catalogue.py') (Join-Path $RepoRoot 'packaging/third-party-native.toml') $native --platform windows --platform windows-python | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Copying the native licence texts failed (exit $LASTEXITCODE)" }
+    foreach ($directory in (Join-Path $RepoRoot 'packaging/licenses'), $native) {
+        foreach ($supplied in @(Get-ChildItem -LiteralPath $directory -File -Recurse)) {
+            $texts["licenses/$([IO.Path]::GetRelativePath($directory, $supplied.FullName).Replace('\', '/'))"] = $supplied.FullName
         }
     }
     Assert-PackageLicenses -Path $artifacts.zip -Text $texts -Prefix '*/'
