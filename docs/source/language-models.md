@@ -65,9 +65,8 @@ module. The two differ:
 - The Rust engine leaves a model's `<think>` block out of the answer. Its tokens still count, and
   the server's `usage` names them as `reasoning_tokens`, estimated where the tags are not single
   tokens. The Python engine streams the block as text.
-- Some chat templates open the block in the prompt. The Rust engine then learns of it only at
-  `</think>`. A stream has shown the thinking as answer text by then. A whole answer comes without it
-  once the block has closed.
+- Some chat templates open the block in the prompt. The Rust engine then streams the thinking as
+  answer text up to `</think>`. A whole answer comes without it once the block has closed.
 - The Rust engine keeps its last greedy run and decodes only what the next prompt adds to it.
 - The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, `auto` says so
   and runs the Python engine. A named `oxidant` stops.
@@ -97,8 +96,7 @@ It forwards OpenAI's `seed`, `stop` (a string or a list) and `response_format` (
 
 A client that goes away or closes its sending side ends only its own generation, also while a model
 thinks. At most 8 requests are handled at once, and the rest wait for a slot. Of those, one at a
-time runs on the model and the others wait for their turn up to 300 s, then get 503 `busy`. A client
-that stops sending is dropped after 30 s.
+time runs on the model. A client that stops sending is dropped after 30 s.
 `--api-key-env` naming an unset variable refuses to start rather than serve without the key.
 
 `chain-genai` in the hub's
@@ -243,13 +241,12 @@ into a failure.
 checked on every leg. The `genai.*` and `yolo.*` recipes in
 `scripts/linux/tests/package-license-mutations.json` mutate the engine, the server and the YOLO
 pre- and postprocessing, and `package-license-mutations.yml` requires that each mutant fails these
-fake-engine tests; they run through the hub's `recipe-pytest.sh` inside the family CI image, on
-the hub's pinned `PYTHON_VERSION` with its chain-built wheels (owner decision 2026-11-14), not on a
-Python typed into the recipe. They do not cover the real GenAI wheel or an ONNX session.
+fake-engine tests. They run through the hub's `recipe-pytest.sh` inside the family CI image, on
+the hub's pinned `PYTHON_VERSION` with its chain-built wheels (owner decision 2026-11-14). They do
+not cover the real GenAI wheel or an ONNX session.
 
 - **Options on a fake module, every leg:** `test_options.py` runs `GenaiEngine` on a stand-in for
-  `onnxruntime_genai` and checks that seed, schema and greedy decoding reach GenAI. The mutation lane
-  runs it for the `genai.*` recipes in `scripts/linux/tests/package-license-mutations.json`.
+  `onnxruntime_genai` and checks that seed, schema and greedy decoding reach GenAI.
 - **GenAI required:** a repeated seed repeats the ids; seeds 1 to 4 at temperature 1.0 give at least
   two distinct 24-token sequences; a stop string ends with `stop`; the schema answer parses and
   validates. The schema tests use GenAI with llguidance where GenAI is required and a fake module
@@ -259,7 +256,7 @@ Python typed into the recipe. They do not cover the real GenAI wheel or an ONNX 
   `text-generation-v1.json` from `ai-regression.lock`, and sets `ORCHESTRANT_REQUIRE_MODEL=1`.
   `test_contract.py` then asserts the case `capital-of-france` decodes exactly
   `[504, 3575, 282, 4649, 314, 7042, 30, 2]` and contains `Paris`.
-- **The packaged smoke check** `orchestrant-smoke` greedy-decodes the model directory that
+- The packaged smoke check `orchestrant-smoke` greedy-decodes the model directory that
   `ORCHESTRANT_SMOKE_GENAI_MODEL` names and compares the ids with its `fixture.json`; without one it
   warns that `generate()` is unproven.
 
@@ -299,6 +296,4 @@ ModelANT's `text-generation-v1.json` and `two_cats.jpg` at one commit from
 - SmolLM2's request and first-token p50/p95 and the detector's go to bench-history as
   `ai-regression-x64`, without a gate. The reports are artifact `ai-regression` (90 days).
 
-It covers the CPU provider only, and a hosted runner's wall time is no verdict. A prompt plus budget
-over a model's context is refused with 400 `context_length_exceeded`; the first run found the server dropping
-the connection instead.
+It covers the CPU provider only, and a hosted runner's wall time is no verdict.

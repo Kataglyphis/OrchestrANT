@@ -116,6 +116,8 @@
   - `orchestrant-text`, `orchestrant-docs ask` and `yolo-monitor --describe` still run the Python engine. They call
     `prompt_tokens(messages)`, and `--describe` caps the threads; OxidANT's `crates/py_bridge` and `native/` offer
     neither. Done when both do and the three open their engine through `engines.open_text_engine`.
+  - Where a chat template opens `<think>` in the prompt, a stream of the Rust engine shows the thinking as answer text.
+    OxidANT could start inside the block when the templated prompt ends with the tag.
 
 ## Quality queue
 
