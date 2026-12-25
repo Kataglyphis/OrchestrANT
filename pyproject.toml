@@ -170,11 +170,12 @@ test = [
     "ty; platform_machine != 'riscv64'",                # type checking
 ]
 
+# Python 3.13 and newer: Sphinx for 3.12 holds docutils under 0.23, which has open advisories.
 docs = [
-  "sphinx",
-  "sphinx-book-theme",
-  "myst-parser",
-  "sphinx-design"
+  "sphinx; python_version >= '3.13'",
+  "sphinx-book-theme; python_version >= '3.13'",
+  "myst-parser; python_version >= '3.13'",
+  "sphinx-design; python_version >= '3.13'"
 ]
 
 gpu = [
