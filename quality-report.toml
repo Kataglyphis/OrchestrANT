@@ -1,6 +1,12 @@
 # Lane outputs and repo metrics for the hub's quality-report.sh, which holds no repo specifics.
 schema_version = 1
 
+# The flags of run-lint-gates.sh, for the hooks, lint-gates.yml and a call by hand. Every action from outside the family is pinned by SHA.
+[lint-gates]
+ratchets = true
+agents-drift = true
+workflow-conventions = ["sha-pin"]
+
 [docs]
 build_list = "README.md"
 source = "docs/source"

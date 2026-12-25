@@ -1,14 +1,10 @@
 """Suite-wide guards: tests run OFFLINE; only a stub server bound in this process is reachable."""
 
-import os
 import pathlib
 import socket
 import urllib.error
 
 import pytest
-
-# The two modules that reach a live server on purpose; both skip when nothing answers.
-_LIVE_ENDPOINT_MODULES = {"test_harness_against_ollama.py", "test_v1_api.py"}
 
 _HERE = pathlib.Path(__file__).resolve().parent
 
@@ -102,8 +98,6 @@ def host_load(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_network(request, monkeypatch):
-    if os.path.basename(str(request.node.fspath)) in _LIVE_ENDPOINT_MODULES:
-        return
     if request.node.get_closest_marker("inference"):
         return
     real_connect = socket.socket.connect

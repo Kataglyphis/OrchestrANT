@@ -196,7 +196,6 @@ class TestBenchCoding:
             bc.TASKS = original
         files = [
             "bench_coding.py",
-            "bench_coding_stream.py",
             "sandbox.py",
             "determinism.py",
             "answers.py",

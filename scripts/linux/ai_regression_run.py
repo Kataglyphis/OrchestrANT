@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 
+core_detector = importlib.import_module("orchestrant.yolo.core.detector")
 postprocess = importlib.import_module("orchestrant.yolo.core.postprocess")
 preprocess = importlib.import_module("orchestrant.yolo.core.preprocess")
 DIAGNOSTIC = Path(__file__).resolve().parents[1] / "diagnostics/detector_parity.py"
@@ -39,7 +40,7 @@ TIMED_RUNS = 20
 
 
 def load_diagnostic() -> ModuleType:
-    """Load the packaged detector diagnostic, whose capture() is the production pre/postprocess path."""
+    """Load the packaged detector diagnostic, whose capture() runs the detector it is given twice."""
     spec = importlib.util.spec_from_file_location(
         "detector_parity_diagnostic", DIAGNOSTIC
     )
@@ -85,14 +86,16 @@ def detector(args: argparse.Namespace) -> int:
     session = providers.create_session(args.model, 0, "cpu")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
-    results = diagnostic.capture(session, frame, np, preprocess, postprocess)
+    results = diagnostic.capture(
+        session, frame, np, preprocess, postprocess, core_detector
+    )
     for index, result in enumerate(results, 1):
         text = json.dumps(result, allow_nan=False) + "\n"
         (out / f"detection-{index}.json").write_text(text, encoding="utf-8")
     samples = []
     for _ in range(TIMED_RUNS):
         start = time.perf_counter_ns()
-        diagnostic.capture(session, frame, np, preprocess, postprocess)
+        diagnostic.capture(session, frame, np, preprocess, postprocess, core_detector)
         samples.append((time.perf_counter_ns() - start) / 2e6)
     (out / "latency-ms.json").write_text(json.dumps(samples) + "\n", encoding="utf-8")
     return 0

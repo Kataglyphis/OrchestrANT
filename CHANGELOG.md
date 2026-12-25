@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The CPU count, the card choice and the Ruff settings come from the hub
+
+- `orchestrant/cpus.py` and `orchestrant/smoke/directml.py` use the hub's `usable_cpus` and `dxgi_adapters`, which
+  `setup.py` copies into the wheel. The hub's own suites test both rules, so the doubled tests are gone here.
+- A `cpu.max` text that is no number sets no limit. It ended the detector and the describe engine with an error before.
+- `pyproject.toml` extends the hub's `ruff-base.toml` and keeps only what is this repository's own. No rule changes.
+- The flags of the lint gates stand once, in the `[lint-gates]` table of `quality-report.toml`.
+- The licence jobs of the Windows workflows install the Python that `versions.env` pins. Both GPU workflows get the
+  image's name from `ci-image-ref.sh --repository`.
+- `.github/readme-badges.json` drops six labels that are the hub's defaults.
+
+### 2026-12-25 — The arm64 test stage carries the hub's notice helpers
+
+- `Stage-Arm64Tests.ps1` copies the hub's `third_party_notices_core.py`. The notice script imports it since 22 December,
+  and every unit test loads that script, so the next arm64 cross run would have stopped before its first test.
+
+### 2026-12-25 — The docs say that the Renovate app runs here
+
+- `.github/renovate.json` said the app is installed nowhere, and `docs/source/getting-started.md` named only the local
+  CLI. The app opens this repository's upgrade pull requests.
+
+### 2026-12-25 — The actionlint config and the sponsor file have one shared copy
+
+- `.github/actionlint.yaml` is gone. The hub's linter uses its own file where a repository has none, and that file names
+  the two `ubuntu-26.04` labels. The GPU labels were never checked: actionlint cannot see through `matrix.gpu-runner`.
+- `.github/FUNDING.yml` is gone. GitHub shows the one in the account's public `.github` repository.
+
+### 2026-12-25 — `orchestrant-serve` takes `--engine`, as the chat does
+
+- `orchestrant-serve` runs OxidANT's Rust engine wherever the build carries it, else the Python engine with the reason
+  on stderr. The Rust engine leaves a model's `<think>` block out of the answer; `--engine python` keeps the old
+  behaviour. Both commands open their engine through `orchestrant/engines.py`.
+- The Rust engine loads only the chain's GenAI build. Beside PyPI's, which the `ml-ai` and `gpu` extras install, `auto`
+  now says so and runs the Python engine. The chat ended there with exit 2.
+- A number or a text the Rust bridge cannot hold, such as `top_k` -1 for a sampled answer, is a 400 `invalid_options`.
+  PyO3's own error would have dropped the connection. A greedy answer ignores `top_k`, as it does on Python. A value that
+  GenAI refuses, such as `top_p` 7, is a 400 on both engines too. So are a sampled `top_k` that no 32-bit number holds
+  and, on the Python engine, messages that the chat template turns into nothing.
+- Out of memory or a lost device is a 500 `generation_failed` on both engines. The Python engine blamed the request when
+  that happened before the first token. GenAI's out-of-memory text names `max_length`, so the benchmark lab would have
+  taken the 400 for the model's limit.
+- `--engine oxidant` in a build without the bridge exits 2 with the way out; the chat ended in a traceback.
+- The `usage` of `orchestrant-serve` names the hidden thinking as `reasoning_tokens`, as OpenAI's does. Without it,
+  `orchestrant-bench` divided all tokens by the short time after the thinking and printed a rate many times too high.
+  Where a tokenizer has no single token for each `<think>` tag, the count is an estimate from the characters.
+- A client that leaves ends its run while the model still thinks. The Rust engine shows no text meanwhile, and the server
+  noticed a closed connection only when it had text to send. A streaming client that closes only its sending side and
+  reads on now counts as gone too, as one that waits for a whole answer did before.
+
+### 2026-12-25 — The MIGraphX policy comes from the hub at build time
+
+- `orchestrant/ort_plugin_eps.py`, a tracked copy, is gone. `setup.py` copies the hub's module into the wheel as it does
+  `verify_ort_profile`, and a checkout reads the hub's own file. `yolo-monitor` behaves as before.
+- `hub_module` registers what it loads in `sys.modules`; without that a hub module with a dataclass could not load.
+- The four `amd.*` recipes on the copy go; the hub's suite holds those rules.
+
+### 2026-12-25 — The dummy pipeline goes
+
+- `orchestrant/dummy.py`, its tests and the four profiling demos in `bench/` that ran it are gone, so the wheel no longer
+  ships them. `bench/demo_pytest_benchmark.py` stays: it times the product's own hot paths.
+- The `test` extra drops `line_profiler`, `memory-profiler` and `py-spy`, which only the demos used. The arm64 test stage
+  no longer has to leave two of them out.
+
+### 2026-12-25 — The coding benchmark reads its stream as every other lane does
+
+- `bench_coding.ask` uses `answers.read_stream`, and `benchmarks/bench_coding_stream.py` is gone. A chunk that is no JSON,
+  or any `error` but null, now makes the attempt `ERROR`. Before, the chunk was skipped and the rest graded as the answer.
+- Whole replies read as before: the recorded transcripts, the hub's stream cases and 20,000 built streams gave the same
+  text, thinking, token counts and finish reason through both readers.
+- The tool's `tool_sha256` moves, so a coding baseline from before reads `BENCHMARK SOURCE CHANGED`. A run against a model
+  server is still open (`BACKLOG.md`).
+
+### 2026-12-25 — The detector timings hold every frame's preprocessing
+
+- `perf_host_run.py` and `ai_regression_run.py` time `orchestrant.yolo.core.detector`, which yolo-monitor runs. Before,
+  they timed the diagnostic's wiring for old bundles: it preprocesses once for two runs, so half of that work was missing.
+- The `perf.detector_*` figures in `perf/baseline-*.json` are from before. They are not comparable until each host records
+  them again with `bash scripts/linux/quality-report.sh --perf-host --update-baseline`.
+
+### 2026-12-25 — A leak in a unit test fails the run again
+
+- The offline guard of `tests/unit/benchmark` let every test of the session leak, not only its own folder's, so a
+  `ResourceWarning` failed nothing. It now marks its own tests alone and closes the socket it refuses, as the guard of
+  `benchmarks/tests` has done.
+
 ### 2026-12-24 — The two Flet viewers wear the kataglyphis-theme
 
 - The benchmark viewer and the camera viewer take the brand's colours, as the family's websites, slides and apps do:

@@ -51,11 +51,10 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from orchestrant.benchmark import client as bench_cli
-from orchestrant.benchmark.answers import thinking_share
+from orchestrant.benchmark.answers import read_stream, thinking_share, token_count
 from orchestrant.benchmark.determinism import determinism_extra as _determinism_extra
 from orchestrant.benchmark.failures import classify_failure
 
-from bench_coding_stream import StreamReply
 from sandbox import (
     RLIMIT_AS_BYTES,
     RLIMIT_FSIZE_BYTES,
@@ -68,7 +67,6 @@ from sandbox import (
 
 TOOL_FILES = (
     os.path.abspath(__file__),
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "bench_coding_stream.py"),
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "sandbox.py"),
     "determinism.py",
     "answers.py",
@@ -1984,20 +1982,19 @@ def ask(base_url, model, prompt, max_tokens, timeout=1800, deadline=None, entry=
     ) as resp:
         # One clock: post_json starts it before the request is sent, so a slow
         # prefill counts against the deadline and against ttft alike.
-        reply = StreamReply(resp.started)
-        for line in resp.lines():
-            if not reply.feed(line):
-                break
+        reply = read_stream(resp.lines())
         gave_up = resp.gave_up
+    first = reply.first_token_at
+    usage = reply.usage if isinstance(reply.usage, dict) else {}
     return (
-        "".join(reply.parts),
-        reply.ttft,
+        reply.content,
+        None if first is None else first - resp.started,
         time.monotonic() - resp.started,
-        len(reply.parts) + len(reply.think_parts),
-        reply.prompt_tokens,
-        "".join(reply.think_parts),
-        reply.finish,
-        reply.completion_tokens,
+        reply.chunks,
+        token_count(usage.get("prompt_tokens")),
+        reply.reasoning,
+        reply.finish_reason,
+        token_count(usage.get("completion_tokens")),
         gave_up,
     )
 

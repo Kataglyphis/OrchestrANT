@@ -65,7 +65,7 @@ def test_a_json_schema_is_handed_to_llguidance(
 def test_a_genai_without_llguidance_refuses_a_schema_by_name(
     fake_genai: Callable[..., tuple[GenaiEngine, SimpleNamespace]],
 ) -> None:
-    """The Windows GenAI builds without llguidance; its refusal is the contract's own error, never an unguided answer."""
+    """Its refusal is the contract's own error, never an unguided answer."""
     engine, og = fake_genai(guidance=False)
     with pytest.raises(GenaiError) as caught:
         engine.generate(user("abc"), GenerationOptions(json_schema=SCHEMA))
@@ -160,6 +160,8 @@ def test_a_genai_failure_mid_answer_is_generation_failed(
         (GenerationOptions(json_schema="{not json"), "not JSON"),
         (GenerationOptions(json_schema="[]"), "not a JSON object"),
         (GenerationOptions(temperature=float("nan")), "finite"),
+        (GenerationOptions(temperature=0.7, top_k=2**31), "32-bit"),
+        (GenerationOptions(temperature=0.7, top_k=-(2**31) - 1), "32-bit"),
     ],
 )
 def test_options_no_decode_can_honour_are_refused(
@@ -169,6 +171,22 @@ def test_options_no_decode_can_honour_are_refused(
     with pytest.raises(GenaiError, match=problem) as caught:
         check_request(user("a"), options)
     assert caught.value.kind == "invalid_options"
+
+
+def test_a_greedy_request_may_name_any_top_k() -> None:
+    """Greedy decoding never passes it on."""
+    check_request(user("a"), GenerationOptions(top_k=2**40))
+
+
+def test_messages_that_make_no_token_are_the_requests_fault(
+    fake_genai: Callable[..., tuple[GenaiEngine, SimpleNamespace]],
+) -> None:
+    """A template without role markers makes nothing of an empty message, and GenAI starts no run on nothing."""
+    engine, og = fake_genai()
+    with pytest.raises(GenaiError, match="no token") as caught:
+        engine.generate(user(""))
+    assert caught.value.kind == "invalid_options"
+    assert og.searches == []
 
 
 def test_openai_seed_response_format_and_stop_map_onto_the_options() -> None:

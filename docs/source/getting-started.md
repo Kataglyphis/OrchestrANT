@@ -154,7 +154,8 @@ The ROCm image has no MIGraphX provider built into ONNX Runtime. `--device migra
 - **Where the module is looked for.** `$ORT_AMDGPU_EP_ROOT/lib/libmigraphx-ep.so` when the
   variable is not empty; a root without the module fails, it never falls back. With the variable
   empty, `libmigraphx-ep.so` beside the loaded ONNX Runtime, where the hub's builder
-  puts it in an AMD package. The policy is the hub's `orchestrant/ort_plugin_eps.py`.
+  puts it in an AMD package. The policy is the hub's
+  `third_party/ANTfrastructure/shared/python/ort_plugin_eps.py`, which the build copies into the wheel.
 - **Registration.** The module is registered once per process under the name `MIGraphX`
   (`orchestrant/yolo/plugin_ep.py`); a registration another library of the process made is used. AMD's module takes that name as its provider name, so the
   session's providers, the self-test report and ONNX Runtime profiles say `MIGraphX`. The device name on the command line stays `migraphx`.
@@ -253,10 +254,11 @@ Compiled wheels use `build_support/kataglyphis_wheel.py`, the manifest-checked c
 ANTfrastructure's shared wheel build. It sets up the compiler and holds the Cython directives.
 It also provides the build commands. The wheel loses its sources and signatures, and `RECORD`
 is written again. `setup.py` keeps the metadata and module list.
-`MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Change the
-canonical helper in ANTfrastructure and refresh the copy rather than editing it locally.
+`MANIFEST.in` includes the helper, so an isolated sdist builds without submodules. Edit the helper in
+ANTfrastructure, then refresh the copy.
 
-Dependency upgrades go through Renovate as a local CLI, never by hand:
+Dependency upgrades go through Renovate, never by hand. Its GitHub App opens the pull requests.
+To run it locally:
 
 ```bash
 bash scripts/linux/renovate-local.sh                           # what is behind, every manager

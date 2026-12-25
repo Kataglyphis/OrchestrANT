@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from orchestrant.genai.engine import GenerationOptions, GenerationResult
 
 
-# TkAgg crashes headless Windows (0xC0000005); an env var for the matplotlib-less viewer job, here as tests/integration imports matplotlib first.
+# TkAgg crashes headless Windows (0xC0000005); an env var, since the viewer job has no matplotlib to call.
 os.environ["MPLBACKEND"] = "Agg"
 
 # The arm64 stage copies single sources beside the tests, never a package __init__.py, so this marks a checkout.

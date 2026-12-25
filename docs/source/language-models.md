@@ -37,10 +37,10 @@ so no streamed piece carries part of a stop string).
 the budget ran out, and `cancelled` after `cancel()` or the caller's own `cancel` event. A cancel
 ends the run after its current token; `generate(..., cancel=event)` ends only that run, so one
 caller's cancel never reaches the next one. One generation runs at a time and concurrent callers
-wait. Each failure raises `GenaiError` with its `kind`: `invalid_options`, `context_length_exceeded`
-(prompt plus budget over `context_length`), `json_schema_unsupported` (a GenAI without llguidance,
-as on Windows), `generation_failed` (a GenAI error mid-answer), `model_load_failed`,
-`provider_unavailable`, `chat_template_failed` or `library_unavailable`. `prompt_tokens(messages)`,
+wait. Each failure raises `GenaiError` with its `kind`. A bad request is `invalid_options`,
+`context_length_exceeded` (prompt plus budget over `context_length`), `json_schema_unsupported` (a
+GenAI built without llguidance) or `chat_template_failed`. The rest are `generation_failed`,
+`model_load_failed`, `provider_unavailable` and `library_unavailable`. `prompt_tokens(messages)`,
 `context_tokens` and `control_tokens` let a caller fit a prompt and fence its data.
 
 Not yet: embeddings.
@@ -56,9 +56,20 @@ orchestrant-bench speed --backend chain-genai --stream --prompts 10
 `orchestrant-chat` streams the answer to stdout and the figures to stderr. Without `--prompt` each
 stdin line is one turn of a single conversation. `--seed N`, `--json-schema FILE` and `--stop TEXT`
 (repeatable) set the options above.
-`--engine auto|python|oxidant` (default `auto`) picks the engine as `yolo-monitor`'s does: oxidant,
-the same GenAI through OxidANT's Rust engine, where this build carries it, else onnxruntime-genai from
-Python ([overview.md](overview.md#yolo-monitor)).
+
+`orchestrant-chat` and `orchestrant-serve` take `--engine auto|python|oxidant`. The default, `auto`,
+chooses as [`yolo-monitor`](overview.md#yolo-monitor) does. It is oxidant, the same GenAI through
+OxidANT's Rust engine, where this build carries it. Elsewhere it is python, the onnxruntime-genai
+module. The two differ:
+
+- The Rust engine leaves a model's `<think>` block out of the answer. Its tokens still count, and
+  the server's `usage` names them as `reasoning_tokens`, estimated where the tags are not single
+  tokens. The Python engine streams the block as text.
+- Some chat templates open the block in the prompt. The Rust engine then streams the thinking as
+  answer text up to `</think>`. A whole answer comes without it once the block has closed.
+- The Rust engine keeps its last greedy run and decodes only what the next prompt adds to it.
+- The Rust engine loads only the chain's GenAI build. With another, such as PyPI's, `auto` says so
+  and runs the Python engine. A named `oxidant` stops.
 
 `orchestrant-serve` answers `GET /v1/models` and `POST /v1/chat/completions`, whole or as a
 server-sent stream with `stream_options.include_usage`. Each answer carries a `timings` object with
@@ -72,28 +83,27 @@ It forwards OpenAI's `seed`, `stop` (a string or a list) and `response_format` (
 | Request | Answer |
 |---|---|
 | `model` other than the one it holds | 404 `model_not_found` |
-| `max_tokens` or `top_k` Infinity, a malformed seed, stop or response_format | 400 `invalid_options` |
+| `max_tokens`, `top_k` or `top_p` out of the engine's range, a malformed seed, stop or response_format | 400 `invalid_options` |
 | a body that is not JSON, nests too deep, or holds a number no option can take | 400 `invalid_request` |
 | prompt plus `max_tokens` over the model's context | 400 `context_length_exceeded` |
 | a schema on a GenAI without llguidance | 400 `json_schema_unsupported` |
-| a GenAI `RuntimeError` | 500 `generation_failed` |
+| any other GenAI failure, such as out of memory | 500 `generation_failed` |
 | a stream that fails before its first token | its own status and JSON error, as without a stream: a stream's 200 and headers go out with the first token |
 | a stream that fails after its first token | an `error` event, then `[DONE]` |
 | `OPTIONS` | 204; with `--cors-origin ORIGIN`, the CORS headers for that one origin |
 | a missing or wrong Bearer token under `--api-key-env NAME` | 401 `unauthorized` |
 | no turn at the model within 300 s, while other answers run | 503 `busy` with `Retry-After: 30` |
 
-A client that goes away cancels only its own generation, streamed or whole: a whole answer checks
-after each token whether its client is still there. At most 8 requests are handled at once, the
-rest wait for a slot; of those, one at a time runs on the model and the others wait for their turn
-up to 300 s, then get 503 `busy`. A client that stops sending is dropped after 30 s.
+A client that goes away or closes its sending side ends only its own generation, also while a model
+thinks. At most 8 requests are handled at once, and the rest wait for a slot. Of those, one at a
+time runs on the model. A client that stops sending is dropped after 30 s.
 `--api-key-env` naming an unset variable refuses to start rather than serve without the key.
 
 `chain-genai` in the hub's
 [`backends.json`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/linux/llm-stack/README.md#named-backends)
 names that server, so the bench and every other endpoint client reach it by name, next to `ollama`
-and the `geniex-*` lanes. On 2026-10-30, SmolLM2-135M on the CPU of the amd64 build host
-in the Linux image answered three short prompts at 152 to 184 tokens/s, measured with
+and the `geniex-*` lanes. On 2026-10-30 the Python engine answered three short prompts at 152 to 184
+tokens/s. It ran SmolLM2-135M on the CPU of the amd64 build host in the Linux image, measured with
 `orchestrant-bench speed --prompts 3`.
 
 ## Text tasks, German and English
@@ -122,8 +132,8 @@ Every report carries `language` and `language_source` (`requested`; `detected` b
 `truncated: true`: the summary covers the head only, and no chunking stitches a long document together.
 An answer that hits its budget is `answer_truncated`, a malformed one `invalid_answer`, a cancelled one
 `cancelled`; none becomes a value. `--input` reads text, Office and PDF files through the
-[extractor](#the-nas-document-ai). On Windows GenAI has no guidance (hub LAI-H2), so every task answers
-`json_schema_unsupported` there.
+[extractor](#the-nas-document-ai). With a GenAI built without llguidance every task answers
+`json_schema_unsupported`.
 
 Nothing checks that a label fits, a summary is faithful or a translation is right.
 
@@ -222,20 +232,21 @@ nothing checks that it matches them. The JSON line keeps the counts beside it.
 on [the hub's tiny GenAI model](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/language-ai.md#the-test-model),
 whose `fixture.json` holds every answer. Without the GenAI wheel those cases skip; the Linux test
 legs set `ORCHESTRANT_REQUIRE_GENAI=1` in `scripts/linux/ci_tests.sh`, which turns that into a
-failure on GIL legs off riscv64, the ones whose lock installs the wheel.
+failure on GIL legs off riscv64, the ones whose lock installs the wheel. The server's cases run on both
+engines. The Rust ones skip without `orchestrant._oxidant`; `ORCHESTRANT_REQUIRE_OXIDANT=1` turns that
+into a failure.
 
 `tests/unit/genai/test_engine_fake_genai.py` runs `GenaiEngine` itself over a fake
 `onnxruntime_genai` module, so its decode loop, provider choice, cancel and error kinds are
 checked on every leg. The `genai.*` and `yolo.*` recipes in
 `scripts/linux/tests/package-license-mutations.json` mutate the engine, the server and the YOLO
 pre- and postprocessing, and `package-license-mutations.yml` requires that each mutant fails these
-fake-engine tests; they run through the hub's `recipe-pytest.sh` inside the family CI image, on
-the hub's pinned `PYTHON_VERSION` with its chain-built wheels (owner decision 2026-11-14), not on a
-Python typed into the recipe. They do not cover the real GenAI wheel or an ONNX session.
+fake-engine tests. They run through the hub's `recipe-pytest.sh` inside the family CI image, on
+the hub's pinned `PYTHON_VERSION` with its chain-built wheels (owner decision 2026-11-14). They do
+not cover the real GenAI wheel or an ONNX session.
 
 - **Options on a fake module, every leg:** `test_options.py` runs `GenaiEngine` on a stand-in for
-  `onnxruntime_genai` and checks that seed, schema and greedy decoding reach GenAI. The mutation lane
-  runs it for the `genai.*` recipes in `scripts/linux/tests/package-license-mutations.json`.
+  `onnxruntime_genai` and checks that seed, schema and greedy decoding reach GenAI.
 - **GenAI required:** a repeated seed repeats the ids; seeds 1 to 4 at temperature 1.0 give at least
   two distinct 24-token sequences; a stop string ends with `stop`; the schema answer parses and
   validates. The schema tests use GenAI with llguidance where GenAI is required and a fake module
@@ -245,7 +256,7 @@ Python typed into the recipe. They do not cover the real GenAI wheel or an ONNX 
   `text-generation-v1.json` from `ai-regression.lock`, and sets `ORCHESTRANT_REQUIRE_MODEL=1`.
   `test_contract.py` then asserts the case `capital-of-france` decodes exactly
   `[504, 3575, 282, 4649, 314, 7042, 30, 2]` and contains `Paris`.
-- **The packaged smoke check** `orchestrant-smoke` greedy-decodes the model directory that
+- The packaged smoke check `orchestrant-smoke` greedy-decodes the model directory that
   `ORCHESTRANT_SMOKE_GENAI_MODEL` names and compares the ids with its `fixture.json`; without one it
   warns that `generate()` is unproven.
 
@@ -277,14 +288,12 @@ ModelANT's `text-generation-v1.json` and `two_cats.jpg` at one commit from
   every case. On a Pi 5 the three took 342, 138 and 175 s.
 - `ai_regression_run.py replay` greedy-decodes each text-generation-v1 case and fails unless the
   token ids equal `expected_ids` and the text contains `must_contain`.
-- `ai_regression_run.py detector` runs the packaged diagnostic's production pre- and postprocess
-  twice on `two_cats.jpg`, and the hub's `compare_detector_parity.py` requires both cats.
+- `ai_regression_run.py detector` runs yolo-monitor's `Detector` twice on `two_cats.jpg` through the
+  packaged diagnostic, and the hub's `compare_detector_parity.py` requires both cats.
 - `language_e2e.py` runs the language commands on the tiny model and fails on a problem it names; SmolLM2-135M's
   answers go to `language-e2e.json`, ungraded. PDF text is proved only where PyMuPDF is installed, which the image does
   not do (`pdf_proved` in the report).
 - SmolLM2's request and first-token p50/p95 and the detector's go to bench-history as
   `ai-regression-x64`, without a gate. The reports are artifact `ai-regression` (90 days).
 
-It covers the CPU provider only, and a hosted runner's wall time is no verdict. A prompt plus budget
-over a model's context is refused with 400 `context_length_exceeded`; the first run found the server dropping
-the connection instead.
+It covers the CPU provider only, and a hosted runner's wall time is no verdict.

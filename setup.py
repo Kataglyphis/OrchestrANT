@@ -62,7 +62,7 @@ version = Path("VERSION.txt").read_text().strip()
 
 
 # Hub modules the bundle runs, copied in so Cython compiles them too: the wheel keeps no .py (CON289).
-HUB_MODULES = ("verify_ort_profile",)
+HUB_MODULES = ("dxgi_adapters", "ort_plugin_eps", "usable_cpus", "verify_ort_profile")
 
 
 def copy_hub_modules(package_dir: str | Path) -> None:

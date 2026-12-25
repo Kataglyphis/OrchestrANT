@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import io
-import os
 from typing import TYPE_CHECKING
 
 import pytest
 
-from orchestrant import oxidant
-from orchestrant.genai import chat
+from orchestrant.genai import chat, engine as engine_module
 
 
 if TYPE_CHECKING:
@@ -25,7 +23,7 @@ def test_one_prompt_streams_its_answer_and_the_figures(
 ) -> None:
     """The answer goes to stdout, the figures to stderr."""
     engine = fake_engine()
-    monkeypatch.setattr(chat, "GenaiEngine", lambda *_args: engine)
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *_args: engine)
     out = io.StringIO()
     assert (
         chat.main(
@@ -56,7 +54,7 @@ def test_stdin_lines_are_one_conversation(
 ) -> None:
     """The second turn sees the first answer; a blank line is skipped."""
     engine = fake_engine()
-    monkeypatch.setattr(chat, "GenaiEngine", lambda *_args: engine)
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *_args: engine)
     assert (
         chat.main(
             ["--engine", "python", "--model-dir", "m"],
@@ -98,16 +96,11 @@ def test_the_tiny_model_answers_with_its_oracle(tiny_model: TinyModel) -> None:
     assert out.getvalue() == tiny_model.continuation + "\n"
 
 
+@pytest.mark.usefixtures("bridge")
 def test_the_tiny_model_answers_its_oracle_through_the_rust_engine(
     tiny_model: TinyModel,
 ) -> None:
     """The default engine, the chain GenAI through OxidANT, gives the same continuation."""
-    if not oxidant.available():
-        if os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1":
-            pytest.fail(
-                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
-            )
-        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
     out = io.StringIO()
     argv = ["--model-dir", str(tiny_model.path), "--prompt", tiny_model.prompt]
     argv += ["--max-new-tokens", str(len(tiny_model.ids))]
@@ -120,7 +113,7 @@ def test_seed_schema_and_stop_flags_reach_the_engine(
 ) -> None:
     """``--json-schema`` reads its file; ``--stop`` repeats."""
     engine = fake_engine()
-    monkeypatch.setattr(chat, "GenaiEngine", lambda *_args: engine)
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *_args: engine)
     schema = tmp_path / "schema.json"
     schema.write_text('{"type": "object"}', encoding="utf-8")
     argv = ["--engine", "python", "--model-dir", "m", "--prompt", "hi", "--seed", "5"]

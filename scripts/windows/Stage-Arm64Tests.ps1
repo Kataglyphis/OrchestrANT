@@ -29,14 +29,14 @@ $workflows = Join-Path $out ".github/workflows"
 $null = New-Item -ItemType Directory -Force -Path $workflows
 Copy-Item -Path (Join-Path $RepoRoot ".github/workflows/*.yml") -Destination $workflows
 Copy-Item -LiteralPath (Join-Path $RepoRoot "uv.lock") -Destination $out
-# Loaded by file path: test_benchmark_data.py's two modules and test_ort_profile.py's selector have no __init__.py beside them to shadow the installed package; the detector suites read the hub's fetcher and comparator and the model lock; test_stream_lines_contract.py reads the hub's three answer contracts, test_cpus.py its usable-CPU cases, the tool-call tests its tool-call contract; test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte.
+# Loaded by file path: test_benchmark_data.py's two modules and test_ort_profile.py's selector have no __init__.py beside them to shadow the installed package; the detector suites read the hub's fetcher and comparator and the model lock; test_stream_lines_contract.py reads the hub's three answer contracts, the tool-call tests its tool-call contract; test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte, and tests/unit/conftest.py loads the notice script, which imports the hub's core.
 & (Join-Path $PSScriptRoot "Copy-RelativeFile.ps1") -From $RepoRoot -To $out -RelativePath "orchestrant/documents/extract.py", "orchestrant/benchmark/speed_summary.py", "orchestrant/benchmark/answers.py", "orchestrant/yolo/providers.py",
 	"orchestrant/pipeline/ui/kataglyphis-theme.json", "third_party/ANTfrastructure/shared/web/css/brand.css",
 	"third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py", "third_party/ANTfrastructure/shared/python/compare_detector_parity.py", "resources/models/models.lock",
 	"third_party/ANTfrastructure/shared/contracts/openai-stream-lines.json", "third_party/ANTfrastructure/shared/contracts/openai-chat-answers.json",
-	"third_party/ANTfrastructure/shared/contracts/think-split.json", "third_party/ANTfrastructure/shared/contracts/usable-cpus.json",
-	"third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json",
-	"third_party/ANTfrastructure/linux/scripts/01-core/versions.env", ".gitattributes"
+	"third_party/ANTfrastructure/shared/contracts/think-split.json", "third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json",
+	"third_party/ANTfrastructure/linux/scripts/01-core/versions.env", ".gitattributes",
+	"third_party/ANTfrastructure/linux/scripts/06-packaging/third_party_notices_core.py"
 
 # x64's pytest set as arm64 wheels (the tree stays arch-clean at the floor-0 gate); +gil because a bare X.Y can pick a free-threaded build, whose cpXYt .pyd wheels the plain bundle runtime cannot load.
 if ($PythonVersion -match '^[0-9.]+$') { $pyRequest = "$PythonVersion+gil" } else { $pyRequest = $PythonVersion }
@@ -62,9 +62,8 @@ if ($ftWheel.Count -ne 1) {
 }
 $ftSite = Join-Path $out "site-ft"
 $ftWork = [IO.Directory]::CreateTempSubdirectory('orchestrant-ft-').FullName
-# line-profiler declares no free-threading and py-spy is a Rust binary from an sdist: neither has a cp3XYt win_arm64 wheel, and no test imports them.
 Install-PythonCrossSite -HostPython (Find-UvPython -Request "${PythonVersion}t") -SitePackages (Join-Path $ftWork "site") -RepoRoot $RepoRoot -Wheel $ftWheel[0].FullName `
-	-Extras test -Exclude line-profiler, py-spy -WorkDir $ftWork -Platform aarch64-pc-windows-msvc -PythonVersion $PythonVersion `
+	-Extras test -WorkDir $ftWork -Platform aarch64-pc-windows-msvc -PythonVersion $PythonVersion `
 	-Store (Join-Path $env:PYTHON_WHEELS_FREE_THREADED "deps") -StoreTag "cp$($PythonVersion -replace '\.', '')t-win_arm64"
 # The wheel ships no .py, but tool_fingerprint and the source-text tests read each module's source; the .pyd still outranks it on import.
 function Copy-CompiledModuleSource {

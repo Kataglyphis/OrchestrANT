@@ -69,8 +69,8 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
   `--config <file.toml>` can set it as `[onnxruntime] intra_op_threads = N`. The default is
   the CPUs this process may use but one, at most 8, because ORT's own count ignores the affinity mask
   and is slower on this small model. The CPUs it may use are the affinity mask capped by the smallest
-  cgroup v2 `cpu.max` quota from its own cgroup up to the root (`orchestrant/cpus.py`, the hub's
-  `third_party/ANTfrastructure/shared/contracts/usable-cpus.json`); the describe engine's text rule counts the same CPUs. `0` keeps ORT's choice; a negative or non-integer value is
+  cgroup v2 `cpu.max` quota from its own cgroup up to the root (the hub's
+  `third_party/ANTfrastructure/shared/python/usable_cpus.py`); the describe engine's text rule counts the same CPUs. `0` keeps ORT's choice; a negative or non-integer value is
   refused before any session is created. `quality-report.sh --perf-host` measures both.
 - **`yolo-monitor --self-test`** loads the model, runs one inference on a blank
   frame and prints a JSON report with the runtime's available providers and the
@@ -176,13 +176,13 @@ The heavy dependencies are extras, chosen at install time:
 | `orchestrant/yolo/` | `yolo-monitor`: `monitor.py` the entry point, `cli.py` its flags, `startup.py` the model, camera and viewer, `loop.py` the detection loop, `self_test.py` the install check, `orchestrant/yolo/core/detector.py` the one wiring of preprocess, run and decode |
 | `orchestrant/benchmark/` | The LLM endpoint runner behind `orchestrant-bench` |
 | `orchestrant/genai/`, `orchestrant/documents/` | The GenAI engine behind `orchestrant-chat`, `-serve` and `-text`; `orchestrant-docs` |
-| `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone. The CLI imports it, and suites that fake numpy import the CLI |
-| `orchestrant/oxidant.py` | `RustDetector` behind the monitor's `Detector`, `RustGenaiEngine` behind `GenaiEngine`. `--engine auto`, the default of `yolo-monitor` and `orchestrant-chat`, is oxidant where the build carries the module, else python with `engine_fallback` |
+| `orchestrant/engines.py` | What `--engine auto` means in this build, from `find_spec` alone, and the text engine it opens. The CLI imports it, and suites that fake numpy import the CLI |
+| `orchestrant/oxidant.py` | `RustDetector` behind the monitor's `Detector`, `RustGenaiEngine` behind `GenaiEngine`. `--engine auto`, the default of `yolo-monitor`, `orchestrant-chat` and `orchestrant-serve`, is oxidant where the build carries the module, else python; the monitor's self-test gives the reason as `engine_fallback`. The two text commands also take python where the chain's GenAI is missing, and say so on stderr |
 | `native/` | `orchestrant._oxidant`, the PyO3 module over OxidANT's `kataglyphis_py_bridge`, with its own `Cargo.lock`. Wheels build it when the submodule and cargo exist, except the arm64 cross wheel (`setup.py`). An editable sync builds it only with `ORCHESTRANT_OXIDANT=1`, which `ci_tests.sh` sets with `ORCHESTRANT_REQUIRE_OXIDANT=1` (off riscv64); `0` skips it |
-| `tests/` | `unit/`, `integration/` |
+| `tests/` | `unit/` |
 | `benchmarks/` | The LLM benchmark lab: `bench_*.py`, `nas_census.py`, prompts, tracked results, `docs/` ([README](https://github.com/Kataglyphis/OrchestrANT/blob/develop/benchmarks/README.md)) |
 | `frontend/` | The Flet benchmark viewer (the `frontend` extra): `python -m frontend.frontend [--web]` from the root |
-| `bench/` | The profiling demos and hot-path timings, not the lab |
+| `bench/` | The hot-path timings, not the lab |
 | `examples/` | Example scripts, run as [getting started § Demos](getting-started.md#demos) shows |
 | `scripts/linux/` | The hub wrappers ([ci.md § The wrappers](ci.md#the-wrappers)), and this repo's `ai-regression.sh`, `perf-host.sh`, `check-package-licenses.sh`, `profile-gpu-candidate.sh`, `pre-push-checks.sh` and `quality-report.sh` |
 | `scripts/windows/` | `python-ci.psd1` (read by the hub's Windows driver), `Build-WindowsArm64.ps1`, `Stage-Arm64Tests.ps1`, the DirectML candidate scripts, `Invoke-Lint.ps1` and `Initialize-HubScript.ps1`, the dot-sourced prologue (callers set `$ErrorActionPreference = 'Stop'` first) |

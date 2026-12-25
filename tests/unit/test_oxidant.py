@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -13,10 +14,12 @@ import numpy as np
 import pytest
 
 from orchestrant import engines, oxidant
+from orchestrant.genai import engine as engine_module
 from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 
@@ -121,11 +124,18 @@ class FakeGenerator:
             kind, why = "provider_unavailable", "'migraphx' is not cpu, cuda or dml"
             raise FakeTextFailureError(kind, why, "")
         self.pieces = ["Two ", "cats."]
+        self.thinking_chars = 0
         self.started: dict[str, Any] = {}
         self.cancelled = threading.Event()
 
     def start(self, turns: list[tuple[str, str]], **options: Any) -> None:  # noqa: ANN401
-        """Keep what the run was asked."""
+        """Convert the arguments as PyO3 does, u32 and UTF-8, then keep what the run was asked."""
+        for name in ("max_new_tokens", "top_k", "seed"):
+            if options[name] is not None and not 0 <= options[name] < 2**32:
+                msg = "out of range integral type conversion attempted"
+                raise OverflowError(msg)
+        for text in (*(part for turn in turns for part in turn), *options["stop"]):
+            text.encode()
         self.started = {"turns": turns, **options}
 
     def pull(self) -> tuple[str, dict[str, Any] | None]:
@@ -140,6 +150,7 @@ class FakeGenerator:
             "prompt_tokens": 7,
             "time_to_first_token_ms": 1.5,
             "decode_tokens_per_second": 99.0,
+            "thinking_chars": self.thinking_chars,
         }
 
     def cancel(self) -> None:
@@ -186,6 +197,71 @@ def test_the_rust_text_engine_streams_and_reports_like_the_python_one(
     assert engine.context_tokens == 2048
 
 
+@pytest.mark.parametrize(
+    ("tokens", "hidden"),
+    [
+        ([5, 6], 0),
+        ([1, 5, 2, 6], 3),
+        ([1, 5, 6], 3),
+        ([5, 6, 2, 7], 3),
+        ([5, 1, 6, 2, 7], 3),
+        ([], 0),
+    ],
+    ids=["none", "block", "cut", "opened_in_the_prompt", "after_text", "nothing"],
+)
+def test_the_tokens_of_a_thinking_block_are_counted_with_its_tags(
+    tokens: list[int], hidden: int
+) -> None:
+    """1 opens and 2 closes; a tokenizer without the tags counts nothing."""
+    assert oxidant.thinking_tokens(tokens, 1, 2) == hidden
+    assert oxidant.thinking_tokens(tokens, None, None) == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "chars", "hidden"),
+    [("Two cats.", 0, 0), ("Two cats.", 9, 2), ("7", 4000, 3), ("", 9, 4)],
+    ids=["no_thinking", "half", "one_word", "no_answer"],
+)
+def test_thinking_whose_tags_are_no_tokens_is_estimated_by_its_characters(
+    text: str, chars: int, hidden: int
+) -> None:
+    """With no count, orchestrant-bench read the thinking as answer tokens; an answer keeps one of the four at least."""
+    done = {"tokens": [5, 6, 7, 8], "text": text, "thinking_chars": chars}
+    assert oxidant.hidden_tokens(done, None, None) == hidden
+
+
+@pytest.mark.parametrize(
+    ("added", "pieces", "chars", "hidden"),
+    [
+        ({"<think>": 1, "</think>": 2}, ["Two ", "cats."], 9, 2),
+        ({"</think>": 2}, ["Hm. ", "Two ", "cats."], 12, 0),
+        ({}, ["Two ", "cats."], 9, 1),
+        ({}, ["Two ", "cats."], 0, 0),
+    ],
+    ids=["hidden", "streamed_before_its_end", "tags_are_no_tokens", "no_thinking"],
+)
+def test_the_result_counts_the_thinking_no_reader_got(
+    fake_bridge: Path,
+    added: dict[str, int],
+    pieces: list[str],
+    chars: int,
+    hidden: int,
+) -> None:
+    """The fake decodes tokens 1 to 3 to "Two cats."; what it streamed beyond that was not hidden."""
+    entries = [{"id": token, "content": text} for text, token in added.items()]
+    (fake_bridge / "tokenizer.json").write_text(
+        json.dumps({"added_tokens": entries}), encoding="utf-8"
+    )
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    engine._generator.pieces = list(pieces)  # noqa: SLF001
+    engine._generator.thinking_chars = chars  # noqa: SLF001
+    result = engine.generate(
+        [{"role": "user", "content": "hi"}], on_text=lambda _text: None
+    )
+    assert (result.hidden_thinking_tokens, result.completion_tokens) == (hidden, 3)
+    assert engine.control_tokens == frozenset(added)
+
+
 def test_a_run_cancel_event_reaches_the_rust_generator(fake_bridge: Path) -> None:
     """A set event cancels before the first pull, as GenaiEngine's per-run cancel does."""
     cancel = threading.Event()
@@ -194,6 +270,60 @@ def test_a_run_cancel_event_reaches_the_rust_generator(fake_bridge: Path) -> Non
         [{"role": "user", "content": "hi"}], cancel=cancel
     )
     assert result.finish_reason == "cancelled"
+
+
+def test_a_cancel_reaches_a_pull_that_hides_thinking(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One pull decodes a whole thinking block, so an event set meanwhile must not wait for the block's end."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    generator = engine._generator  # noqa: SLF001 -- the fake whose pull blocks here
+    cancel = threading.Event()
+    reached: list[bool] = []
+
+    def think() -> tuple[str, dict[str, Any] | None]:
+        cancel.set()
+        reached.append(generator.cancelled.wait(timeout=10))
+        return FakeGenerator.pull(generator)
+
+    monkeypatch.setattr(generator, "pull", think)
+    result = engine.generate([{"role": "user", "content": "hi"}], cancel=cancel)
+    assert (reached, result.finish_reason) == ([True], "cancelled")
+    # The thread that handed it over ended with the run, so it cannot cancel the next one.
+    generator.cancelled.clear()
+    assert not generator.cancelled.wait(timeout=0.5)
+
+
+def test_a_waiting_callers_cancel_leaves_the_run_before_it_alone(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The second caller has left before its turn; the run that holds the generator meanwhile is not its own."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    generator = engine._generator  # noqa: SLF001 -- the fake whose first pull blocks here
+    pulling = threading.Event()
+
+    def pull() -> tuple[str, dict[str, Any] | None]:
+        if not pulling.is_set():
+            pulling.set()
+            # Long enough for a cancel to cross; the right order lets none come.
+            generator.cancelled.wait(timeout=0.5)
+        return FakeGenerator.pull(generator)
+
+    monkeypatch.setattr(generator, "pull", pull)
+    ends: dict[str, str] = {}
+
+    def run(name: str, cancel: threading.Event | None = None) -> None:
+        turn = [{"role": "user", "content": "hi"}]
+        ends[name] = engine.generate(turn, cancel=cancel).finish_reason
+
+    first = threading.Thread(target=run, args=("first",))
+    first.start()
+    assert pulling.wait(timeout=10)
+    left = threading.Event()
+    left.set()
+    run("second", left)
+    first.join(timeout=10)
+    assert ends == {"first": "stop", "second": "cancelled"}
 
 
 def test_a_bridge_failure_is_a_genai_error_of_its_kind(fake_bridge: Path) -> None:
@@ -211,6 +341,92 @@ def test_a_bad_request_is_refused_before_the_bridge(fake_bridge: Path) -> None:
     assert engine._generator.started == {}  # noqa: SLF001
 
 
+@pytest.mark.parametrize(
+    ("content", "options"),
+    [
+        ("hi", GenerationOptions(max_new_tokens=2**32)),
+        ("hi", GenerationOptions(temperature=0.7, top_k=-1)),
+        ("\ud800", GenerationOptions()),
+        ("hi", GenerationOptions(stop=("\ud800",))),
+    ],
+    ids=["budget", "top_k", "message", "stop"],
+)
+def test_what_the_bridge_cannot_convert_is_an_invalid_option(
+    fake_bridge: Path, content: str, options: GenerationOptions
+) -> None:
+    """PyO3 raises OverflowError or UnicodeEncodeError there, and callers of an engine catch only GenaiError."""
+    with pytest.raises(GenaiError) as raised:
+        oxidant.RustGenaiEngine(fake_bridge).generate(
+            [{"role": "user", "content": content}], options
+        )
+    assert raised.value.kind == "invalid_options"
+
+
+@pytest.fixture
+def failed_kind(
+    fake_bridge: Path, monkeypatch: pytest.MonkeyPatch
+) -> Callable[[str], str]:
+    """The kind of a run that OxidANT calls generation_failed, by GenAI's own words."""
+
+    def kind(words: str) -> str:
+        engine = oxidant.RustGenaiEngine(fake_bridge)
+
+        def refuse(*_args: object, **_options: object) -> None:
+            name = "generation_failed"
+            raise FakeTextFailureError(name, "generation failed", words)
+
+        monkeypatch.setattr(engine._generator, "start", refuse)  # noqa: SLF001
+        with pytest.raises(GenaiError) as raised:
+            engine.generate([{"role": "user", "content": "hi"}])
+        return raised.value.kind
+
+    return kind
+
+
+def test_a_generator_genai_does_not_create_is_the_kind_python_gives_it(
+    failed_kind: Callable[[str], str], generator_words: tuple[str, str]
+) -> None:
+    """A refused value is a 400 though OxidANT names no difference; out of memory and a lost device stay a 500."""
+    words, kind = generator_words
+    assert failed_kind(f"generator: {words}") == kind
+
+
+@pytest.mark.parametrize(
+    "words",
+    ["next token: top_k must be 0 or greater", ""],
+    ids=["decoding", "no_words"],
+)
+def test_a_failure_of_a_later_step_is_never_the_requests_fault(
+    failed_kind: Callable[[str], str], words: str
+) -> None:
+    """Only creating the generator refuses a value, so another step's words do not count."""
+    assert failed_kind(words) == "generation_failed"
+
+
+@pytest.mark.parametrize(
+    ("temperature", "top_k", "crossed"), [(0.0, -1, None), (0.7, 7, 7)]
+)
+def test_only_a_sampled_run_hands_top_k_over(
+    fake_bridge: Path, temperature: float, top_k: int, crossed: int | None
+) -> None:
+    """Greedy decoding ignores top_k, so a client's -1 for "off" must not refuse the request."""
+    engine = oxidant.RustGenaiEngine(fake_bridge)
+    options = GenerationOptions(temperature=temperature, top_k=top_k)
+    result = engine.generate([{"role": "user", "content": "hi"}], options)
+    assert result.text == "Two cats."
+    assert engine._generator.started["top_k"] == crossed  # noqa: SLF001
+
+
+def test_a_build_without_the_bridge_is_the_contracts_library_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The commands print a GenaiError and exit 2; a ModuleNotFoundError would be their traceback."""
+    monkeypatch.setattr(engines, "bridge_built", lambda: False)
+    with pytest.raises(GenaiError, match="pass --engine python") as raised:
+        oxidant.RustGenaiEngine(tmp_path)
+    assert raised.value.kind == "library_unavailable"
+
+
 def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -222,6 +438,42 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     assert engines.resolve_engine("auto") == ("python", engines.NO_BRIDGE)
     assert engines.resolve_engine("oxidant") == ("oxidant", None)
     assert engines.resolve_engine("python") == ("python", None)
+
+
+@pytest.mark.parametrize(
+    ("named", "kind", "runs"),
+    [
+        ("auto", "library_unavailable", True),
+        ("oxidant", "library_unavailable", False),
+        ("auto", "model_load_failed", False),
+    ],
+    ids=["auto", "named", "another_failure"],
+)
+def test_only_auto_goes_on_without_the_chains_genai(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    named: str,
+    kind: str,
+    runs: bool,  # noqa: FBT001
+) -> None:
+    """A wheel carries the bridge but no GenAI, and Rust refuses the one PyPI installs beside it."""
+
+    def refuse(*_args: object) -> None:
+        said = "not the chain's GenAI"
+        raise GenaiError(said, kind=kind)
+
+    monkeypatch.setattr(engines, "bridge_built", lambda: True)
+    monkeypatch.setattr(oxidant, "RustGenaiEngine", refuse)
+    monkeypatch.setattr(engine_module, "GenaiEngine", lambda *args: args)
+    if runs:
+        opened = engines.open_text_engine("serve", named, tmp_path, "cpu")
+        assert opened == (tmp_path, "cpu")
+        assert "serve: not the chain's GenAI, so " in capsys.readouterr().err
+        return
+    with pytest.raises(GenaiError) as raised:
+        engines.open_text_engine("serve", named, tmp_path, "cpu")
+    assert raised.value.kind == kind
 
 
 def test_a_rust_only_device_without_the_bridge_names_why(
@@ -246,23 +498,6 @@ def test_choosing_the_engine_imports_neither_engine() -> None:
     )
     done = subprocess.run([sys.executable, "-c", code], check=False)  # nosec B603  # noqa: S603 -- this interpreter, argv built here
     assert done.returncode == 0
-
-
-def bridge_required() -> bool:
-    """CI's builds with ORCHESTRANT_OXIDANT=1 set ORCHESTRANT_REQUIRE_OXIDANT=1, so a lost module fails there."""
-    return os.environ.get("ORCHESTRANT_REQUIRE_OXIDANT") == "1"
-
-
-@pytest.fixture(scope="module")
-def bridge() -> Any:  # noqa: ANN401
-    """The built module, or a skip where this install has none."""
-    if not oxidant.available():
-        if bridge_required():
-            pytest.fail(
-                "ORCHESTRANT_REQUIRE_OXIDANT=1 but orchestrant._oxidant is not built"
-            )
-        pytest.skip("no orchestrant._oxidant here; ORCHESTRANT_OXIDANT=1 builds it")
-    return oxidant.load()
 
 
 def test_the_bridge_offers_auto_first_and_tract_last(bridge: Any) -> None:  # noqa: ANN401

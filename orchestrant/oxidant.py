@@ -20,9 +20,10 @@ from orchestrant.genai.engine import (
     GenaiError,
     GenerationOptions,
     GenerationResult,
+    added_tokens,
     check_request,
     context_length,
-    control_tokens,
+    refusal_kind,
 )
 from orchestrant.yolo.core.detector import Detected
 
@@ -32,6 +33,9 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from orchestrant.yolo.core.postprocess import Detection
+
+# How often a run looks at its cancel event while a pull blocks, in seconds.
+_CANCEL_POLL = 0.1
 
 # The wheel's core is libonnxruntime.so.1.31.1, which Python loads; the amd bundle's plugin core .so.1 beside it is not.
 _ORT_GLOB = "onnxruntime.dll" if sys.platform == "win32" else "libonnxruntime.so.*.*.*"
@@ -141,6 +145,32 @@ class RustDetector:
         )
 
 
+def thinking_tokens(
+    tokens: Sequence[int], opening: int | None, closing: int | None
+) -> int:
+    """How many of a reply's `tokens` its thinking took, the tags included; 0 for a tokenizer without the tags."""
+    count, inside = 0, False
+    for seen, token in enumerate(tokens, start=1):
+        inside = inside or token == opening
+        count += inside
+        if token == closing:
+            # A close without an open: the chat template opened the block, so all before it was thinking.
+            count, inside = (count if inside else seen), False
+    return count
+
+
+def hidden_tokens(
+    done: dict[str, Any], opening: int | None, closing: int | None
+) -> int:
+    """How many tokens of a finished run its thinking took: counted by the tags, else estimated by its characters."""
+    tokens, chars = done["tokens"], done["thinking_chars"]
+    counted = thinking_tokens(tokens, opening, closing)
+    if counted or not chars:
+        return counted
+    # Rounded down, so an answer keeps a token: a rate divides what is left by the time after the thinking.
+    return len(tokens) * chars // (chars + len(done["text"]))
+
+
 class RustGenaiEngine:
     """The chain GenAI through OxidANT on `cpu`, `cuda` or `dml`, behind `GenaiEngine`'s `generate` and `cancel`."""
 
@@ -148,11 +178,16 @@ class RustGenaiEngine:
         """Load the model directory; a failure raises `GenaiError` with OxidANT's kind."""
         self._check = check_request
         self.model_dir = Path(model_dir)
-        self._bridge = load()
+        try:
+            self._bridge = load()
+        except ImportError as exc:
+            raise GenaiError(str(exc), kind="library_unavailable") from exc
         with self._failures():
             self._generator = self._bridge.TextGenerator(str(model_dir), provider)
         self.context_tokens = context_length(self.model_dir)
-        self.control_tokens = control_tokens(self.model_dir)
+        added = added_tokens(self.model_dir)
+        self.control_tokens = frozenset(added)
+        self._think_tags = added.get("<think>"), added.get("</think>")
         self._lock = threading.Lock()
 
     @contextlib.contextmanager
@@ -161,9 +196,35 @@ class RustGenaiEngine:
             yield
         except self._bridge.TextFailure as failure:
             kind, message, genai = failure.args
+            # GenAI checks a run's values as it creates the generator, and OxidANT calls each refusal a failed generation.
+            step, _, words = genai.partition(": ")
+            if step == "generator":
+                kind = refusal_kind(words)
             raise GenaiError(
                 f"{message} ({genai})" if genai else message, kind=kind
             ) from failure
+
+    @contextlib.contextmanager
+    def _forwarded(self, cancel: threading.Event | None) -> Generator[None]:
+        """Hand `cancel` to Rust also while a pull blocks: one pull decodes a model's whole hidden thinking."""
+        if cancel is None:
+            yield
+            return
+        done = threading.Event()
+
+        def forward() -> None:
+            # Not once but until the run ends, since a start resets Rust's own flag.
+            while not done.wait(_CANCEL_POLL):
+                if cancel.is_set():
+                    self._generator.cancel()
+
+        thread = threading.Thread(target=forward, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            done.set()
+            thread.join()
 
     def generate(
         self,
@@ -172,27 +233,20 @@ class RustGenaiEngine:
         on_text: Callable[[str], None] | None = None,
         cancel: threading.Event | None = None,
     ) -> GenerationResult:
-        """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run at its next piece."""
+        """Stream each piece to `on_text`; `cancel` (or `self.cancel()`) ends the run after its current token."""
         options = options or GenerationOptions()
         self._check(messages, options)
-        turns = [(m["role"], m["content"]) for m in messages]
-        with self._lock, self._failures():
-            self._generator.start(
-                turns,
-                max_new_tokens=options.max_new_tokens,
-                temperature=options.temperature,
-                top_p=options.top_p,
-                top_k=options.top_k,
-                seed=options.seed,
-                json_schema=options.json_schema,
-                stop=list(options.stop),
-            )
+        streamed = 0
+        # The lock first: a caller that left while it waited must not cancel the run before its own.
+        with self._lock, self._failures(), self._forwarded(cancel):
+            self._start(messages, options)
             while True:
                 if cancel is not None and cancel.is_set():
                     self._generator.cancel()
                 text, done = self._generator.pull()
                 if text and on_text is not None:
                     on_text(text)
+                    streamed += len(text)
                 if done is not None:
                     break
         return GenerationResult(
@@ -202,8 +256,33 @@ class RustGenaiEngine:
             prompt_tokens=done["prompt_tokens"],
             time_to_first_token_ms=done["time_to_first_token_ms"],
             decode_tokens_per_second=done["decode_tokens_per_second"],
+            # A block the prompt opened streams as text until its end shows what it was, so it was not hidden.
+            hidden_thinking_tokens=0
+            if streamed > len(done["text"])
+            else hidden_tokens(done, *self._think_tags),
         )
 
+    def _start(
+        self, messages: Sequence[dict[str, Any]], options: GenerationOptions
+    ) -> None:
+        """Hand the run to the bridge; what its u32 and UTF-8 arguments cannot hold is an invalid option."""
+        # A greedy run ignores top_k, and clients send -1 for "off".
+        top_k = options.top_k if options.temperature > 0 else None
+        try:
+            self._generator.start(
+                [(m["role"], m["content"]) for m in messages],
+                max_new_tokens=options.max_new_tokens,
+                temperature=options.temperature,
+                top_p=options.top_p,
+                top_k=top_k,
+                seed=options.seed,
+                json_schema=options.json_schema,
+                stop=list(options.stop),
+            )
+        except (OverflowError, UnicodeEncodeError) as exc:
+            msg = f"{exc} (max_new_tokens {options.max_new_tokens}, top_k {top_k})"
+            raise GenaiError(msg, kind="invalid_options") from exc
+
     def cancel(self) -> None:
-        """End the running generation at its next piece, from any thread."""
+        """End the running generation after its current token, from any thread."""
         self._generator.cancel()

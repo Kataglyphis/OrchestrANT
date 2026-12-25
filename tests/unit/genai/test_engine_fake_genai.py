@@ -35,6 +35,7 @@ class Script:
     load_error: str = ""
     template_error: str = ""
     generator_error: str = ""
+    prompt_error: str = ""
     prefill_seconds: float = 0.0
     providers: list[str] = field(default_factory=list)
     cleared: bool = False
@@ -156,7 +157,9 @@ class Generator:
         self.last = -1
 
     def append_tokens(self, prompt: Sequence[int]) -> None:
-        """Take the prompt after the scripted prefill time."""
+        """Take the prompt after the scripted prefill time, or raise the scripted prompt error."""
+        if self.script.prompt_error:
+            raise RuntimeError(self.script.prompt_error)
         time.sleep(self.script.prefill_seconds)
         self.length = len(prompt)
 
@@ -285,12 +288,26 @@ def test_a_template_failure_is_its_own_kind(model_dir: Path) -> None:
     assert caught.value.kind == "chat_template_failed"
 
 
-def test_a_prompt_the_generator_refuses_is_an_invalid_request(model_dir: Path) -> None:
-    """GenAI refuses a prompt plus budget over the context when the generator is built."""
-    engine = GenaiEngine(model_dir, og=fake_genai(Script(generator_error="too long")))
+def test_only_a_value_genai_refuses_is_the_requests_fault(
+    model_dir: Path, generator_words: tuple[str, str]
+) -> None:
+    """GenAI also takes the model's memory as it creates the generator, and running out of it is a 500."""
+    words, kind = generator_words
+    engine = GenaiEngine(model_dir, og=fake_genai(Script(generator_error=words)))
     with pytest.raises(GenaiError) as caught:
         engine.generate(user("Capital?"))
-    assert caught.value.kind == "invalid_options"
+    assert (caught.value.kind, caught.value.detail) == (kind, words)
+
+
+def test_a_failure_as_the_prompt_goes_in_is_never_the_requests_fault(
+    model_dir: Path,
+) -> None:
+    """GenAI has taken every value of the request by then, and an empty prompt was refused before it."""
+    script = Script(prompt_error="top_k must be 0 or greater")
+    engine = GenaiEngine(model_dir, og=fake_genai(script))
+    with pytest.raises(GenaiError) as caught:
+        engine.generate(user("Capital?"))
+    assert caught.value.kind == "generation_failed"
 
 
 def test_the_template_sees_only_role_and_content(model_dir: Path) -> None:

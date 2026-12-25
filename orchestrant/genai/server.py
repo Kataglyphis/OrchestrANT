@@ -18,8 +18,8 @@ from pathlib import Path
 from socket import MSG_PEEK
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
+from orchestrant.engines import add_text_engine_option, open_text_engine
 from orchestrant.genai.engine import (
-    GenaiEngine,
     GenaiError,
     GenerationOptions,
     check_request,
@@ -152,13 +152,16 @@ def failure_of(exc: RuntimeError) -> tuple[int, str, str]:
     return 500, "generation_failed", str(exc)
 
 
-def usage(result: GenerationResult) -> dict[str, int]:
-    """Return the OpenAI usage block of one result."""
-    return {
+def usage(result: GenerationResult) -> dict[str, Any]:
+    """Return the OpenAI usage block of one result, with the thinking its answer leaves out."""
+    block: dict[str, Any] = {
         "prompt_tokens": result.prompt_tokens,
         "completion_tokens": result.completion_tokens,
         "total_tokens": result.prompt_tokens + result.completion_tokens,
     }
+    if hidden := result.hidden_thinking_tokens:
+        block["completion_tokens_details"] = {"reasoning_tokens": hidden}
+    return block
 
 
 def timings(result: GenerationResult) -> dict[str, float]:
@@ -167,6 +170,21 @@ def timings(result: GenerationResult) -> dict[str, float]:
         "time_to_first_token_ms": result.time_to_first_token_ms,
         "decode_tokens_per_second": result.decode_tokens_per_second,
     }
+
+
+class ClientGone(threading.Event):
+    """One request's cancel, which asks the socket too: while an engine hides a model's thinking, no write can fail."""
+
+    def __init__(self, conn: socket) -> None:
+        """Watch the connection the request came on."""
+        super().__init__()
+        self._conn = conn
+
+    def is_set(self) -> bool:
+        """Whether a write failed or the client closed its end."""
+        if not super().is_set() and client_left(self._conn):
+            self.set()
+        return super().is_set()
 
 
 class Server(ThreadingHTTPServer):
@@ -353,14 +371,9 @@ class Handler(BaseHTTPRequestHandler):
     def _complete(
         self, messages: list[dict[str, Any]], options: GenerationOptions
     ) -> None:
-        gone = threading.Event()
-
-        def watch(_piece: str) -> None:
-            if client_left(self.connection):
-                gone.set()
-
+        gone = ClientGone(self.connection)
         try:
-            result = self.served.engine.generate(messages, options, watch, gone)
+            result = self.served.engine.generate(messages, options, None, gone)
         except RuntimeError as exc:
             self._error(*failure_of(exc))
             return
@@ -385,7 +398,7 @@ class Handler(BaseHTTPRequestHandler):
     ) -> None:
         self._stream_open = False
         envelope = self._envelope("chat.completion.chunk")
-        gone = threading.Event()
+        gone = ClientGone(self.connection)
         try:
             result = self.served.engine.generate(
                 messages,
@@ -498,6 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--model-dir", required=True, type=Path, help="a GenAI model directory"
     )
     parser.add_argument("--provider", default="cpu", choices=["cpu", "cuda", "dml"])
+    add_text_engine_option(parser)
     parser.add_argument(
         "--host",
         default="127.0.0.1",
@@ -535,7 +549,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
         api_key = api_key_from(args.api_key_env)
-        engine = GenaiEngine(args.model_dir, args.provider)
+        engine = open_text_engine(
+            "orchestrant-serve", args.engine, args.model_dir, args.provider
+        )
     except GenaiError as exc:
         sys.stderr.write(f"orchestrant-serve: {exc}\n")
         return 2

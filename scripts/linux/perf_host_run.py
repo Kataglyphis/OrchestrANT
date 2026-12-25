@@ -26,6 +26,7 @@ from orchestrant.genai.engine import GenaiEngine, GenerationOptions
 from orchestrant.yolo import providers
 
 
+core_detector = importlib.import_module("orchestrant.yolo.core.detector")
 postprocess = importlib.import_module("orchestrant.yolo.core.postprocess")
 preprocess = importlib.import_module("orchestrant.yolo.core.preprocess")
 WARM_CAPTURES = 5
@@ -52,11 +53,11 @@ def detector(args: argparse.Namespace) -> dict[str, float]:
         args.model, 0, "cpu", intra_op_threads=args.threads
     )
     for _ in range(WARM_CAPTURES):
-        diagnostic.capture(session, frame, np, preprocess, postprocess)
+        diagnostic.capture(session, frame, np, preprocess, postprocess, core_detector)
     samples = []
     for _ in range(TIMED_CAPTURES):
         start = time.perf_counter_ns()
-        diagnostic.capture(session, frame, np, preprocess, postprocess)
+        diagnostic.capture(session, frame, np, preprocess, postprocess, core_detector)
         samples.append((time.perf_counter_ns() - start) / 2e6)
     return {"p50_ms": statistics.median(samples), "p95_ms": percentile(samples, 0.95)}
 

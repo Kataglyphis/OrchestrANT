@@ -37,7 +37,7 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
 | `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
 | `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict (15 cyclomatic, 5 nesting, 80 lines per function: split a script, never raise a limit); a dispatch without `strict` only measures |
-| `lint-gates.yml` | The hub lint aggregator, with `ratchets: true` and `agents-drift: true`, then the script suites (`script-suites: true`) |
+| `lint-gates.yml` | The hub lint aggregator with the flags of `quality-report.toml`'s `[lint-gates]` table, then the script suites (`script-suites: true`) |
 | `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`); nightly and by hand |
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
@@ -61,8 +61,9 @@ suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.
 Workflow names follow the fleet convention of the hub's `adopting-in-a-new-project.md`. Every lane file sets
 a top-level `permissions: contents: read`. `on-request.yml` and `release.yml` start from `{}` and grant per
 job. Only the two `release-publish.yml` calls of `release.yml` get `contents: write`. GitHub checks that
-grant against every job of the called file, its read-only check job included. `.github/actionlint.yaml`
-only adds the `ubuntu-26.04` runner labels the pinned actionlint predates; it disables no rule.
+grant against every job of the called file, its read-only check job included. The lint lane runs actionlint
+with the hub's `third_party/ANTfrastructure/.github/actionlint.yaml`. That file adds the `ubuntu-26.04`
+runner labels the pinned actionlint predates and disables no rule. A run by hand names it with `-config-file`.
 
 `retry-disk-refusal.yml` re-runs one job that the hub's `prepare-linux-ci-host` refused for runner disk. It
 never re-runs `On request`, `release.yml` or the GPU inventory lane.
@@ -166,9 +167,9 @@ package is what it tests, and under the free-threaded kit's `python3.Yt.exe` wit
 - The free-threaded leg (`run-pytest-ft.cmd`) gets `site-ft`. It holds the cross lane's cp3XYt wheel and the
   lock's core and `test` set, installed for the target with the image's `python3.Yt` by the hub's
   `Install-PythonCrossSite`. psutil's cp315t wheel, which PyPI lacks, comes from the image's
-  `wheels-free-threaded\deps`; pyyaml builds pure. line-profiler and py-spy stay out, since no test imports
-  them. The wheel ships no `.py`, so the stage copies each compiled module's source beside its `.pyd` for the
-  tool fingerprints. The import still takes the `.pyd`, which `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
+  `wheels-free-threaded\deps`; pyyaml builds pure. The wheel ships no `.py`, so the stage copies each compiled
+  module's source beside its `.pyd` for the tool fingerprints. The import still takes the `.pyd`, which
+  `ORCHESTRANT_REQUIRE_COMPILED=1` proves.
 - The stage adds a manifest entry for x64's `bench/demo_pytest_benchmark.py`, but no `orchestrant` package
   beside the tests. Static analysis and the Cython wheel stay on x64.
 - `test-results-path: results/*` uploads the device's coverage, junit, html and md reports as the

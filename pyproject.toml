@@ -157,9 +157,6 @@ test = [
     "pytest",
     "requests",                                         # benchmark live-contract tests
     "pre-commit",
-    "line_profiler",                                    # line-by-line profiling
-    "memory-profiler",                                  # memory profiling
-    "py-spy; platform_machine != 'riscv64'",            # profiling
     "pytest-cov",
     "pytest-timeout",                                   # a hung test fails by name, not as the lane's limit
     "pytest-md-report",
@@ -303,47 +300,19 @@ ignore-words-list = "nd,documantation,froms,unparseable"
 # Excused here, not inline: openai_api.py's bytes are part of tool_sha256.
 ignore-regex = '"Ans\(s\)"'
 
-# Ruff
+# Ruff: the family's settings, then this repository's own.
 [tool.ruff]
-line-length = 88  # Black-compatible (industry standard)
+extend = "third_party/ANTfrastructure/shared/config/ruff-base.toml"
 target-version = "py313"
 # The submodule has its own lint profile and agent worktrees are other checkouts.
 extend-exclude = ["third_party", ".claude"]
 
 [tool.ruff.lint]
-# Enable all rules, then selectively ignore only what's absolutely necessary
-select = ["ALL"]
+# LICENSE covers the whole tree, so no file repeats a copyright notice.
+ignore = ["CPY001"]
 
-ignore = [
-    # Formatter conflicts (REQUIRED - these conflict with ruff format)
-    "COM812",   # missing trailing comma
-    "ISC001",   # implicit string concat
-    
-    # Docstring style conflicts (REQUIRED - mutually exclusive rules)
-    "D203",     # one-blank-line-before-class (conflicts with D211)
-    "D213",     # multi-line-summary-second-line (conflicts with D212)
-    
-    # Line length in docstrings (hard to avoid, formatter handles code)
-    "E501",     # line too long (docstrings/comments; code handled by formatter)
-    
-    # Exception handling - intentional for graceful degradation with external libs
-    "BLE001",   # blind exception (needed for mlflow/optional dependencies)
-    
-    # Pylint - slightly relaxed for complex ML code
-    "PLR0913",  # too many arguments (ML functions often need many params)
-    "PLR2004",  # magic values (common in ML: batch sizes, dimensions)
-
-    # Copyright headers: not used, by choice
-    "CPY001",   # missing-copyright-notice (LICENSE covers the whole tree)
-]
-
-# Stricter settings
-unfixable = []  # Allow all auto-fixes
-explicit-preview-rules = true  # Opt-in to preview rules explicitly
-
+# The whole table: it replaces the base's, and quality-report.toml replaces it.
 [tool.ruff.lint.per-file-ignores]
-# The hub's copy, byte for byte (shared-config drift); its one blank line after the imports is the hub's rule.
-"orchestrant/ort_plugin_eps.py" = ["I001"]
 "__init__.py" = ["F401", "D104"]
 "tests/**/*.py" = ["S101", "PLR2004"]
 # pytest loads the root conftest by path; a tests/__init__.py would rename every test module.
@@ -366,39 +335,12 @@ explicit-preview-rules = true  # Opt-in to preview rules explicitly
 # Example scripts are run by path (docs/source/getting-started.md § Demos), not imported as a package.
 "examples/*.py" = ["INP001"]
 
-[tool.ruff.lint.isort]
-lines-after-imports = 2
-force-single-line = false
-combine-as-imports = true
-
-[tool.ruff.lint.pylint]
-max-args = 7        # ML functions often need more params
-max-branches = 15   # Complex logic in data loading
-max-statements = 60 # Training loops are verbose
-max-returns = 6
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.lint.flake8-annotations]
-allow-star-arg-any = false
-suppress-none-returning = false
-
-[tool.ruff.lint.flake8-type-checking]
-strict = true  # Stricter type checking imports
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-line-ending = "auto"
-docstring-code-format = true
-
 # ty
 [tool.ty.environment]
 # The hub's pinned PYTHON_VERSION (linux/scripts/01-core/versions.env), which every CI test leg runs.
 python-version = "3.15"
-# The bench lab and its tests import each other through sys.path inserts.
-extra-paths = ["benchmarks", "benchmarks/tests"]
+# The bench lab and its tests import each other through sys.path inserts; the last one types what hub_module loads.
+extra-paths = ["benchmarks", "benchmarks/tests", "third_party/ANTfrastructure/shared/python"]
 
 [tool.ty.src]
 include = ["orchestrant"]

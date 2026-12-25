@@ -439,7 +439,7 @@ rather than reasoning. Measured: the QAIRT 4B-Instruct scores 3/3 classic and 2/
 | reply truncated mid-answer | `CUT ` | no — unmeasured. `finish_reason: "length"`, then `usage.completion_tokens`, then the streamed delta count, always against *the request's own budget* |
 | abandoned at `--deadline` | `CUT ` (detail `GAVE UP …`) | no — the attempt never finished |
 | prompt did not fit the context | `OVERFLOW` | no — a 4xx naming the context. The model never saw the task |
-| transport or in-stream error | `ERROR` | no — including a `{"error": …}` payload or a bare `error:` SSE line, which used to be graded "no code found" |
+| transport or in-stream error | `ERROR` | no — including a `{"error": …}` payload, a bare `error:` SSE line and a broken chunk, whose reply used to be graded without it |
 | the tool that grades that language is absent | `SKIP` | no — nobody graded it |
 
 An unclosed final code fence counts as a cut when the server gave no finish reason. With a
@@ -1220,7 +1220,7 @@ mode.
 | `contract` | `contract.py`, `contract_cli.py` |
 | `bench_tools` (case suite) | `bench_tools.py`, `tools_opencode.py`, `tool_reply.py` (how every grader reads a tool call), `determinism.py`, `tool_template.py` (in every run: it reads a call written as text in the cases that want none, and under `--accept-text-json` also decides which prose answers pass), `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control, whose recount sets every other row's score |
 | `bench_tools --turn-growth` | `bench_tools.py`, `tools_opencode.py`, `tool_reply.py` |
-| `bench_coding` | `bench_coding.py`, `bench_coding_stream.py`, `determinism.py`, `answers.py` (`thinking_share`), `bench_tasks.py` when `--task-set` is `extended`, `languages` or `all` (the default): it holds 21 of the default set's tasks, prompts and grading tests, `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control |
+| `bench_coding` | `bench_coding.py`, `sandbox.py`, `determinism.py`, `answers.py` (`read_stream`, `thinking_share`), `failures.py`, `bench_tasks.py` when `--task-set` is `extended`, `languages` or `all` (the default): it holds 21 of the default set's tasks, prompts and grading tests, `bench_variants.py` under `--prompt-variants`, and `compare_suspect.py` when a candidate is a control |
 | `bench_agent` | `bench_agent.py`, `bench_agent_medium.py`, `bench_agent_medium_files.py`, `stats.py` (`pass_hat_k`, `wilson_95`) |
 | `bench_embeddings` | `bench_embeddings.py` |
 | `bench_chat` | `bench_chat.py`, `bench_chat_cases.py`, `determinism.py`, `answers.py` (`from_body`, `split_answer`, `accounting`), and `compare_suspect.py` when a candidate is a control |

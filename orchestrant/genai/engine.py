@@ -6,6 +6,7 @@ import functools
 import importlib
 import json
 import math
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -76,6 +77,8 @@ class GenerationResult:
     prompt_tokens: int = 0
     time_to_first_token_ms: float = 0.0
     decode_tokens_per_second: float = 0.0
+    # Tokens of a thinking block that neither the text nor the stream holds; the Python engine shows the block.
+    hidden_thinking_tokens: int = 0
 
     @property
     def completion_tokens(self) -> int:
@@ -121,6 +124,9 @@ def option_problem(options: GenerationOptions) -> str:
         or not 0 <= seed < SEED_LIMIT
     ):
         return f"seed {seed!r} is not an integer from 0 to {SEED_LIMIT - 1}"
+    # GenAI holds it in an int32; a greedy run never passes it on.
+    if options.temperature > 0 and not -(2**31) <= options.top_k < 2**31:
+        return f"top_k {options.top_k} is out of GenAI's 32-bit range"
     if any(not isinstance(s, str) or not s or "\0" in s for s in options.stop):
         return "every stop entry must be a non-empty string without a NUL byte"
     return schema_problem(options.json_schema)
@@ -144,16 +150,38 @@ def end_tokens(model_dir: Path) -> frozenset[int]:
 
 def control_tokens(model_dir: Path) -> frozenset[str]:
     """Return the literal tokens the tokenizer turns into control ids: text that would cross a role boundary."""
+    return frozenset(added_tokens(model_dir))
+
+
+def added_tokens(model_dir: Path) -> dict[str, int]:
+    """Return the ids of the literal tokens ``tokenizer.json`` adds to the vocabulary, none without that file."""
     try:
         raw = (model_dir / "tokenizer.json").read_text(encoding="utf-8")
     except FileNotFoundError:
-        return frozenset()
+        return {}
     try:
         added = json.loads(raw).get("added_tokens", [])
-        return frozenset(entry["content"] for entry in added)
+        return {entry["content"]: entry["id"] for entry in added}
     except (ValueError, AttributeError, KeyError, TypeError) as exc:
         msg = f"{model_dir / 'tokenizer.json'}: {exc}"
         raise GenaiError(msg, kind="model_load_failed") from exc
+
+
+# Whole phrases, since GenAI's out-of-memory text names max_length too; words it does not know are no refusal.
+REFUSED_VALUE = re.compile(
+    r"top_p must be between "
+    r"|top_k must be 0 or greater"
+    r"|top_k \(\d+\) must be less than or equal to vocab_size"
+    r"|max_length \(\d+\) cannot be greater than model context_length"
+    r"|search max_length is 0"
+)
+
+
+def refusal_kind(words: str) -> str:
+    """Return why GenAI created no generator, from its own `words`; both engines name it alike."""
+    if words.startswith("Guidance is unavailable in this build"):
+        return "json_schema_unsupported"
+    return "invalid_options" if REFUSED_VALUE.match(words) else "generation_failed"
 
 
 def context_length(model_dir: Path) -> int | None:
@@ -310,13 +338,16 @@ class GenaiEngine:
             start = time.perf_counter()
             template = self._template(messages)
             prompt = native(lambda: self._tokenizer.encode(template))
-            self._check_context(len(prompt), options.max_new_tokens)
+            self._check_prompt(len(prompt), options.max_new_tokens)
             generator = self._generator(prompt, options)
             result = GenerationResult(prompt_tokens=len(prompt))
             run = Run(generator, StopScan(options.stop), on_text, cancel)
             return self._decode(run, result, start)
 
-    def _check_context(self, prompt_tokens: int, budget: int) -> None:
+    def _check_prompt(self, prompt_tokens: int, budget: int) -> None:
+        if not prompt_tokens:
+            msg = "the chat template makes no token of these messages"
+            raise GenaiError(msg, kind="invalid_options")
         if self._context and prompt_tokens + budget > self._context:
             msg = (
                 f"{prompt_tokens} prompt tokens plus max_new_tokens {budget} "
@@ -345,19 +376,9 @@ class GenaiEngine:
         # GenAI refuses a prompt plus budget over the model's context here; unwrapped, it escaped the server's error mapping.
         try:
             generator = self._og.Generator(self._model, params)
-            generator.append_tokens(prompt)
         except RuntimeError as exc:
-            said = str(exc).lower()
-            schema = options.json_schema is not None
-            # A grammar llguidance cannot build from the schema is the generator's failure (owner, 2026-11-13; CON237).
-            kind = (
-                "generation_failed"
-                if schema and "grammar" in said
-                else "json_schema_unsupported"
-                if schema and "guidance" in said
-                else "invalid_options"
-            )
-            raise GenaiError(str(exc), kind=kind) from exc
+            raise GenaiError(str(exc), kind=refusal_kind(str(exc))) from exc
+        native(lambda: generator.append_tokens(prompt))
         return generator
 
     def _cancelled(self, run: Run) -> bool:

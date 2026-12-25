@@ -46,6 +46,13 @@ def test_the_hub_version_pins_are_staged() -> None:
     assert f'"{pins}"' in STAGE.read_text(encoding="utf-8")
 
 
+def test_the_hubs_notice_core_is_staged() -> None:
+    """scripts/third_party_notices.py imports it, and tests/unit/conftest.py loads that script for every unit test."""
+    core = "third_party/ANTfrastructure/linux/scripts/06-packaging/third_party_notices_core.py"
+    assert (ROOT / core).is_file() or not CONTRACTS.is_dir()
+    assert f'"{core}"' in STAGE.read_text(encoding="utf-8")
+
+
 def test_the_line_ending_rules_are_staged() -> None:
     """test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte."""
     assert '".gitattributes"' in STAGE.read_text(encoding="utf-8")

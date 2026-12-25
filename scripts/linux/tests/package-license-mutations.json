@@ -346,10 +346,18 @@
   {
     "id": "genai.generator-refusal-kind",
     "target": "orchestrant/genai/engine.py",
-    "find": "                if schema and \"guidance\" in said\n                else \"invalid_options\"",
-    "replace": "                if schema and \"guidance\" in said\n                else \"generation_failed\"",
+    "find": "    return \"invalid_options\" if REFUSED_VALUE.match(words) else \"generation_failed\"\n",
+    "replace": "    return \"generation_failed\"\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_engine_fake_genai.py",
-    "why": "A prompt over the context is an invalid request."
+    "why": "A value GenAI refuses as it creates the generator is an invalid request, not a failure of the server."
+  },
+  {
+    "id": "genai.generator-failure-blames-request",
+    "target": "orchestrant/genai/engine.py",
+    "find": "    return \"invalid_options\" if REFUSED_VALUE.match(words) else \"generation_failed\"\n",
+    "replace": "    return \"invalid_options\"\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_engine_fake_genai.py",
+    "why": "Out of memory, a lost device or unknown words end as a 500; the benchmark lab takes a 400 that names max_length for the model's limit."
   },
   {
     "id": "genai.template-sees-client-keys",
@@ -890,10 +898,10 @@
   {
     "id": "genai.serve-whole-answer-not-cancelled",
     "target": "orchestrant/genai/server.py",
-    "find": "            if client_left(self.connection):\n                gone.set()\n",
-    "replace": "            if client_left(self.connection):\n                pass\n",
+    "find": "        if not super().is_set() and client_left(self._conn):\n",
+    "replace": "        if False:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_server.py",
-    "why": "A whole answer whose client left stops decoding instead of spending the rest of its budget."
+    "why": "An answer whose client left stops decoding, whole or while no text flows, instead of spending the rest of its budget."
   },
   {
     "id": "genai.serve-early-bytes-count-as-close",
@@ -1064,22 +1072,6 @@
     "why": "Without the flag no model is loaded."
   },
   {
-    "id": "amd.root-variable-ignored",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    root_value = settings.get(plugin.root_variable, \"\")\n",
-    "replace": "    root_value = \"\"\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "In the rocm image the module is under ORT_AMDGPU_EP_ROOT, and that place is searched first."
-  },
-  {
-    "id": "amd.empty-root-searched",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    if root_value:\n",
-    "replace": "    if root_value is not None:\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "Every image but the rocm one sets the variable to nothing; that must name no place."
-  },
-  {
     "id": "amd.unreadable-place-raises",
     "target": "orchestrant/yolo/plugin_ep.py",
     "find": "    except (OSError, ValueError) as error:\n",
@@ -1088,28 +1080,12 @@
     "why": "Before Python 3.14 a place that may not be read raises; auto must go on and a named request must name the place."
   },
   {
-    "id": "amd.name-registered-twice",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "                raise RuntimeError(message)\n            return previous\n",
-    "replace": "                raise RuntimeError(message)\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
-    "why": "ONNX Runtime refuses a second registration of a name."
-  },
-  {
     "id": "amd.other-registration-repeated",
     "target": "orchestrant/yolo/plugin_ep.py",
-    "find": "        register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)\n",
-    "replace": "        register_plugin_library(ort, plugin, environ=environ, reuse_existing=False)\n",
+    "find": "        eps.register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)\n",
+    "replace": "        eps.register_plugin_library(ort, plugin, environ=environ, reuse_existing=False)\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
     "why": "A name another library of the process registered is used, not registered again."
-  },
-  {
-    "id": "amd.registration-lock-dropped",
-    "target": "orchestrant/ort_plugin_eps.py",
-    "find": "    with _LOCK:\n        previous = _REGISTERED.get(binding, {}).get(plugin.name)\n",
-    "replace": "    if True:\n        previous = _REGISTERED.get(binding, {}).get(plugin.name)\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_thread_safety.py -k plugin",
-    "why": "Threads that open their first session together must make one registration."
   },
   {
     "id": "amd.registration-error-swallowed",
@@ -1146,7 +1122,7 @@
   {
     "id": "amd.old-provider-name",
     "target": "orchestrant/yolo/plugin_ep.py",
-    "find": "PLUGINS = {\"migraphx\": MIGRAPHX}\n",
+    "find": "PLUGINS = {\"migraphx\": eps.MIGRAPHX}\n",
     "replace": "PLUGINS = {\"migraphx\": Plugin(\"MIGraphXExecutionProvider\", \"ORT_AMDGPU_EP_ROOT\", \"libmigraphx-ep.so\", \"migraphx-ep.dll\")}\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_plugin_ep.py",
     "why": "The registration name is the hub's, and it is the name sessions and profiles report."
@@ -1526,6 +1502,14 @@
     "replace": "            if True:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_server.py",
     "why": "After the first token the 200 is gone: a failure travels as an error event, then [DONE]."
+  },
+  {
+    "id": "genai.serve-engine-option-ignored",
+    "target": "orchestrant/genai/server.py",
+    "find": "\"orchestrant-serve\", args.engine, args.model_dir, args.provider",
+    "replace": "\"orchestrant-serve\", \"python\", args.model_dir, args.provider",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/genai/test_server.py",
+    "why": "orchestrant-serve opens the engine --engine names: by default the Rust one wherever the build carries it, as the chat does."
   },
   {
     "id": "ui.gpu-degree-double-encoded",

@@ -2,7 +2,7 @@
 
 ``get_available_providers`` lists no plugin before its registration, so "is it here" means "its module is on disk".
 The caller passes the ``onnxruntime`` it loaded; nothing here imports one. Where the module is and how it registers
-is the hub's exact ``orchestrant/ort_plugin_eps.py``; this module only adapts it to the detector's calls.
+is the hub's ``shared/python/ort_plugin_eps.py``; this module only adapts it to the detector's calls.
 """
 
 from __future__ import annotations
@@ -14,23 +14,21 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from orchestrant.ort_plugin_eps import (
-    MIGRAPHX,
-    PluginLibrary,
-    plugin_library_path,
-    register_plugin_library,
-    select_plugin_device,
-)
+from orchestrant.hub import hub_module
 
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    import ort_plugin_eps as eps
+else:
+    eps = hub_module("ort_plugin_eps")
 
-Plugin = PluginLibrary
+
+Plugin = eps.PluginLibrary
 
 # One row per plugin. AMD's module reports the registration name as the provider name of its devices and sessions.
-PLUGINS = {"migraphx": MIGRAPHX}
+PLUGINS = {"migraphx": eps.MIGRAPHX}
 
 
 class PluginUnavailableError(RuntimeError):
@@ -60,7 +58,7 @@ def require_module(
 ) -> Path:
     """The module's path, or an error naming the rule and what it found."""
     try:
-        module = plugin_library_path(ort, plugin, environ=environ)
+        module = eps.plugin_library_path(ort, plugin, environ=environ)
     except (OSError, ValueError) as error:
         message = f"{plugin.name} was not found: {error}"
         raise PluginUnavailableError(message) from error
@@ -96,7 +94,7 @@ def _device(plugin: Plugin, ort: Any, gpu: int, environ: Mapping[str, str]) -> A
     module = require_module(plugin, ort, environ)
     # A second registration of a name is an error, also when another library of this process made the first.
     try:
-        register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)
+        eps.register_plugin_library(ort, plugin, environ=environ, reuse_existing=True)
     except Exception as error:
         message = f"{plugin.name} failed to register {module}: {error}"
         raise PluginUnavailableError(message) from error
@@ -108,7 +106,7 @@ def _device(plugin: Plugin, ort: Any, gpu: int, environ: Mapping[str, str]) -> A
     if not 0 <= gpu < len(offered):
         message = f"{plugin.name} offers {len(offered)} device(s) on this machine, so it has no device {gpu}"
         raise PluginUnavailableError(message)
-    device = select_plugin_device(
+    device = eps.select_plugin_device(
         ort, gpu, plugin, environ=environ, reuse_existing=True
     )
     if device is None:
