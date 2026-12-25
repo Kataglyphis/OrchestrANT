@@ -93,9 +93,7 @@ jobs:
           grep -Fxq '# PYTHON_APP_GPU_PACKAGE_API=1' "$hub/python-app-package.sh" || { echo '::error::pinned hub lacks the GPU package API'; exit 1; }
           grep -Fxq '# PYTHON_APP_GPU_FINISHED_BINARY_API=1' "$hub/python-app-package.sh" && test -f "$hub/verify-python-gpu-package.py" && test -f "$hub/python-app-deb-depends.py" || { echo '::error::pinned hub lacks finished GPU package verification'; exit 1; }
           grep -Fxq '# PYTHON_GPU_INVOCATION_SCOPE_API=1' third_party/ANTfrastructure/.github/workflows/python-ci-linux.yml || { echo '::error::pinned hub lacks scoped Python GPU uploads'; exit 1; }
-          image="$(bash scripts/linux/ci-image-ref.sh --linux)"
-          repository="${image%:*}"
-          [[ -n "$repository" && "$repository" != "$image" ]] || { echo 'Invalid registry image reference' >&2; exit 1; }
+          repository="$(bash scripts/linux/ci-image-ref.sh --repository)"
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
 
   inventory:

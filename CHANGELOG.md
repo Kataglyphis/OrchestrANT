@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The CPU count, the card choice and the Ruff settings come from the hub
+
+- `orchestrant/cpus.py` and `orchestrant/smoke/directml.py` use the hub's `usable_cpus` and `dxgi_adapters`, which
+  `setup.py` copies into the wheel. The hub's own suites test both rules, so the doubled tests are gone here.
+- A `cpu.max` text that is no number sets no limit. It ended the detector and the describe engine with an error before.
+- `pyproject.toml` extends the hub's `ruff-base.toml` and keeps only what is this repository's own. No rule changes.
+- The flags of the lint gates stand once, in the `[lint-gates]` table of `quality-report.toml`.
+- The licence jobs of the Windows workflows install the Python that `versions.env` pins. Both GPU workflows get the
+  image's name from `ci-image-ref.sh --repository`.
+- `.github/readme-badges.json` drops six labels that are the hub's defaults.
+
 ### 2026-12-25 — The arm64 test stage carries the hub's notice helpers
 
 - `Stage-Arm64Tests.ps1` copies the hub's `third_party_notices_core.py`. The notice script imports it since 22 December,

@@ -135,7 +135,7 @@ Console scripts: `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`, `orch
 
 ## 6. Docs owned by this repo
 
-`run-lint-gates.sh --agents-drift` holds this file to the tree: fix a finding by naming the thing.
+`run-lint-gates.sh` holds this file to the tree: fix a finding by naming the thing.
 Update the docs in the same PR as the behaviour. The site is <https://orchestr-ant-ion.jonasheinle.de/>.
 
 | Page | Topic |

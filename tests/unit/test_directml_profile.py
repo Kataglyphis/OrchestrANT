@@ -101,12 +101,3 @@ def test_profile_requires_directml_operator(
             directml.main()
     for providers in sessions:
         assert providers[0] == ("DmlExecutionProvider", {"device_id": 2})
-
-
-def test_adapter_selection_respects_vendor_and_excludes_software() -> None:
-    """Only the specified physical vendor can satisfy the proof."""
-    assert directml.matches_adapter(0x1002, 0, "amd")
-    assert not directml.matches_adapter(0x10DE, 0, "amd")
-    assert directml.matches_adapter(0x10DE, 0, "nvidia")
-    assert not directml.matches_adapter(0x10DE, 2, "nvidia")
-    assert not directml.matches_adapter(0x8086, 0, None)

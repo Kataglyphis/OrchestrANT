@@ -1,5 +1,3 @@
-# Must keep saying what scripts/linux/run-lint-gates.sh says: both pass --ratchets to one aggregator.
-
 name: Lint gates
 
 on:
@@ -19,8 +17,4 @@ jobs:
   lint-gates:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/lint-gates.yml@develop
     with:
-      ratchets: true
-      agents-drift: true
       script-suites: true
-      # Measured clean of tag-pinned actions, so the sha-pin convention is enforced here.
-      workflow-conventions: sha-pin

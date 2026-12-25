@@ -45,8 +45,7 @@ def valid_workflow(text: str) -> bool:
         "^def matches(",
         "third_party/ANTfrastructure/linux/scripts/verify_package_binary.py",
         "third_party/ANTfrastructure/windows/scripts/diagnostics/Test-NvidiaOpenCvRuntime.ps1",
-        'image="$(bash third_party/ANTfrastructure/linux/scripts/ci-image-ref.sh --windows)"',
-        'prefix="${image%:*}"',
+        'prefix="$(bash third_party/ANTfrastructure/linux/scripts/ci-image-ref.sh --repository)"',
         "group: orchestrant-windows-candidate-${{ github.ref }}-${{ github.workflow }}-${{ matrix.vendor }}${{ needs.image-prefix.outputs.suffix }}",
         "group: orchestrant-windows-profile-${{ github.ref }}-${{ github.workflow }}-${{ matrix.vendor }}${{ needs.image-prefix.outputs.suffix }}",
         "needs: [image-prefix, inventory-export-test]",
@@ -127,7 +126,7 @@ class WorkflowTest(unittest.TestCase):
             ),
             ("^def read_lock(", "missing-read-lock"),
             ("^def matches(", "missing-matches"),
-            ('prefix="${image%:*}"', 'prefix="other"'),
+            ("ci-image-ref.sh --repository", "ci-image-ref.sh --windows"),
             ("'inventory-only' || 'candidate'", "'candidate' || 'candidate'"),
         ):
             with self.subTest(old=old):

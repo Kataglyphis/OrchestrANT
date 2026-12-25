@@ -2,144 +2,25 @@
 
 from __future__ import annotations
 
-import ctypes
 import json
 import sys
 import tempfile
-from ctypes import wintypes
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from orchestrant.hub import hub_module
 from orchestrant.smoke.ort_profile import operator_counts
 
 
-LOAD_LIBRARY_SEARCH_SYSTEM32 = 0x00000800
-
-
 if TYPE_CHECKING:
-    from _ctypes import _CData
-    from collections.abc import Callable
-
-
-class Guid(ctypes.Structure):
-    """Windows GUID for the DXGI factory interface."""
-
-    _fields_ = [
-        ("data1", wintypes.DWORD),
-        ("data2", wintypes.WORD),
-        ("data3", wintypes.WORD),
-        ("data4", ctypes.c_ubyte * 8),
-    ]
-
-
-class Luid(ctypes.Structure):
-    """Windows adapter identifier."""
-
-    _fields_ = [("low", wintypes.DWORD), ("high", wintypes.LONG)]
-
-
-class AdapterDescription(ctypes.Structure):
-    """The DXGI adapter identity and software flag."""
-
-    _fields_ = [
-        ("description", wintypes.WCHAR * 128),
-        ("vendor", wintypes.UINT),
-        ("device", wintypes.UINT),
-        ("subsystem", wintypes.UINT),
-        ("revision", wintypes.UINT),
-        ("vram", ctypes.c_size_t),
-        ("system_memory", ctypes.c_size_t),
-        ("shared_memory", ctypes.c_size_t),
-        ("luid", Luid),
-        ("flags", wintypes.UINT),
-    ]
-
-
-def _method(
-    obj: ctypes.c_void_p, index: int, restype: type[_CData], *types: type[_CData]
-) -> Callable[..., int]:
-    table = ctypes.cast(obj, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
-    return ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, *types)(table[index])  # ty: ignore[unresolved-attribute]
-
-
-def matches_adapter(vendor_id: int, flags: int, vendor: str | None) -> bool:
-    """Match a physical adapter against the requested GPU vendor."""
-    expected = {"amd": 0x1002, "nvidia": 0x10DE}
-    return (
-        not flags & 2
-        and vendor_id in expected.values()
-        and (vendor is None or vendor_id == expected[vendor])
-    )
-
-
-def preferred_adapter(candidates: list[tuple[int, str, int]]) -> tuple[int, str]:
-    """Prefer dedicated memory, with the lowest DXGI index as a stable tie-breaker."""
-    index, description, _vram = max(candidates, key=lambda item: (item[2], -item[0]))
-    return index, description
-
-
-def _matching_adapters(
-    factory: ctypes.c_void_p, vendor: str | None
-) -> list[tuple[int, str, int]]:
-    enum = _method(
-        factory, 12, ctypes.c_long, wintypes.UINT, ctypes.POINTER(ctypes.c_void_p)
-    )
-    matches: list[tuple[int, str, int]] = []
-    for index in range(33):
-        adapter = ctypes.c_void_p()
-        status = enum(factory, index, ctypes.byref(adapter))
-        if status:
-            if status & 0xFFFFFFFF == 0x887A0002:
-                break
-            msg = f"EnumAdapters1 failed: {status & 0xFFFFFFFF:#010x}"
-            raise OSError(msg)
-        if not adapter.value:
-            msg = "EnumAdapters1 returned no adapter"
-            raise RuntimeError(msg)
-        try:
-            if index == 32:
-                msg = "DXGI reported more than 32 adapters"
-                raise RuntimeError(msg)
-            desc = AdapterDescription()
-            status = _method(
-                adapter, 10, ctypes.c_long, ctypes.POINTER(AdapterDescription)
-            )(adapter, ctypes.byref(desc))
-            if status:
-                msg = f"GetDesc1 failed: {status:#x}"
-                raise OSError(msg)
-            if matches_adapter(desc.vendor, desc.flags, vendor):
-                matches.append((index, desc.description, int(desc.vram)))
-        finally:
-            _method(adapter, 2, wintypes.ULONG)(adapter)
-    return matches
+    import dxgi_adapters
+else:
+    dxgi_adapters = hub_module("dxgi_adapters")
 
 
 def physical_adapter(vendor: str | None = None) -> tuple[int, str]:
-    """Prefer the matching physical adapter with the most dedicated video memory."""
-    iid = Guid(
-        0x770AAE78,
-        0xF26F,
-        0x4DBA,
-        (ctypes.c_ubyte * 8)(0xA8, 0x29, 0x25, 0x3C, 0x83, 0xD1, 0xB3, 0x87),
-    )
-    factory = ctypes.c_void_p()
-    status = ctypes.WinDLL(  # ty: ignore[unresolved-attribute]
-        "dxgi.dll", winmode=LOAD_LIBRARY_SEARCH_SYSTEM32
-    ).CreateDXGIFactory1(ctypes.byref(iid), ctypes.byref(factory))
-    if status:
-        msg = f"CreateDXGIFactory1 failed: {status:#x}"
-        raise OSError(msg)
-    if not factory.value:
-        msg = "CreateDXGIFactory1 returned no factory"
-        raise RuntimeError(msg)
-    try:
-        matches = _matching_adapters(factory, vendor)
-        if matches:
-            return preferred_adapter(matches)
-    finally:
-        _method(factory, 2, wintypes.ULONG)(factory)
-    msg = f"No matching physical {vendor or 'AMD or NVIDIA'} DXGI adapter was found"
-    raise RuntimeError(msg)
+    """Index and name of the vendor's biggest card, or of the biggest one a package is built for."""
+    return dxgi_adapters.physical_adapter((vendor,) if vendor else ("amd", "nvidia"))
 
 
 def _profile_session(model: str, index: int, device: str) -> dict[str, int]:

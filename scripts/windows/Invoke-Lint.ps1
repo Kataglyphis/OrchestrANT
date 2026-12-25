@@ -20,8 +20,7 @@
     by .github/workflows/windows-x64.yml with `lint-path: scripts/windows`)
     calls the same hub gate with the same -Path and the same -FailOnAnalyzer.
     The lane cannot call this file - consumers keep their wrapper at different
-    paths - so the two must be kept saying the same thing, exactly as
-    run-lint-gates.sh and lint-gates.yml are.
+    paths - so the two must be kept saying the same thing.
 
     -Path is not optional. Omitted, the hub script lints the HUB's own trees
     (windows/ and shared/windows/) out of this repo's checkout and reports green

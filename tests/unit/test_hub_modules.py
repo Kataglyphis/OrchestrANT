@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from orchestrant import hub
+from orchestrant import cpus, hub
 from orchestrant.smoke import ort_profile
 
 
@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.source_tree
-@pytest.mark.parametrize("name", ["ort_plugin_eps", "verify_ort_profile"])
+@pytest.mark.parametrize(
+    "name", ["dxgi_adapters", "ort_plugin_eps", "usable_cpus", "verify_ort_profile"]
+)
 def test_a_checkout_reads_the_hub_file_itself(name: str) -> None:
     """A checkout never runs a stale copy from orchestrant/_hub, and registers what it runs as an import does."""
     module = hub.hub_module(name)
@@ -41,6 +43,12 @@ def test_setup_copies_every_hub_module_the_package_loads() -> None:
         )
     }
     assert [sorted(loaded)] == [sorted(names) for names in copied]
+
+
+def test_the_thread_rules_count_by_the_hubs_rule() -> None:
+    """orchestrant.cpus holds the hub's own count, and on this host it gives at least one CPU."""
+    assert cpus.usable_cpus is hub.hub_module("usable_cpus").usable_cpus
+    assert cpus.usable_cpus() >= 1
 
 
 def test_the_bundle_counts_by_the_hubs_rule() -> None:
