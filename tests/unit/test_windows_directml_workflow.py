@@ -1,6 +1,7 @@
 """Check scoped Windows GPU candidates, their images and inventory isolation."""
 
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -73,6 +74,16 @@ def valid_workflow(text: str) -> bool:
 
 class WorkflowTest(unittest.TestCase):
     """Check Windows vendor routing without running an application build."""
+
+    def test_both_windows_x64_builds_take_the_wheel_from_the_checkout(self) -> None:
+        """The sdist carries neither native/ nor OxidANT, so a wheel from it has no Rust engine."""
+        windows = ROOT / "scripts/windows"
+        settings = (windows / "python-ci.psd1").read_text(encoding="utf-8")
+        assert re.search(
+            r"(?m)^\s*BinaryWheelSource\s*=\s*'checkout'\s*$", settings
+        )
+        directml = (windows / "Build-DirectML.ps1").read_text(encoding="utf-8")
+        assert "-BinaryWheelSource $settings.BinaryWheelSource\n" in directml
 
     def test_registry_rows_and_unsupported_targets(self) -> None:
         """Only the two registry's x64 GPU images may be selected."""

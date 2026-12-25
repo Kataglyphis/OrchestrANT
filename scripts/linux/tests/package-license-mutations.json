@@ -1806,5 +1806,45 @@
     "replace": "if [[ -f \"$(echo \"${KATAGLYPHIS_REPO_ROOT}\"/dist/packages/*.AppImage)\" ]]; then",
     "test": "bash scripts/linux/tests/test-ci-packaging.sh",
     "why": "a package format that was not built must fail the gate, not switch it off"
+  },
+  {
+    "id": "yolo.package-without-engine-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "    if fault := package_fault(engine_fallback):\n",
+    "replace": "    if (fault := package_fault(engine_fallback)) and False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "A package that lost the Rust module fails its self-test instead of running the slower Python engine."
+  },
+  {
+    "id": "yolo.checkout-needs-engine",
+    "target": "orchestrant/engines.py",
+    "find": "        or packaged_data_dir() is None\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "A checkout without the module keeps running Python's engine."
+  },
+  {
+    "id": "yolo.arm64-package-needs-engine",
+    "target": "orchestrant/engines.py",
+    "find": "        or sysconfig.get_platform() == \"win-arm64\"\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The arm64 cross lane builds no module by design, so its package's self-test stays green."
+  },
+  {
+    "id": "yolo.engine-fallback-silent",
+    "target": "orchestrant/yolo/startup.py",
+    "find": "        logger.warning(\"Engine: {}\", fallback)\n",
+    "replace": "        pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "The start log says why Python's engine runs."
+  },
+  {
+    "id": "yolo.windows-wheel-from-sdist",
+    "target": "scripts/windows/python-ci.psd1",
+    "find": "    BinaryWheelSource  = 'checkout'\n",
+    "replace": "    BinaryWheelSource  = 'sdist'\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_directml_workflow.py",
+    "why": "The Windows x64 wheels are built where native/ and OxidANT are."
   }
 ]

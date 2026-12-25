@@ -10,6 +10,13 @@ CI starts every MSI, MSIX, zip, deb, AppImage and tar.gz with `yolo-monitor --se
 `self_test` in `packaging/app.json`. ONNX Runtime prints a notice with braces before the report, so
 the report must stay last, between a bare `{` line and a bare `}` line.
 
+A package whose wheel lacks `orchestrant._oxidant` fails that self-test (`package_fault` in
+`orchestrant/engines.py`). `setup.py` leaves the module out without an error where it finds no
+OxidANT or no cargo, and `--engine auto` would then run the slower Python engine. A checkout and a
+plain venv are not packages and keep running Python's engine. The Windows arm64 package is the one
+exception, because its cross lane builds no module. `test_thread_safety.py` asks the same of the
+free-threaded Windows x64 wheel, which no package holds.
+
 The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
 riscv64 git `opencv-python` (4.13) on win32.
 

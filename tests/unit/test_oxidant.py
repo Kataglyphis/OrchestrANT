@@ -6,7 +6,9 @@ import json
 import os
 import subprocess
 import sys
+import sysconfig
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -20,7 +22,6 @@ from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 
 def test_the_wheels_versioned_core_library_is_the_one_named(
@@ -438,6 +439,36 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     assert engines.resolve_engine("auto") == ("python", engines.NO_BRIDGE)
     assert engines.resolve_engine("oxidant") == ("oxidant", None)
     assert engines.resolve_engine("python") == ("python", None)
+
+
+@pytest.mark.parametrize(
+    ("layout", "platform", "fallback", "faulty"),
+    [
+        ("package", "win-amd64", engines.NO_BRIDGE, True),
+        ("package", "linux-x86_64", engines.NO_BRIDGE, True),
+        ("package", "win-arm64", engines.NO_BRIDGE, False),
+        ("package", "win-amd64", None, False),
+        ("checkout", "win-amd64", engines.NO_BRIDGE, False),
+    ],
+    ids=["windows_x64", "linux", "windows_arm64", "with_the_module", "checkout"],
+)
+def test_only_a_package_must_carry_the_module(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    layout: str,
+    platform: str,
+    fallback: str | None,
+    faulty: bool,  # noqa: FBT001
+) -> None:
+    """A checkout runs Python's engine as before; only the arm64 cross package is built without the module."""
+    data_dir = json.loads(
+        (Path(__file__).parents[2] / "packaging/app.json").read_text(encoding="utf-8")
+    )["data_dir"]
+    if layout == "package":
+        (tmp_path / data_dir).mkdir(parents=True)
+    monkeypatch.setattr(sys, "prefix", str(tmp_path / "runtime"))
+    monkeypatch.setattr(sysconfig, "get_platform", lambda: platform)
+    assert (engines.package_fault(fallback) is not None) is faulty
 
 
 @pytest.mark.parametrize(

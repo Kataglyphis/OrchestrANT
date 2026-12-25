@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
+from orchestrant.engines import package_fault
 from orchestrant.genai.engine import GenaiError
 from orchestrant.paths import default_log_dir, missing_model_message, model_search_paths
 from orchestrant.yolo import plugin_ep
@@ -90,6 +91,10 @@ def engine_report(detector: Detector | RustDetector) -> dict[str, Any]:
 
 def run_self_test(args: argparse.Namespace) -> int:
     """One inference on a blank frame, printed as JSON: the install check CI runs with no camera or display."""
+    engine_fallback = getattr(args, "engine_fallback", None)
+    if fault := package_fault(engine_fallback):
+        sys.stdout.write(json.dumps({"ok": False, "error": fault}) + "\n")
+        return 1
     model = Path(args.model)
     if not model.is_file():
         searched = ", ".join(str(path) for path in model_search_paths())
@@ -125,11 +130,7 @@ def run_self_test(args: argparse.Namespace) -> int:
         "opencv": cv2.__version__,
         **engine_report(detector),
         # Why --engine auto ran Python here: the package gates see a build without the bridge by name.
-        **(
-            {"engine_fallback": fallback}
-            if (fallback := getattr(args, "engine_fallback", None))
-            else {}
-        ),
+        **({"engine_fallback": engine_fallback} if engine_fallback else {}),
         "model": str(model.resolve()),
         "input_size": list(detector.input_size),
         "outputs": [list(output.shape) for output in found.outputs],

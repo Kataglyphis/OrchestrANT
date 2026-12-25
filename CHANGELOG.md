@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — The Windows x64 packages carry the Rust engine
+
+- The Windows x64 wheels, also the DirectML ones, are built from the checkout. They came from the sdist, which has neither
+  `native/` nor OxidANT, so every Windows x64 package ran the slower Python engine and nothing failed.
+- A package without `orchestrant._oxidant`, or with one that does not load, now fails `yolo-monitor --self-test`. A
+  checkout still runs Python's engine, and so does the Windows arm64 package, whose cross lane builds no module.
+- The monitor's start log says why Python's engine runs. Before, only the self-test did.
+
 ### 2026-12-25 — The benchmark's load comes from the hub
 
 - `quality-report.sh --perf-host` takes the prompt, the reply's length and the run counts from ANTfrastructure's

@@ -15,6 +15,7 @@ import pytest
 pytest.importorskip("cv2", reason="OpenCV has no free-threaded wheel")
 pytest.importorskip("onnxruntime", reason="the chain ONNX Runtime is GIL-only")
 
+from orchestrant import oxidant
 from orchestrant.yolo import monitor, self_test, startup
 from orchestrant.yolo.core import detector
 
@@ -171,6 +172,50 @@ def test_an_unknown_output_layout_stops_the_start_and_names_the_value(
         monitor.build_context(_args(), deque())
     assert "'yolo_v99'" in str(err.value.__cause__)
     assert _started[-1].shut_down == 1
+
+
+def test_the_self_test_fails_a_package_without_the_rust_engine(
+    wired: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The package check goes red when its wheel lost the module, before it runs Python's engine."""
+    wired.setattr(self_test, "package_fault", lambda fallback: f"fault: {fallback}")
+    args = _args()
+    args.engine_fallback = "no module"
+    assert monitor.run_self_test(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report == {"ok": False, "error": "fault: no module"}
+
+
+def test_the_self_test_fails_when_the_rust_engine_does_not_load(
+    wired: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A module that is there and broken is an error with its cause, never a run on Python's engine."""
+
+    def broken(_name: str) -> None:
+        message = "DLL load failed while importing _oxidant"
+        raise ImportError(message)
+
+    wired.setattr(oxidant, "available", lambda: True)
+    wired.setattr(oxidant.importlib, "import_module", broken)
+    args = argparse.Namespace(model=__file__, device="cpu", engine="oxidant", gpu=0)
+    assert monitor.run_self_test(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] is False
+    assert "DLL load failed" in report["error"]
+
+
+@pytest.mark.parametrize("fallback", [None, "no module"])
+def test_the_start_log_says_why_python_runs(
+    wired: pytest.MonkeyPatch, fallback: str | None
+) -> None:
+    """A monitor that fell back to Python's engine names the reason once, and only then."""
+    warned: list[tuple[object, ...]] = []
+    wired.setattr(startup.logger, "warning", lambda *said: warned.append(said))
+    args = _args()
+    args.engine_fallback = fallback
+    monitor.build_context(args, deque())
+    said = [line for line in warned if line[0] == "Engine: {}"]
+    assert said == ([("Engine: {}", fallback)] if fallback else [])
 
 
 def test_the_self_test_fails_on_an_unknown_output_layout_and_names_the_value(

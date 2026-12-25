@@ -7,11 +7,11 @@ $module = New-FixtureDirectory -RelativePath 'bundle[fixture]/runtime/onnxruntim
 $model = Join-Path $bundle 'model.onnx'
 [IO.File]::WriteAllText($model, 'model')
 $checker = Join-Path $repo 'scripts/windows/Test-DirectMLCpuReport.ps1'
-function Write-Fixture([object[]]$Providers = @('CPUExecutionProvider'), [string]$RuntimePath = $module, [string]$ModelPath = $model, [bool]$Ok = $true) {
+function Write-Fixture([object[]]$Providers = @('cpu'), [string]$RuntimePath = $module, [string]$ModelPath = $model, [bool]$Ok = $true) {
     @{ self_test = @{ ok = $Ok; providers = $Providers; onnxruntime_module = $RuntimePath; model = $ModelPath } } |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $bundle 'bundle.json') -Encoding utf8
 }
-Invoke-TestSuite -ExpectedCount 5 -Body {
+Invoke-TestSuite -ExpectedCount 6 -Body {
     Describe 'DirectML bundle CPU inference report' {
         It 'accepts CPU-only inference using the bundled runtime and model' {
             Write-Fixture
@@ -22,10 +22,14 @@ Invoke-TestSuite -ExpectedCount 5 -Body {
             Assert-Throws { & $checker -Bundle $bundle }
         }
         It 'rejects GPU and mixed provider lists' {
-            foreach ($providers in @(@('DmlExecutionProvider'), @('CPUExecutionProvider', 'DmlExecutionProvider'))) {
+            foreach ($providers in @(@('directml'), @('cpu', 'directml'))) {
                 Write-Fixture -Providers $providers
                 Assert-Throws { & $checker -Bundle $bundle }
             }
+        }
+        It 'rejects a bundle that ran the Python engine' {
+            Write-Fixture -Providers @('CPUExecutionProvider')
+            Assert-Throws { & $checker -Bundle $bundle } -MessagePattern 'Rust engine on the CPU alone, not CPUExecutionProvider'
         }
         It 'rejects missing runtime and model paths' {
             Write-Fixture -RuntimePath ''

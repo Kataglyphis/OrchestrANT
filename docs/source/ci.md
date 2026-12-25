@@ -150,6 +150,11 @@ There are no local PowerShell modules and no local x64 build script. `python-ci-
 It calls `Initialize-PythonAppDirectory -Empty` before staging, so stale output and allocation errors cannot
 hide in the test artifact.
 
+The Windows x64 wheels are built from the checkout, not from the sdist: `BinaryWheelSource` in
+`python-ci.psd1`, which `Build-DirectML.ps1` reads too. The sdist carries neither `native/` nor OxidANT, so a
+wheel built from it has no Rust engine. What the setting does is the hub's
+[What a binary wheel is built from](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-ci.md#what-a-binary-wheel-is-built-from).
+
 The requested Windows x64 lane runs the hub's shared stage-directory Pester fixture. Its last job
 [installs the MSI and the MSIX](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/windows-installed-package-check.md)
 on a runner without the image and runs the self-test from each. Both Windows build lanes check out direct

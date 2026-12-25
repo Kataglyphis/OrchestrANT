@@ -28,6 +28,7 @@ import numpy as np
 import pytest
 
 import orchestrant
+from orchestrant import engines
 from orchestrant.benchmark import gateway, openai_api
 from orchestrant.monitoring import gpu as gpu_module
 from orchestrant.pipeline.capture.gstreamer import GStreamerSubprocessCapture
@@ -87,6 +88,16 @@ def test_the_modules_under_test_are_compiled_when_required() -> None:
     suffixes = tuple(importlib.machinery.EXTENSION_SUFFIXES)
     sources = [m.__name__ for m in UNDER_TEST if not str(m.__file__).endswith(suffixes)]
     assert not sources, f"imported from source, not the compiled wheel: {sources}"
+
+
+@pytest.mark.skipif(
+    os.environ.get("ORCHESTRANT_REQUIRE_COMPILED") != "1"
+    or sysconfig.get_platform() != "win-amd64",
+    reason="only the Windows x64 wheel run: its driver names the checkout as the wheel's source",
+)
+def test_the_windows_x64_wheel_carries_the_rust_engine() -> None:
+    """setup.py leaves the module out without a word when the build cannot see OxidANT."""
+    assert engines.bridge_built(), "this wheel was built without orchestrant._oxidant"
 
 
 def test_every_gateway_reply_is_counted(monkeypatch: pytest.MonkeyPatch) -> None:
