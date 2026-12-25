@@ -16,6 +16,10 @@ wheel_build = runpy.run_path(
     str(Path(__file__).parent / "build_support/kataglyphis_wheel.py")
 )
 
+oxidant_wheel = runpy.run_path(
+    str(Path(__file__).parent / "build_support/oxidant_wheel.py")
+)
+
 LOGGER = logging.getLogger(__name__)
 
 CYTHONIZE = wheel_build["cythonize_requested"]()
@@ -46,7 +50,7 @@ wheel_build["use_clang"]()
 
 
 class CleanBuildPy(build_py):
-    """Remove stale build outputs before copying package files."""
+    """Remove stale build outputs before copying package files, and libraries the wheel may not hold after it."""
 
     def run(self) -> None:
         """Ensure build/lib does not leak files from earlier builds."""
@@ -54,6 +58,7 @@ class CleanBuildPy(build_py):
         if build_lib.exists():
             shutil.rmtree(build_lib)
         super().run()
+        oxidant_wheel["prune_native"](build_lib, pure=not (CYTHONIZE or OXIDANT))
 
 
 dist_name = "OrchestrANT"

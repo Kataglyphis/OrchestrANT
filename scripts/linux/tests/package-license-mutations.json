@@ -1846,5 +1846,29 @@
     "replace": "    BinaryWheelSource  = 'sdist'\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_directml_workflow.py",
     "why": "The Windows x64 wheels are built where native/ and OxidANT are."
+  },
+  {
+    "id": "wheel.pure-keeps-library",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "            pure or not loads_here(path.name, suffix)\n",
+    "replace": "            not loads_here(path.name, suffix)\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A py3-none-any wheel holds no compiled library."
+  },
+  {
+    "id": "wheel.foreign-abi-kept",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "named.group(1) == wanted.group(1)",
+    "replace": "named.group(1)[:3] == wanted.group(1)[:3]",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A cp315t wheel holds no library that only cp315 loads."
+  },
+  {
+    "id": "wheel.prune-not-called",
+    "target": "setup.py",
+    "find": "        oxidant_wheel[\"prune_native\"](build_lib, pure=not (CYTHONIZE or OXIDANT))\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "setup.py applies the rule to every wheel it builds."
   }
 ]

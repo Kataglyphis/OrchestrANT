@@ -110,9 +110,9 @@
     collects such texts. Done when every package ships them and its licence check fails without them.
   - The Windows x64 packages carry the module once the hub pin has `BinaryWheelSource`. A green `windows-x64.yml` whose
     self-tests say `"engine": "oxidant"` proves it.
-  - Linux carries the module because the test sync leaves it in the tree. So the pure wheel holds an x86_64 library and
-    the x64 cp315t wheel holds the cp315 one, which it cannot load. Done when the Linux lane builds its binary wheels
-    from the checkout and the sdist leaves the library out.
+  - Linux carries the module because the test sync leaves it in the tree. A cp315t wheel has none where no test leg
+    built that one, as on x64. Done when the Linux lane builds its binary wheels from the checkout, which needs the
+    twin of `BinaryWheelSource` in the hub's `ci_packaging.sh`, and the sdist leaves the library out.
   - The GPU devices (`cuda`, `migraphx`, `directml`) have run on no card through the Rust engine; `xnnpack` and
     `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
   - Android: detection on tract in a Flet APK waits on hub CON321.

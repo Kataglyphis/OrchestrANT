@@ -17,6 +17,10 @@ plain venv are not packages and keep running Python's engine. The Windows arm64 
 exception, because its cross lane builds no module. `test_thread_safety.py` asks the same of the
 free-threaded Windows x64 wheel, which no package holds.
 
+A test sync leaves its compiled module in the tree, and the sdist takes it along. `setup.py` drops
+from each wheel the libraries its tag does not name (`build_support/oxidant_wheel.py`): all of them from
+`py3-none-any`, and those of another ABI from a binary wheel.
+
 The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
 riscv64 git `opencv-python` (4.13) on win32.
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — A wheel holds only libraries that its tag names
+
+- The `py3-none-any` wheel held the x86_64 `orchestrant._oxidant` of the Linux test run, and the x64 cp315t wheel held the
+  cp315 one, which it cannot load. `setup.py` now drops both. The cp315 wheel and the packages keep theirs.
+- The free-threaded Linux x64 wheel therefore has no Rust engine and says so. It ran Python's engine before, too.
+
 ### 2026-12-25 — The Windows x64 packages carry the Rust engine
 
 - The Windows x64 wheels, also the DirectML ones, are built from the checkout. They came from the sdist, which has neither
