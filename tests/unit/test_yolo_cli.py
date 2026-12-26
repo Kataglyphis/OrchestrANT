@@ -521,7 +521,7 @@ def test_the_copy_passes_without_a_usable_device() -> None:
 
 NO_KERNEL_ERROR = (
     "[ONNXRuntimeError] : 1 : FAIL : Non-zero status code returned while running Relu node. "
-    "Status Message: CUDA error cudaErrorNoKernelImageForDevice:no kernel image is available"
+    "Status Message: CUDA error: no kernel image is available for execution on the device"
 )
 
 
@@ -578,6 +578,21 @@ def test_auto_runs_on_the_cpu_on_a_card_without_a_kernel(
     session = providers_module.create_session("model.onnx", 0, "auto")
     assert session.get_providers() == ["CPUExecutionProvider"]
     assert asked == ["CPUExecutionProvider"]
+
+
+def test_the_errors_name_alone_also_means_no_kernel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The provider built into ONNX Runtime names the error; the plugin writes only CUDA's sentence."""
+
+    def fail(_providers: object) -> float:
+        message = "CUDA error cudaErrorNoKernelImageForDevice"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(cuda_probe, "run_one_kernel", fail)
+    monkeypatch.setattr(cuda_probe, "card_name", lambda _gpu: None)
+    with pytest.raises(RuntimeError, match="this NVIDIA GPU"):
+        cuda_probe.require_kernel(0)
 
 
 def test_only_a_missing_kernel_stops_cuda(monkeypatch: pytest.MonkeyPatch) -> None:

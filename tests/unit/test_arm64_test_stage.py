@@ -40,19 +40,17 @@ def test_every_read_contract_is_staged() -> None:
     assert not missing, f"Stage-Arm64Tests.ps1 does not stage {missing}"
 
 
-def test_the_hub_version_pins_are_staged() -> None:
-    """test_third_party_notices.py reads versions.env while pytest collects it."""
-    pins = "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
-    assert f'"{pins}"' in STAGE.read_text(encoding="utf-8")
-
-
-def test_the_hubs_notice_core_is_staged() -> None:
-    """scripts/third_party_notices.py imports it, and tests/unit/conftest.py loads that script for every unit test."""
-    core = "third_party/ANTfrastructure/linux/scripts/06-packaging/third_party_notices_core.py"
-    assert (ROOT / core).is_file() or not CONTRACTS.is_dir()
-    assert f'"{core}"' in STAGE.read_text(encoding="utf-8")
-
-
-def test_the_line_ending_rules_are_staged() -> None:
-    """test_third_party_notices.py reads .gitattributes for the licence texts it keeps byte for byte."""
-    assert '".gitattributes"' in STAGE.read_text(encoding="utf-8")
+@pytest.mark.parametrize(
+    "path",
+    [
+        "linux/scripts/06-packaging/third_party_notices_core.py",
+        "linux/scripts/06-packaging/third_party_notices_catalogue.py",
+        "linux/scripts/verify_native_licenses.py",
+        "shared/licenses/native-components.json",
+    ],
+)
+def test_the_hubs_notice_files_are_staged(path: str) -> None:
+    """tests/unit/conftest.py loads the notice script for every unit test, and that script needs these."""
+    staged = f"third_party/ANTfrastructure/{path}"
+    assert (ROOT / staged).is_file() or not CONTRACTS.is_dir()
+    assert f'"{staged}"' in STAGE.read_text(encoding="utf-8")

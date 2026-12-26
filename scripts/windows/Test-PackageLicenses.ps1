@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubRoot $HubRoot -HubModule 'WindowsScripts.Shared', 'WindowsSourceBuild.Common', 'WindowsMsiLicense.Common'
+. (Join-Path $PSScriptRoot 'Initialize-HubScript.ps1') -HubRoot $HubRoot -HubModule 'WindowsScripts.Shared', 'WindowsDataLock.Common', 'WindowsSourceBuild.Common', 'WindowsMsiLicense.Common'
 $fetcher = Join-Path $HubRoot 'linux/scripts/lib/fetch-data-lock.py'
 function Get-PackageArtifacts([string]$Directory, [string]$TargetArch) {
     $root = [Management.Automation.WildcardPattern]::Escape((Resolve-Path -LiteralPath $Directory).ProviderPath)
@@ -27,7 +27,7 @@ function Invoke-RepoPython([string]$Script, [string[]]$Arguments) {
 $work = New-TemporaryDirectory -Prefix 'orchestrant-package-license-'
 try {
     $lock = Join-Path $RepoRoot 'resources/models/models.lock'
-    $modelTexts = Get-LockedFile -Lock $lock -Pattern '\.(LICENSE|NOTICE)$'
+    $modelTexts = @(Get-DataLockFile -Lock $lock -Suffix '.onnx' -Companion '.LICENSE', '.NOTICE' | Select-Object -Skip 1)
     & python -I $fetcher --lock $lock --dest $work @($modelTexts | ForEach-Object { '--only'; $_ })
     if ($LASTEXITCODE -ne 0) { throw "Fetching locked model texts failed (exit $LASTEXITCODE)" }
     $artifacts = Get-PackageArtifacts -Directory $PackageDirectory -TargetArch $Arch
@@ -37,9 +37,13 @@ try {
         $texts["share/orchestrant/models/$name"] = Join-Path $work $name
     }
     $texts['THIRD-PARTY-NOTICES.txt'] = Join-Path $RepoRoot 'packaging/THIRD-PARTY-NOTICES.txt'
-    foreach ($directory in 'packaging/licenses', 'packaging/native-licenses') {
-        foreach ($supplied in @(Get-ChildItem -LiteralPath (Join-Path $RepoRoot $directory) -File)) {
-            $texts["licenses/$($supplied.Name)"] = $supplied.FullName
+    # The native libraries' texts come from the hub's catalogue, as the bundle builder takes them.
+    $native = Join-Path $work 'native-licenses'
+    & python -I (Join-Path $HubRoot 'linux/scripts/06-packaging/third_party_notices_catalogue.py') (Join-Path $RepoRoot 'packaging/third-party-native.toml') $native --platform windows --platform windows-python | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Copying the native licence texts failed (exit $LASTEXITCODE)" }
+    foreach ($directory in (Join-Path $RepoRoot 'packaging/licenses'), $native) {
+        foreach ($supplied in @(Get-ChildItem -LiteralPath $directory -File -Recurse)) {
+            $texts["licenses/$([IO.Path]::GetRelativePath($directory, $supplied.FullName).Replace('\', '/'))"] = $supplied.FullName
         }
     }
     Assert-PackageLicenses -Path $artifacts.zip -Text $texts -Prefix '*/'

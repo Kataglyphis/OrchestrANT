@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25 — No old compiled file reaches a wheel
+
+- A wheel built in a developer's checkout took any `.pyd` or `.so` that an earlier build had left there. `setup.py` now
+  leaves them all out, and the module comes from the build itself. Only a binary wheel from the sdist keeps the module it finds.
+- `yolo-monitor --self-test --engine python` fails too in a package without `orchestrant._oxidant`. Before, only
+  `--engine auto` noticed.
+
+### 2026-12-25 — The Rust module's lock follows OxidANT
+
+- `native/Cargo.lock` takes tract 0.23.11, windows 0.101 and jiff 1, which OxidANT's newest develop asks for.
+  The patched `tract-linalg` has a folder without a version there, so its next update needs no change here.
+
+### 2026-12-25 — A card without a CUDA kernel is named again
+
+- CUDA's plugin leaves the name `cudaErrorNoKernelImageForDevice` out of its error, and `yolo/cuda_probe.py` looked for
+  nothing else. So `auto` stayed on such a card instead of taking the CPU. The texts now come from the hub's
+  `ort_plugin_eps.lacks_cuda_kernel`.
+
+### 2026-12-25 — GPU packages ship with a receipt from the owner's machine
+
+- A release took every GPU package that started on a runner without a GPU. It now ships one only with two receipts for
+  its exact bytes: the clean runner's, and one from the owner's machine, where ANTfrastructure's `gpu_hand_run.py` runs
+  the package on the card ([how](docs/source/getting-started.md#check-a-candidate-on-your-gpu)).
+- That check also compares the detections in the photo of the two cats with the CPU's. Before, it counted the operators
+  on the GPU and nothing else.
+- `.github/gpu-packages.json` names the packages and their checks once, and `gpu-receipt.yml` files a receipt. The jobs
+  for self-hosted runners are gone, and with them the input `verify-gpu`: no such runner exists.
+- The clean Windows host now installs a candidate's MSI and MSIX too, and starts the monitor from each.
+- The Linux arm64 NVIDIA packages stay a candidate and leave the release, because there is no such device to check them.
+  A release no longer builds them.
+- The sources of the FFmpeg in the Windows GPU packages have an upload of their own, so the release still carries them.
+- The first job now runs the clean host's commands with stand-ins, and fails when one checks nothing. It also asks whether
+  the pinned ANTfrastructure has what we call; the list in `.github/gpu-packages.json` replaces our own checks.
+- The NVIDIA check starts OxidANT's engine with `--device cuda`, so OxidANT moves to its newest develop. The older one
+  could not use CUDA with the images since November.
+
+### 2026-12-25 — The packages name the source of their GNU and Mozilla code
+
+- The Linux packages list the libraries inside the wheels of opencv-python, numpy and Pillow, which no entry named: FFmpeg
+  8.1.1, Qt 5.15.19 and GCC's Fortran runtime among them. The Windows x64 package names the GCC runtime in numpy's OpenBLAS.
+- For code under a GNU or Mozilla license `THIRD-PARTY-NOTICES.txt` gives the source of exactly the shipped version,
+  tqdm's too. Generation and the package checks fail without it.
+
+### 2026-12-25 — The native libraries' licences come from the hub's catalogue
+
+- `packaging/third-party-native.toml` names 53 of its 54 native components by their `id` in the hub's license catalogue.
+  Name, licence, source and texts come from there, so `packaging/native-licenses/` and its provenance page are gone.
+- A package now carries the licence texts of every native library that its table lists for its system, in
+  `licenses/<id>/`. Before, 39 of the 54 rows only named a web address.
+- The notice names each part under another licence. PCRE2, libICE, libSM, libX11 and libXext have a settled licence.
+- The notice also lists the libraries that are linked into another one: dav1d, libvpl, x264 and x265 in FFmpeg, and those
+  in the Python that `uv` installs on Linux. For Berkeley DB, in its module `_dbm`, it says where the complete source is.
+- `python scripts/third_party_notices.py refresh` gives the notice the catalogue's present answers without any package,
+  and a test fails until that has run.
+
+### 2026-12-25 — The Windows checks read `models.lock` through the hub
+
+- `Test-DirectMLRuntime.ps1` and `Test-PackageLicenses.ps1` call ANTfrastructure's `Get-DataLockFile` instead of a reader of
+  this repository. The license check now stops when the lock pins the model without its `LICENSE` or its `NOTICE`. Before,
+  one of the two was enough.
+
+### 2026-12-25 — The packages carry the notices of the Rust crates
+
+- Every wheel and package with `orchestrant._oxidant` now has the original licence texts of its Rust crates in
+  `orchestrant/_oxidant_licenses`, about 190 crates and 2 MB. Before, no package named them.
+- A crate without a licence text fails the wheel's build. A package that lacks one of the texts fails its self-test and
+  the licence checks.
+- A build from source on macOS goes on without the texts and says so. No lane publishes a macOS wheel.
+
+### 2026-12-25 — A wheel holds only libraries that its tag names
+
+- The `py3-none-any` wheel held the x86_64 `orchestrant._oxidant` of the Linux test run, and the x64 cp315t wheel held the
+  cp315 one, which it cannot load. `setup.py` now drops both. The cp315 wheel and the packages keep theirs.
+- A released Linux cp315t wheel keeps its own Rust engine, because a release tests both Pythons first. The x64 one of a
+  push or pull request run has none, as that run tests only the pinned Python.
+
+### 2026-12-25 — The Windows x64 packages carry the Rust engine
+
+- The Windows x64 wheels, also the DirectML ones, are built from the checkout. They came from the sdist, which has neither
+  `native/` nor OxidANT, so every Windows x64 package ran the slower Python engine and nothing failed.
+- A package without `orchestrant._oxidant`, or with one that does not load, now fails `yolo-monitor --self-test`. A
+  checkout still runs Python's engine, and so does the Windows arm64 package, whose cross lane builds no module.
+- A package whose Rust engine cannot use ONNX Runtime and falls back to tract fails its self-test, too.
+- The monitor's start log says why Python's engine runs. Before, only the self-test did.
+
 ### 2026-12-25 — docutils and sqlparse leave their open advisories behind
 
 - The lock takes docutils 0.23.2, sqlparse 0.6.1, Sphinx 9.2.0 and myst-parser 5.2.1.

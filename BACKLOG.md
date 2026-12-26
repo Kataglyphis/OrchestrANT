@@ -36,10 +36,11 @@
   separately labelled, unverified ZIPs for this without exposing a candidate as an installer.
 
 - [ ] **The NVIDIA packages have not run on a GPU they support** (S, ★★★). The Linux and Windows packages are built and
-  passed on the CPU, and hosted runners have no GPU. Done on an RTX 30xx or newer when
-  `compare_detector_parity.py` passes against the CPU and the profile shows the provider; the hub's
-  `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  The owner runs this on a machine with an NVIDIA GPU. No release until this and the Linux AMD check are done.
+  passed on the CPU, and hosted runners have no GPU. Done when the hub's `gpu_hand_run.py` files the receipts of
+  `linux-nvidia-x64` and `windows-nvidia-x64`: the detections match the CPU's, and the profile shows the provider
+  (`docs/source/getting-started.md` § Check a candidate on your GPU). DirectML on an NVIDIA card is unproven too. The
+  owner runs this on a card that the images have kernels for; an RTX 2080 is one. A release waits for these receipts
+  and the two AMD ones.
 
 - [ ] **AMD's MIGraphX plugin has not run on a card** (S, ★★★). Hub CON231 step 2. Since hub `ffdbcf1c` the ROCm image
   has no in-tree MIGraphX provider, and `--device migraphx` registers AMD's module `libmigraphx-ep.so`
@@ -48,15 +49,15 @@
   missing, hub c9e6e8574; green on ea00cd3), but nothing has run inference with AMD's module: the build host is arm64
   without an AMD GPU and hosted runners have none. Under WSL
   on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so this takes native Linux: the owner runs it
-  under Ubuntu on that machine. Done when a package built from `:latest-rocm` passes `compare_detector_parity.py`
-  against the CPU and `orchestrant-smoke --ort-profile migraphx --verify-default` counts model operators on
-  `MIGraphX`; the hub's `docs/gpu-artifact-receipts.md` has the commands. What is most likely to stop the first run:
+  under Ubuntu on that machine, with the hub's `gpu_hand_run.py RUN_ID linux-amd-x64` on the packages of a new run. Done
+  when it files the receipt: the detections match the CPU's, and `orchestrant-smoke --ort-profile migraphx
+  --verify-default` counts model operators on `MIGraphX`. What is most likely to stop the first run:
   - Three things read in AMD's source and never observed: the session and the profile say `MIGraphX`, `device_id` is
     the only option needed, and the N-th device offered is HIP device N.
   - The hub's `shared/python/verify_ort_profile.py` expects `MIGraphX` for `--device migraphx` since hub 366b8259,
     and the pin here is past it; no trace from a card has been checked with it.
   - `packaging/THIRD-PARTY-NOTICES.txt` still lists `onnxruntime-migraphx==1.30.0` for `linux-x86_64-amd`; generate
-    it again from that round's packages. The tracked `onnxruntime-ep-amdgpu-*` texts come from the archives the hub
+    it again from that round's packages. The hub catalogue's `onnxruntime-ep-amdgpu` texts come from the archives the hub
     pins and were never compared with the image's `${ORT_AMDGPU_EP_ROOT}/licenses`; compare them once.
 
 - [ ] **CUDA still loads by provider name; check it on the hub's new NVIDIA image** (S, ★). Blocked on the hub
@@ -104,8 +105,13 @@
   - The cp315t legs have never loaded the module (it declares `gil_used = false`; no free-threaded build has run).
   - riscv64 (QEMU, D10) and the Windows arm64 cross wheel build no module and run Python; a native arm64 or
     riscv64 build of it is untried.
-  - `packaging/THIRD-PARTY-NOTICES.txt` must be regenerated from the next round's four packages: the wheel now
-    carries `_oxidant` and its Rust crates.
+  - No real release round has built packages with the notices of the Rust crates yet. Done when `check-package-licenses.sh`
+    and `Test-PackageLicenses.ps1` pass on one.
+  - The Windows x64 packages carry the module once the hub pin has `BinaryWheelSource`. A green `windows-x64.yml` whose
+    self-tests say `"engine": "oxidant"` and `"backend": "ort"` proves it.
+  - Linux carries the module because the test sync leaves it in the tree. A cp315t wheel has none where no test leg
+    built that one, as in an x64 push or pull request run; a release runs both legs. Done when the Linux lane builds its binary wheels from the checkout, which needs the
+    twin of `BinaryWheelSource` in the hub's `ci_packaging.sh`, and the sdist leaves the library out.
   - The GPU devices (`cuda`, `migraphx`, `directml`) have run on no card through the Rust engine; `xnnpack` and
     `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
   - Android: detection on tract in a Flet APK waits on hub CON321.

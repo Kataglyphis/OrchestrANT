@@ -12,8 +12,9 @@ $python = Find-UvPython -Request (Get-PinnedPythonVersion).MajorMinor
 & $python -I (Join-Path $hub 'linux/scripts/lib/fetch-data-lock.py') --lock (Join-Path $repo 'resources/models/models.lock')
 if ($LASTEXITCODE -ne 0) { throw "Fetching the pinned model failed: $LASTEXITCODE" }
 
+$settings = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'python-ci.psd1')
 $env:UV_SYNC_EXTRAS = 'app'
-& pwsh -NoProfile -File (Join-Path $hub 'windows/scripts/python/Invoke-CiPackaging.ps1') -RepoRoot $repo -TargetArch amd64 -FreeThreadedWheel off
+& pwsh -NoProfile -File (Join-Path $hub 'windows/scripts/python/Invoke-CiPackaging.ps1') -RepoRoot $repo -TargetArch amd64 -FreeThreadedWheel off -BinaryWheelSource $settings.BinaryWheelSource
 if ($LASTEXITCODE -ne 0) { throw "Building the project wheel failed: $LASTEXITCODE" }
 
 $output = Join-Path $repo $(if ($InventoryOnly) { 'dist/directml-inventory' } else { 'dist/directml' })

@@ -24,8 +24,12 @@ antfrastructure_source linux/scripts/lib/app-packaging-artifacts.sh
 # The hub helper fills these three through namerefs, so they exist before the call.
 deb='' tarball='' appimage=''
 app_packaging_linux_artifacts "$package_dir" deb tarball appimage
+# The native libraries' texts come from the hub's catalogue, as the bundle builder takes them.
+native="${tmp}/native-licenses"
+python3 -I "$(antfrastructure_path linux/scripts/06-packaging/third_party_notices_catalogue.py)" \
+  "${repo}/packaging/third-party-native.toml" "$native" --platform linux >/dev/null
 # Bundle-relative path and source of every text the packages must carry byte for byte.
-texts=("licenses=${repo}/packaging/licenses" "licenses=${repo}/packaging/native-licenses"
+texts=("licenses=${repo}/packaging/licenses" "licenses=${native}"
   "THIRD-PARTY-NOTICES.txt=${repo}/packaging/THIRD-PARTY-NOTICES.txt")
 for name in $model_texts; do
   texts+=("share/orchestrant/models/${name}=${tmp}/${name}")

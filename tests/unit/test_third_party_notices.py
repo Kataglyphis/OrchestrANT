@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import fnmatch
-import hashlib
 import json
 import re
 import zipfile
@@ -19,6 +17,8 @@ from .third_party_notices_fixtures import (
     _dist,
     _load,
     _members,
+    _notice,
+    _shipped,
     _tar,
     notices,
 )
@@ -28,19 +28,20 @@ icon = _load(ROOT / "scripts" / "check_launcher_icon.py")
 pe_fixture = _load(ROOT / "scripts" / "windows" / "tests" / "new_icon_pe.py")
 
 
-PLUGIN = f"{SITE}/onnxruntime/capi/libmigraphx-ep.so"
-HUB_PINS = dict(
-    line.split("=", 1)
-    for line in (
-        ROOT / "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
-    )
-    .read_text(encoding="utf-8")
-    .splitlines()
-    if re.match(r"CUD(A|NN)_VERSION=", line)
+native_check = _load(
+    ROOT / "third_party/ANTfrastructure/linux/scripts/verify_native_licenses.py"
 )
-CUDA = ".".join(HUB_PINS["CUDA_VERSION"].split(".")[:2])
-CUDNN = HUB_PINS["CUDNN_VERSION"]
-PLUGIN_TEXTS = "onnxruntime-ep-amdgpu-"
+
+NATIVE = ROOT / "packaging" / "third-party-native.toml"
+PLUGIN = f"{SITE}/onnxruntime/capi/libmigraphx-ep.so"
+# A row that takes everything but its file from the hub's catalogue.
+ZLIB_TOML = """
+[[component]]
+id = "zlib"
+platforms = ["linux"]
+files = ["runtime/lib/libz.so*"]
+notice = "Fixture words."
+"""
 
 
 def _zip(path: Path, members: dict[str, bytes]) -> Path:
@@ -48,26 +49,6 @@ def _zip(path: Path, members: dict[str, bytes]) -> Path:
         for name, data in members.items():
             archive.writestr(f"orchestrant-0.0.1-windows-x64/{name}", data)
     return path
-
-
-def _notice(tmp_path: Path, native_toml: Path, members: dict[str, bytes]) -> bytes:
-    built = _tar(tmp_path / "pre-linux-x86_64.tar.gz", members)
-    components, supplied = notices.load_components(native_toml)
-    return notices.generate(
-        [notices.read_package(built)], components, supplied
-    ).encode()
-
-
-def _shipped(
-    tmp_path: Path, native_toml: Path, members: dict[str, bytes] | None = None
-) -> Path:
-    """A tar.gz package whose root carries the notice generated from its own contents."""
-    members = members if members is not None else _members()
-    notice = _notice(tmp_path, native_toml, members)
-    return _tar(
-        tmp_path / "orchestrant-0.0.1-linux-x86_64.tar.gz",
-        {**members, notices.NOTICE_NAME: notice},
-    )
 
 
 def _problems(path: Path) -> list[str]:
@@ -90,34 +71,16 @@ def test_generated_notice_lists_every_component_and_text(
     assert "Unused" not in text
 
 
-def test_windows_nvidia_texts_follow_the_hub_cuda_pins() -> None:
-    """The NVIDIA rows, shipped texts and verifier follow the hub pins, never a literal version."""
-    texts = {
-        f"packaging/native-licenses/nvidia-cuda-{CUDA}-LICENSE.txt",
-        f"packaging/native-licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt",
-    }
-    shipped = {
-        entry["from"]
-        for entry in json.loads(
-            (ROOT / "packaging/app.json").read_text(encoding="utf-8")
-        )["data"]
-        if "/nvidia-" in entry.get("from", "")
-    }
-    assert shipped == texts
-    assert all((ROOT / text).is_file() for text in texts)
-    binary = [
-        line.split()[0]
-        for line in (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
-        if line.endswith(" -text")
-    ]
-    # autocrlf on a Windows runner would otherwise give the texts CRLF and break the byte match.
-    assert all(any(fnmatch.fnmatch(text, glob) for glob in binary) for text in texts)
-    names = {
-        c.name
-        for c in notices.load_components(ROOT / "packaging/third-party-native.toml")[0]
-    }
-    assert f"NVIDIA CUDA {CUDA} runtime libraries (Windows OpenCV closure)" in names
-    assert f"NVIDIA cuDNN {CUDNN} runtime (Windows OpenCV closure)" in names
+def _required(path: str, components: list) -> dict[str, bytes]:
+    """The catalogue texts that a Linux package must carry for this file and the libraries linked into it."""
+    owners = notices.covering(path, components)
+    assert all(owner.shared_texts("linux-x86_64") for owner in owners)
+    texts = (t for owner in owners for t in owner.shared_texts("linux-x86_64"))
+    return dict.fromkeys(texts, b"text\n")
+
+
+def test_the_nvidia_check_gets_the_hubs_versions() -> None:
+    """Build-DirectML.ps1 compares NVIDIA's texts at the hub's pins, never at a literal version."""
     build = (ROOT / "scripts/windows/Build-DirectML.ps1").read_text(encoding="utf-8")
     assert "$pins['CUDA_VERSION']" in build
     assert not re.search(r"-Cud(a|nn)Version\s+['\"]?\d", build)
@@ -138,24 +101,54 @@ def test_windows_nvidia_native_inventory_requires_the_original_sdk_texts() -> No
     ]
     cudnn = ["cudnn64_9.dll"]
     native = {f"{directory}/{name}" for name in cuda + cudnn}
-    licenses = {
-        f"licenses/nvidia-cuda-{CUDA}-LICENSE.txt",
-        f"licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt",
-    }
+    licenses = {"licenses/cuda/LICENSE", "licenses/cudnn/LICENSE"}
     package = notices.Package(
         platform="windows-x64-directml", files=native | licenses, native=native
     )
     text = notices.generate([package], components, supplied)
-    assert f"NVIDIA CUDA {CUDA} runtime libraries" in text
-    assert f"NVIDIA cuDNN {CUDNN} runtime" in text
+    assert "- NVIDIA CUDA runtime libraries | LicenseRef-NVIDIA-CUDA-" in text
+    assert "- NVIDIA cuDNN runtime | LicenseRef-NVIDIA-cuDNN-" in text
     assert all(len(notices.covering(path, components)) == 1 for path in native)
     assert not notices.covering(f"{directory}/cublas64_14.dll", components)
     components, supplied = notices.load_components(
         ROOT / "packaging/third-party-native.toml"
     )
-    package.files.remove(f"licenses/nvidia-cudnn-{CUDNN}-LICENSE.txt")
+    package.files.remove("licenses/cudnn/LICENSE")
     with pytest.raises(notices.NoticeError, match="missing required text"):
         notices.generate([package], components, supplied)
+
+
+def test_the_codecs_inside_ffmpeg_are_listed_with_their_texts() -> None:
+    """The catalogue names what is linked into FFmpeg's DLLs, so no row of the table has to."""
+    components, supplied = notices.load_components(NATIVE)
+    folder = "runtime/Lib/site-packages/cv2/bin"
+    codecs = {
+        "dav1d": "dav1d",
+        "libvpl": "Intel Video Processing Library (libvpl)",
+        "x264": "x264",
+        "x265": "x265",
+    }
+
+    def listed(name: str, *, without: str = "") -> str:
+        native = {f"{folder}/{name}"}
+        texts = {
+            text
+            for component in notices.covering(f"{folder}/{name}", components)
+            for text in component.shared_texts("windows-x64")
+        }
+        package = notices.Package(
+            platform="windows-x64", files=native | texts - {without}, native=native
+        )
+        return notices.generate([package], components, supplied)
+
+    text = listed("avcodec-63.dll")
+    for ident, name in codecs.items():
+        assert f"- {name} | " in text
+        assert f"windows-x64: licenses/{ident}/" in text
+    assert "- FFmpeg | " in listed("avformat-63.dll")
+    assert "- x264 | " not in listed("avformat-63.dll")
+    with pytest.raises(notices.NoticeError, match="missing required text"):
+        listed("avcodec-63.dll", without="licenses/x264/x86inc.asm.txt")
 
 
 def test_check_accepts_a_package_matching_its_notice(
@@ -449,7 +442,7 @@ def test_package_names_must_carry_a_platform(tmp_path: Path) -> None:
 
 
 def test_tracked_notice_ships_with_every_package() -> None:
-    """app.json copies the notice and each supplied text into the bundle root."""
+    """app.json copies the notice, each supplied text and the native table's texts into the bundle."""
     data = json.loads((ROOT / "packaging" / "app.json").read_text(encoding="utf-8"))[
         "data"
     ]
@@ -457,11 +450,7 @@ def test_tracked_notice_ships_with_every_package() -> None:
     assert ("packaging/THIRD-PARTY-NOTICES.txt", notices.NOTICE_NAME) in shipped
     for text in (ROOT / "packaging" / "licenses").iterdir():
         assert (f"packaging/licenses/{text.name}", f"licenses/{text.name}") in shipped
-    for text in (ROOT / "packaging" / "native-licenses").iterdir():
-        assert (
-            f"packaging/native-licenses/{text.name}",
-            f"licenses/{text.name}",
-        ) in shipped
+    assert {"catalogue": NATIVE.relative_to(ROOT).as_posix(), "to": "licenses"} in data
 
 
 def test_the_lock_row_ships_the_model_and_both_of_its_texts() -> None:
@@ -499,11 +488,8 @@ def test_standalone_python_native_licenses_are_inventoried(tmp_path: Path) -> No
     members = dict.fromkeys(libraries, ELF)
     for path in libraries:
         owners = notices.covering(path, components)
-        assert len(owners) == 1
-        for license_path in owners[0].text:
-            members[license_path] = (
-                ROOT / "packaging" / "native-licenses" / Path(license_path).name
-            ).read_bytes()
+        assert len([owner for owner in owners if not owner.linked]) == 1
+        members.update(_required(path, components))
     built = _tar(tmp_path / "pre-linux-x86_64.tar.gz", members)
     notice = notices.generate([notices.read_package(built)], components, supplied)
     for path in members:
@@ -514,18 +500,18 @@ def test_standalone_python_native_licenses_are_inventoried(tmp_path: Path) -> No
         {**members, notices.NOTICE_NAME: notice.encode()},
     )
     assert _problems(shipped) == []
-    removed = "licenses/tcl-9.0.3-LICENSE.txt"
+    removed = "licenses/tcl/license.terms"
     del members[removed]
     missing = _tar(
         tmp_path / "missing-linux-x86_64.tar.gz",
         {**members, notices.NOTICE_NAME: notice.encode()},
     )
     assert any(removed in problem for problem in _problems(missing))
-    del members["licenses/itcl-4.3.5-DOC-LICENSE.txt"]
+    del members["licenses/itcl/doc/license.terms"]
     components, supplied = notices.load_components(
         ROOT / "packaging" / "third-party-native.toml"
     )
-    with pytest.raises(notices.NoticeError, match=r"itcl-4\.3\.5-DOC-LICENSE\.txt"):
+    with pytest.raises(notices.NoticeError, match=r"itcl/doc/license\.terms"):
         notices.generate(
             [
                 notices.read_package(
@@ -537,24 +523,15 @@ def test_standalone_python_native_licenses_are_inventoried(tmp_path: Path) -> No
         )
 
 
-def _plugin_texts() -> dict[str, bytes]:
-    """The AMD plugin's tracked texts by the path a bundle carries them at."""
-    return {
-        f"licenses/{text.name}": text.read_bytes()
-        for text in (ROOT / "packaging" / "native-licenses").glob(f"{PLUGIN_TEXTS}*")
-    }
-
-
 def test_the_amd_plugin_module_is_inventoried_with_every_text(tmp_path: Path) -> None:
     """The module beside the chain ORT belongs to no wheel: one component covers it and asks for all its texts."""
     components, supplied = notices.load_components(
         ROOT / "packaging" / "third-party-native.toml"
     )
     (owner,) = notices.covering(PLUGIN, components)
-    texts = _plugin_texts()
-    assert sorted(owner.text) == sorted(texts)
-    assert owner.require_all_texts
-    assert len(texts) == 16
+    texts = _required(PLUGIN, components)
+    removed = "licenses/onnxruntime-ep-amdgpu/protobuf/utf8_range/LICENSE"
+    assert {"licenses/onnxruntime-ep-amdgpu/LICENSE", removed} < set(texts)
     old_form = f"{SITE}/onnxruntime/capi/libonnxruntime_providers_migraphx.so"
     assert not notices.covering(old_form, components)
     members = {**_dist("onnxruntime", "1.31.1"), PLUGIN: ELF, **texts}
@@ -567,14 +544,13 @@ def test_the_amd_plugin_module_is_inventoried_with_every_text(tmp_path: Path) ->
     assert all(path in notice for path in texts)
     shipped = _tar(tmp_path / name, {**members, notices.NOTICE_NAME: notice.encode()})
     assert _problems(shipped) == []
-    removed = f"licenses/{PLUGIN_TEXTS}protobuf-utf8_range-LICENSE"
     del members[removed]
     lacking = _tar(tmp_path / name, {**members, notices.NOTICE_NAME: notice.encode()})
     assert any(removed in problem for problem in _problems(lacking))
     components, supplied = notices.load_components(
         ROOT / "packaging" / "third-party-native.toml"
     )
-    with pytest.raises(notices.NoticeError, match="utf8_range-LICENSE"):
+    with pytest.raises(notices.NoticeError, match="utf8_range/LICENSE"):
         notices.generate([notices.read_package(lacking)], components, supplied)
 
 
@@ -599,31 +575,135 @@ def test_a_package_with_the_plugin_module_needs_its_component_row(
     assert problems == [f"linux-x86_64-amd: no listed native component covers {PLUGIN}"]
 
 
-def test_the_amd_plugin_texts_are_the_recorded_bytes_at_the_hubs_pins() -> None:
-    """A hub pin that moves the plugin or a part linked into it means: take the texts again."""
-    record = (ROOT / "packaging" / "native-license-provenance.md").read_text(
-        encoding="utf-8"
+def test_the_table_repeats_nothing_from_the_hubs_catalogue() -> None:
+    """The hub's own check: a row with an answer or a name that the license catalogue has is a copy."""
+    assert native_check.main([str(NATIVE)]) == 0
+
+
+def test_a_row_with_only_an_id_takes_the_catalogues_answers(tmp_path: Path) -> None:
+    """Name, license, source and texts come from the hub, and every text of the system must ship."""
+    table = tmp_path / "native.toml"
+    table.write_text(ZLIB_TOML, encoding="utf-8")
+    components, supplied = notices.load_components(table)
+    (zlib,) = components
+    (text,) = zlib.shared_texts("linux-x86_64-amd")
+    assert text.startswith("licenses/zlib/")
+    assert zlib.source.startswith("https://")
+    members = {"runtime/lib/libz.so.1": ELF, text: b"text\n"}
+    built = _tar(tmp_path / "pre-linux-x86_64.tar.gz", members)
+    notice = notices.generate([notices.read_package(built)], components, supplied)
+    assert "- zlib | Zlib | linux-x86_64\n" in notice
+    assert "    notice: Fixture words.\n" in notice
+    assert f"    linux-x86_64: {text}\n" in notice
+    del members[text]
+    built = _tar(tmp_path / "pre-linux-x86_64.tar.gz", members)
+    with pytest.raises(notices.NoticeError, match=f"missing required text {text}"):
+        notices.generate([notices.read_package(built)], components, supplied)
+
+
+def test_a_row_must_name_the_system_of_every_package_it_covers(tmp_path: Path) -> None:
+    """The bundle builder copies a row's texts only for its platforms, so another system would get none."""
+    table = tmp_path / "native.toml"
+    table.write_text(ZLIB_TOML.replace("lib/libz.so*", "zlib1.dll"), encoding="utf-8")
+    components, supplied = notices.load_components(table)
+    files = {"runtime/zlib1.dll"}
+    package = notices.Package(platform="windows-x64", files=files, native=files)
+    with pytest.raises(
+        notices.NoticeError, match="zlib's row names no windows platform"
+    ):
+        notices.generate([package], components, supplied)
+
+
+def test_the_tracked_notice_gives_todays_answers() -> None:
+    """The table and the hub's catalogue are its sources, so a change of either writes it anew."""
+    text = (ROOT / "packaging" / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    components, _ = notices.load_components(NATIVE)
+    today = notices.refresh(text, components)
+    assert notices.sources.with_sources(today, NATIVE) == text, (
+        "run: python scripts/third_party_notices.py refresh"
     )
-    recorded = dict(
-        re.findall(
-            rf"^\| `({PLUGIN_TEXTS}[^`]+)` \|.*\| `([0-9a-f]{{64}})` \|$",
-            record,
-            re.MULTILINE,
-        )
+
+
+def _row(name: str, files: list[str], **more: object) -> object:
+    """A component row with a text of its own at runtime/OWN."""
+    return notices.Component(
+        name, "MIT", "https://example.invalid", files, ["runtime/OWN"], **more
     )
-    actual = {
-        path.removeprefix("licenses/"): hashlib.sha256(data).hexdigest()
-        for path, data in _plugin_texts().items()
+
+
+def test_refresh_follows_renamed_split_and_merged_rows() -> None:
+    """A row keeps the packages of every old row it shares files with, and a file no row names stops it."""
+    before = notices.render(
+        [],
+        [
+            _row(
+                "Pair",
+                ["lib/a*", "lib/b*"],
+                platforms={"linux-x86_64": ["licenses/pair", "runtime/OWN"]},
+            ),
+            _row("One 1.0", ["lib/c1"], platforms={"linux-aarch64": []}),
+            _row("One 2.0", ["lib/c2"], platforms={"linux-x86_64": []}),
+        ],
+    )
+    table = [
+        _row("A", ["lib/a*"], shared={"linux": ["licenses/a/LICENSE"]}),
+        _row("B", ["lib/b*"]),
+        _row("One", ["lib/c1", "lib/c2"]),
+        _row("Never packaged", ["lib/d*"]),
+    ]
+    _, rows = notices.parse(notices.refresh(before, table))
+    assert {row.name: row.platforms for row in rows} == {
+        "A": {"linux-x86_64": ["licenses/a/LICENSE", "runtime/OWN"]},
+        "B": {"linux-x86_64": ["runtime/OWN"]},
+        "One": {"linux-aarch64": [], "linux-x86_64": []},
     }
-    assert actual
-    assert recorded == actual
-    pin = re.compile(r"^ORT_AMDGPU_EP_\w+=\S+$", re.MULTILINE)
-    pins = pin.findall(record)
-    assert "ORT_AMDGPU_EP_COMMIT" in pins[0]
-    versions = ROOT / "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
-    if not versions.is_file():
-        pytest.skip(f"no hub checkout ({versions})")
-    assert pins == pin.findall(versions.read_text(encoding="utf-8"))
+    with pytest.raises(notices.NoticeError, match="no longer covers all files of Pair"):
+        notices.refresh(before, table[1:])
+
+
+def test_refresh_gives_a_linked_library_the_packages_of_its_file() -> None:
+    """A linked library follows the file that holds it, on its own systems, never another row of its name."""
+    linux = {"linux": ["licenses/zlib/LICENSE"]}
+    both = linux | {"windows": ["licenses/zlib/LICENSE"]}
+    table = [
+        _row("Tcl", ["lib/libtcl.so"], shared={"linux": []}),
+        _row("zlib", ["lib/libtcl.so"], shared=linux, linked=True),
+        _row("Python", ["bin/python*", "python*.dll"], shared=both),
+        _row("SQLite", ["bin/python*", "python*.dll"], shared=linux, linked=True),
+        _row("zlib", ["lib/libz.so*"], shared=linux),
+    ]
+    labels = {"linux-x86_64": [], "windows-x64": []}
+    before = notices.render(
+        [],
+        [
+            _row("Tcl", ["lib/libtcl.so"], platforms={"linux-x86_64-amd": []}),
+            _row("Python", ["bin/python*", "python*.dll"], platforms=labels),
+            _row("zlib", ["lib/libz.so*"], platforms={"linux-aarch64": []}),
+        ],
+    )
+    text = notices.refresh(before, table)
+    _, rows = notices.parse(text)
+    assert [(row.name, sorted(row.platforms)) for row in rows] == [
+        ("Tcl", ["linux-x86_64-amd"]),
+        ("zlib", ["linux-x86_64-amd"]),
+        ("Python", ["linux-x86_64", "windows-x64"]),
+        ("SQLite", ["linux-x86_64"]),
+        ("zlib", ["linux-aarch64"]),
+    ]
+    assert notices.refresh(text, table) == text
+
+
+def test_refresh_reads_no_package(tmp_path: Path, native_toml: Path) -> None:
+    """The command writes the notice in place; it takes no package, and the other two modes need one."""
+    notice = tmp_path / "notice.txt"
+    before = _notice(tmp_path, native_toml, _members())
+    notice.write_bytes(before.replace(b"Fixture runtime | MIT", b"Fixture runtime | X"))
+    options = ["--native", str(native_toml), "--output", str(notice)]
+    assert notices.main(["refresh", *options]) == 0
+    assert notice.read_bytes() == before
+    for wrong in (["refresh", "package.zip"], ["generate"], ["check"]):
+        with pytest.raises(SystemExit):
+            notices.main([*wrong, *options])
 
 
 def test_tracked_notice_parses_and_names_supplied_texts() -> None:

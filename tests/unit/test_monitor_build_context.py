@@ -6,6 +6,7 @@ import argparse
 import json
 from collections import deque
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -15,9 +16,13 @@ import pytest
 pytest.importorskip("cv2", reason="OpenCV has no free-threaded wheel")
 pytest.importorskip("onnxruntime", reason="the chain ONNX Runtime is GIL-only")
 
+from orchestrant import engines, oxidant
 from orchestrant.yolo import monitor, self_test, startup
 from orchestrant.yolo.core import detector
 
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 _started: list[_Monitor] = []
 
@@ -171,6 +176,98 @@ def test_an_unknown_output_layout_stops_the_start_and_names_the_value(
         monitor.build_context(_args(), deque())
     assert "'yolo_v99'" in str(err.value.__cause__)
     assert _started[-1].shut_down == 1
+
+
+def test_the_self_test_fails_a_package_without_the_rust_engine(
+    wired: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The package check goes red when its wheel lost the module, before it runs Python's engine."""
+    wired.setattr(self_test, "package_fault", lambda: "no module")
+    assert monitor.run_self_test(_args()) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report == {"ok": False, "error": "no module"}
+
+
+def test_the_self_test_fails_when_the_rust_engine_does_not_load(
+    wired: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A module that is there and broken is an error with its cause, never a run on Python's engine."""
+
+    def broken(_name: str) -> None:
+        message = "DLL load failed while importing _oxidant"
+        raise ImportError(message)
+
+    wired.setattr(oxidant, "available", lambda: True)
+    wired.setattr(oxidant.importlib, "import_module", broken)
+    args = argparse.Namespace(model=__file__, device="cpu", engine="oxidant", gpu=0)
+    assert monitor.run_self_test(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] is False
+    assert "DLL load failed" in report["error"]
+
+
+@pytest.mark.parametrize(
+    ("packaged", "reason", "code"),
+    [(True, "no libonnxruntime", 1), (True, None, 0), (False, "no libonnxruntime", 0)],
+    ids=["package_on_tract", "package_on_ort", "checkout_on_tract"],
+)
+def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
+    wired: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    packaged: bool,  # noqa: FBT001
+    reason: str | None,
+    code: int,
+) -> None:
+    """Tract calls itself cpu as ONNX Runtime does, so only the reason of the fallback shows a broken package."""
+    rust = SimpleNamespace(
+        input_size=(640, 640),
+        describe=lambda: {
+            "engine": "oxidant",
+            "backend": "tract" if reason else "ort",
+            "execution_provider": "cpu",
+            "fallback_reason": reason,
+        },
+        detect=lambda _frame, **_options: SimpleNamespace(
+            detections=[], outputs=[], inference_ms=1.0
+        ),
+    )
+    wired.setattr(self_test, "detector_for", lambda _args, _model: rust)
+    wired.setattr(self_test, "package_fault", lambda: None)
+    wired.setattr(self_test.plugin_ep, "probe", lambda _ort: None)
+    wired.setattr(engines, "packaged_data_dir", lambda: tmp_path if packaged else None)
+    args = argparse.Namespace(
+        model=__file__,
+        device="auto",
+        engine="oxidant",
+        gpu=0,
+        self_test_image=None,
+        height=8,
+        width=8,
+        conf=0.5,
+        describe=None,
+    )
+    assert monitor.run_self_test(args) == code
+    report = json.loads(capsys.readouterr().out)
+    assert report["ok"] is (code == 0)
+    if code:
+        assert str(reason) in report["error"]
+    else:
+        assert report["fallback_reason"] == reason
+
+
+@pytest.mark.parametrize("fallback", [None, "no module"])
+def test_the_start_log_says_why_python_runs(
+    wired: pytest.MonkeyPatch, fallback: str | None
+) -> None:
+    """A monitor that fell back to Python's engine names the reason once, and only then."""
+    warned: list[tuple[object, ...]] = []
+    wired.setattr(startup.logger, "warning", lambda *said: warned.append(said))
+    args = _args()
+    args.engine_fallback = fallback
+    monitor.build_context(args, deque())
+    said = [line for line in warned if line[0] == "Engine: {}"]
+    assert said == ([("Engine: {}", fallback)] if fallback else [])
 
 
 def test_the_self_test_fails_on_an_unknown_output_layout_and_names_the_value(
