@@ -86,7 +86,7 @@ The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--e
 (CUDA 13.4, Linux and Windows wheels only, hence the darwin exclusion), `--extra pytorch-rocm10`, or
 `--extra pytorch-custom` with `--find-links` at your own wheelhouse.
 
-- All of them pin `torch==2.15.0` and `torchvision==0.29.2`, equal to the hub's `PYTORCH_VERSION` and
+- All of them pin `torch==2.16.0` and `torchvision==0.29.2`, equal to the hub's `PYTORCH_VERSION` and
   `TORCHVISION_VERSION`. The hub's image force-installs those over this lock, and the consumer-pins
   gate fails when they differ, so a torch bump starts in `versions.env`.
 - `pytorch-rocm10` is for ROCm 10.2 systems. No index carries a torch wheel built against ROCm 10, so the
