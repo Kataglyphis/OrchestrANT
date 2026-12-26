@@ -26,7 +26,7 @@
   {
     "id": "package-license.supplied-native",
     "target": "scripts/linux/check-package-licenses.sh",
-    "find": " \"licenses=${repo}/packaging/native-licenses\"",
+    "find": " \"licenses=${native}\"",
     "replace": "",
     "test": "bash scripts/linux/tests/test-package-licenses.sh",
     "why": "Texts for native libraries outside the wheels must ship too."
@@ -80,6 +80,46 @@
     "why": "The notice must account for every bundled component."
   },
   {
+    "id": "package-source.library-inside-a-wheel",
+    "target": "scripts/third_party_notices.py",
+    "find": " or sources.GRAFTED.search(p)",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "FFmpeg and Qt inside opencv-python's wheel would ship without an entry."
+  },
+  {
+    "id": "package-source.own-row",
+    "target": "scripts/third_party_notices.py",
+    "find": "        sources.check_own_source(row)\n",
+    "replace": "        pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "A full row could point to a project's page instead of the shipped version."
+  },
+  {
+    "id": "package-source.catalogue",
+    "target": "scripts/third_party_notices.py",
+    "find": "sources.shared_source(catalogue, ident, row[\"platforms\"])",
+    "replace": "known[\"url\"]",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "why": "The notice would name the project, not the source of the shipped version."
+  },
+  {
+    "id": "package-source.distribution",
+    "target": "scripts/third_party_notices_source.py",
+    "find": "            if canonical(name) not in known:\n",
+    "replace": "            if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "A Mozilla-licensed distribution would ship without its source."
+  },
+  {
+    "id": "package-source.shipped-notice",
+    "target": "scripts/third_party_notices.py",
+    "find": "        *(f\"{package.platform}: {entry}\" for entry in sources.silent(notice)),\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "The package check would accept a notice that names no source."
+  },
+  {
     "id": "package-license.inventory-native",
     "target": "scripts/third_party_notices.py",
     "find": "        if not covering(path, here)",
@@ -96,10 +136,58 @@
     "why": "An arm64 library must never be satisfied by the amd64 archive."
   },
   {
+    "id": "package-license.row-names-the-system",
+    "target": "scripts/third_party_notices.py",
+    "find": "        if component.shared and system not in component.shared:\n",
+    "replace": "        if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k must_name_the_system",
+    "why": "A library would ship on a system for which its row brings no license text."
+  },
+  {
+    "id": "package-license.refresh-follows-files",
+    "target": "scripts/third_party_notices.py",
+    "find": "        if any(glob_match(new, was) for new in component.files for was in old.files)\n",
+    "replace": "        if old.name == component.name\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A component that the catalogue renames would drop out of the notice."
+  },
+  {
+    "id": "package-license.linked-codecs",
+    "target": "scripts/third_party_notices.py",
+    "find": "    rows = [r for row in config[\"component\"] for r in (row, *_held(row, catalogue))]\n",
+    "replace": "    rows = config[\"component\"]\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k codecs",
+    "why": "x264 and x265 in FFmpeg's DLLs would ship without a word."
+  },
+  {
+    "id": "package-license.linked-own-system",
+    "target": "scripts/third_party_notices.py",
+    "find": "            if component.shared and system_of(platform) not in component.shared:\n                continue\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A library that only Linux links would be listed for Windows."
+  },
+  {
+    "id": "package-license.linked-not-by-name",
+    "target": "scripts/third_party_notices.py",
+    "find": "    if not same and not component.linked:\n",
+    "replace": "    if component.files:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A linked library would take the packages of another copy with its name."
+  },
+  {
+    "id": "package-license.refresh-loses-no-file",
+    "target": "scripts/third_party_notices.py",
+    "find": "    if lost:\n",
+    "replace": "    if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k refresh",
+    "why": "A row that left the table would leave the notice without a word."
+  },
+  {
     "id": "package-license.windows-both-model-texts",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "-Pattern '\\.(LICENSE|NOTICE)$'",
-    "replace": "-Pattern '\\.LICENSE$'",
+    "find": "-Companion '.LICENSE', '.NOTICE'",
+    "replace": "-Companion '.LICENSE'",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "Both original model texts must be present in every Windows package."
   },
@@ -154,8 +242,8 @@
   {
     "id": "package-license.windows-supplied",
     "target": "scripts/windows/Test-PackageLicenses.ps1",
-    "find": "        $texts[\"licenses/$($supplied.Name)\"] = $supplied.FullName",
-    "replace": "        $null = $supplied",
+    "find": "            $texts[\"licenses/$([IO.Path]::GetRelativePath($directory, $supplied.FullName).Replace('\\', '/'))\"] = $supplied.FullName",
+    "replace": "            $null = $supplied",
     "test": "pwsh -NoProfile -File scripts/windows/tests/PackageLicenses.Tests.ps1",
     "why": "Texts for wheels that carry none must ship in every Windows package."
   },
@@ -1194,10 +1282,26 @@
   {
     "id": "amd.profile-keeps-the-image-root",
     "target": "scripts/linux/profile-gpu-candidate.sh",
-    "find": "profile() { gpu_package_env ",
-    "replace": "profile() { gpu_without_migraphx_overrides env ",
+    "find": "in_package() { gpu_package_env ",
+    "replace": "in_package() { gpu_without_migraphx_overrides env ",
     "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
     "why": "Inside the rocm image the variable names the image's module, not the candidate's."
+  },
+  {
+    "id": "packaging.gpu-profile-loses-its-evidence",
+    "target": "scripts/linux/profile-gpu-candidate.sh",
+    "find": "evidence=\"${GPU_EVIDENCE_DIR:-$stage}\"",
+    "replace": "evidence=\"$stage\"",
+    "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
+    "why": "A receipt names the reports of the GPU runs; reports that go with the unpacked packages prove nothing."
+  },
+  {
+    "id": "packaging.gpu-detections-uncompared",
+    "target": "scripts/linux/profile-gpu-candidate.sh",
+    "find": "  python3 -I \"$hub/shared/python/compare_detector_parity.py\" ",
+    "replace": "  : ",
+    "test": "bash scripts/linux/tests/test-profile-gpu-candidate.sh",
+    "why": "A GPU provider can run every operator and still detect something else than the CPU."
   },
   {
     "id": "amd.plugin-module-not-inventoried",
@@ -1209,19 +1313,19 @@
   },
   {
     "id": "amd.plugin-texts-optional",
-    "target": "packaging/third-party-native.toml",
-    "find": "\"licenses/onnxruntime-ep-amdgpu-zlib-LICENSE\"]\nrequire_all_texts = true",
-    "replace": "\"licenses/onnxruntime-ep-amdgpu-zlib-LICENSE\"]\nrequire_all_texts = false",
+    "target": "scripts/third_party_notices.py",
+    "find": "            for path in required\n            if path not in package.files\n",
+    "replace": "            for path in required\n            if False\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k amd_plugin",
     "why": "A package with the module must carry every text of what is linked into it."
   },
   {
     "id": "amd.plugin-text-not-shipped",
     "target": "packaging/app.json",
-    "find": "    { \"from\": \"packaging/native-licenses/onnxruntime-ep-amdgpu-protobuf-utf8_range-LICENSE\", \"to\": \"licenses/onnxruntime-ep-amdgpu-protobuf-utf8_range-LICENSE\" },\n",
+    "find": "    { \"catalogue\": \"packaging/third-party-native.toml\", \"to\": \"licenses\" },\n",
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py -k tracked_notice_ships",
-    "why": "app.json is the only way a tracked text reaches a package."
+    "why": "app.json is the only way a text of the catalogue reaches a package."
   },
   {
     "id": "capture.gst-startup-sleeps-again",
@@ -1806,5 +1910,205 @@
     "replace": "if [[ -f \"$(echo \"${KATAGLYPHIS_REPO_ROOT}\"/dist/packages/*.AppImage)\" ]]; then",
     "test": "bash scripts/linux/tests/test-ci-packaging.sh",
     "why": "a package format that was not built must fail the gate, not switch it off"
+  },
+  {
+    "id": "yolo.package-without-engine-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "    if fault := package_fault():\n",
+    "replace": "    if (fault := package_fault()) and False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "A package that lost the Rust module fails its self-test instead of running the slower Python engine."
+  },
+  {
+    "id": "yolo.checkout-needs-engine",
+    "target": "orchestrant/engines.py",
+    "find": "    if packaged_data_dir() is None:\n        return None\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "A checkout without the module keeps running Python's engine."
+  },
+  {
+    "id": "yolo.arm64-package-needs-engine",
+    "target": "orchestrant/engines.py",
+    "find": "return None if sysconfig.get_platform() == \"win-arm64\" else NO_BRIDGE_IN_PACKAGE",
+    "replace": "return NO_BRIDGE_IN_PACKAGE",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The arm64 cross lane builds no module by design, so its package's self-test stays green."
+  },
+  {
+    "id": "yolo.engine-fallback-silent",
+    "target": "orchestrant/yolo/startup.py",
+    "find": "        logger.warning(\"Engine: {}\", fallback)\n",
+    "replace": "        pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "The start log says why Python's engine runs."
+  },
+  {
+    "id": "yolo.windows-wheel-from-sdist",
+    "target": "scripts/windows/python-ci.psd1",
+    "find": "    BinaryWheelSource  = 'checkout'\n",
+    "replace": "    BinaryWheelSource  = 'sdist'\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_directml_build_wrappers.py",
+    "why": "The Windows x64 wheels are built where native/ and OxidANT are."
+  },
+  {
+    "id": "wheel.pure-keeps-library",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "        kept = keep_module and path.name",
+    "replace": "        kept = path.name",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A py3-none-any wheel holds no compiled library, and a checkout's wheel only the module it builds."
+  },
+  {
+    "id": "wheel.stale-library-kept",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "keep_module and path.name.startswith(\"_oxidant.\")",
+    "replace": "keep_module",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A compiled file of an earlier build in the checkout reaches no wheel."
+  },
+  {
+    "id": "wheel.checkout-keeps-old-module",
+    "target": "setup.py",
+    "find": "keep_module=CYTHONIZE and not OXIDANT)",
+    "replace": "keep_module=CYTHONIZE)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A checkout that builds its own module leaves an older one out of the wheel."
+  },
+  {
+    "id": "yolo.named-engine-hides-missing-module",
+    "target": "orchestrant/engines.py",
+    "find": "    if bridge_built():\n        return None if notices",
+    "replace": "    if True:\n        return None if notices",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "A package without the module fails its self-test for a named engine too."
+  },
+  {
+    "id": "wheel.foreign-abi-kept",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "named.group(1) == wanted.group(1)",
+    "replace": "named.group(1)[:3] == wanted.group(1)[:3]",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A cp315t wheel holds no library that only cp315 loads."
+  },
+  {
+    "id": "wheel.prune-not-called",
+    "target": "setup.py",
+    "find": "        oxidant_wheel[\"prune_native\"](build_lib, keep_module=CYTHONIZE and not OXIDANT)\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "setup.py applies the rule to every wheel it builds."
+  },
+  {
+    "id": "crates.notices-outlive-module",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "            shutil.rmtree(notices)\n",
+    "replace": "            pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A wheel without the module carries no crate notices."
+  },
+  {
+    "id": "crates.policy-root-dropped",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "                item[\"path\"] = f\"{OXIDANT}/{item['path']}\"\n",
+    "replace": "                pass\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "OxidANT's policy paths are resolved from this repository's root."
+  },
+  {
+    "id": "crates.stager-failure-ignored",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "\"--output-dir\", str(output)], check=True)",
+    "replace": "\"--output-dir\", str(output)], check=False)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A crate without a licence text fails the build."
+  },
+  {
+    "id": "crates.notices-not-staged",
+    "target": "setup.py",
+    "find": "            oxidant_wheel[\"stage_notices\"](module.parent, target)\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "setup.py stages the crate notices for each module it builds."
+  },
+  {
+    "id": "crates.manifest-not-required",
+    "target": "scripts/third_party_notices_crates.py",
+    "find": "        if manifest not in package.contents:\n            problems",
+    "replace": "        if manifest not in package.contents:\n            continue\n            problems",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_crates.py",
+    "why": "The licence check fails for a module without crate notices."
+  },
+  {
+    "id": "crates.text-not-required",
+    "target": "scripts/third_party_notices_crates.py",
+    "find": "            for path in paths\n            if path not in package.files\n",
+    "replace": "            for path in paths\n            if False\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_crates.py",
+    "why": "The licence check fails for a crate text that is gone."
+  },
+  {
+    "id": "crates.self-test-blind",
+    "target": "orchestrant/engines.py",
+    "find": "return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE",
+    "replace": "return None",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The packages' self-test fails for a module without crate notices."
+  },
+  {
+    "id": "yolo.package-on-tract-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "package_backend_fault(engine.get(\"fallback_reason\"))",
+    "replace": "package_backend_fault(None)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "why": "A package whose Rust engine fell back to tract fails its self-test."
+  },
+  {
+    "id": "yolo.checkout-on-tract-refused",
+    "target": "orchestrant/engines.py",
+    "find": "    if fallback_reason is None or packaged_data_dir() is None:\n",
+    "replace": "    if fallback_reason is None:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "why": "A checkout may still run on tract."
+  },
+  {
+    "id": "crates.self-test-reads-manifest-only",
+    "target": "orchestrant/engines.py",
+    "find": "return bool(texts) and all(text.is_file() for text in texts)",
+    "replace": "return bool(texts)",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant.py",
+    "why": "The packages' self-test fails for a crate text that is gone."
+  },
+  {
+    "id": "crates.macos-source-build-refused",
+    "target": "build_support/oxidant_wheel.py",
+    "find": "    if sys.platform not in PUBLISHED_SYSTEMS:\n",
+    "replace": "    if False:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_oxidant_wheel.py",
+    "why": "A build from source on macOS goes on without the stager, which refuses that system."
+  },
+  {
+    "id": "packaging.gpu-windows-packages-alone",
+    "target": ".github/workflows/windows-directml.yml",
+    "find": "            ${{ runner.temp }}/orchestrant-directml/*.zip\n",
+    "replace": "            ${{ runner.temp }}/orchestrant-directml/*\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "the hub takes files only, so the folder with FFmpeg's sources would end every GPU build at its upload"
+  },
+  {
+    "id": "packaging.gpu-windows-source-folder",
+    "target": ".github/workflows/windows-directml.yml",
+    "find": "/orchestrant-directml/source-offer*\n",
+    "replace": "/orchestrant-directml/source-offer\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "an upload without the folder's name keeps the sources out of the release"
+  },
+  {
+    "id": "packaging.gpu-windows-source-offer",
+    "target": ".github/workflows/release.yml",
+    "find": "        --include */source-offer/*\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
+    "why": "a GPU image may have another FFmpeg than the plain lanes, and its exact sources must ship too"
   }
 ]

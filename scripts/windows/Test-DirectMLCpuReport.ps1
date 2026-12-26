@@ -10,8 +10,9 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'bundle.json') -Raw | Conv
 $report = $manifest['self_test']
 if ($report -isnot [hashtable] -or -not $report['ok']) { throw 'The bundled CPU self-test did not succeed.' }
 $providers = @($report['providers'])
-if ($providers.Count -ne 1 -or $providers[0] -cne 'CPUExecutionProvider') {
-    throw 'The bundled CPU self-test must use only CPUExecutionProvider.'
+# OxidANT names its provider `cpu`; Python's engine says CPUExecutionProvider.
+if ($providers.Count -ne 1 -or $providers[0] -cne 'cpu') {
+    throw "The bundled CPU self-test must run the Rust engine on the CPU alone, not $($providers -join ', ')."
 }
 foreach ($key in 'onnxruntime_module', 'model') {
     $path = [string]$report[$key]

@@ -271,7 +271,7 @@ def _archive_member(
     wanted = {spec.member, *component.archive_texts.values()}
     members = deb_members(path.read_bytes(), wanted)
     for shipped, member in component.archive_texts.items():
-        copy = texts / Path(shipped).name
+        copy = texts / shipped.removeprefix("licenses/")
         if not copy.is_file():
             msg = f"{component.name}: {copy} is missing"
             raise NoticeError(msg)

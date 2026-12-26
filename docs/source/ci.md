@@ -51,7 +51,8 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `on-request.yml` | Starts the lanes a commit message's `[ci ...]` tokens name |
 | `release.yml` | A push to `main`: every lane, then `v<version>` |
 | `retry-disk-refusal.yml` | Re-runs one job refused for runner disk, below |
-| `linux-gpu-inventory.yml`, `windows-directml.yml` | Dispatch-only, unverified GPU and DirectML candidates ([getting started](getting-started.md#install-a-package)) |
+| `linux-gpu-inventory.yml`, `windows-directml.yml` | The GPU and DirectML candidates, by hand, on `[ci gpu]` and for a release ([getting started](getting-started.md#install-a-package)) |
+| `gpu-receipt.yml` | Files the receipt of a check on the owner's GPU ([getting started](getting-started.md#check-a-candidate-on-your-gpu)) |
 
 All but the benchmarks lane are configuration for ANTfrastructure's reusable workflows. The lab's offline
 suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.
@@ -149,6 +150,11 @@ There are no local PowerShell modules and no local x64 build script. `python-ci-
 `WindowsPythonWheel.Common`. `Stage-Arm64Tests.ps1` adds `WindowsPythonApp.Common` for the free-threaded site.
 It calls `Initialize-PythonAppDirectory -Empty` before staging, so stale output and allocation errors cannot
 hide in the test artifact.
+
+The Windows x64 wheels are built from the checkout, not from the sdist: `BinaryWheelSource` in
+`python-ci.psd1`, which `Build-DirectML.ps1` reads too. The sdist carries neither `native/` nor OxidANT, so a
+wheel built from it has no Rust engine. What the setting does is the hub's
+[What a binary wheel is built from](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-ci.md#what-a-binary-wheel-is-built-from).
 
 The requested Windows x64 lane runs the hub's shared stage-directory Pester fixture. Its last job
 [installs the MSI and the MSIX](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/windows-installed-package-check.md)

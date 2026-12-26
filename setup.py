@@ -16,6 +16,10 @@ wheel_build = runpy.run_path(
     str(Path(__file__).parent / "build_support/kataglyphis_wheel.py")
 )
 
+oxidant_wheel = runpy.run_path(
+    str(Path(__file__).parent / "build_support/oxidant_wheel.py")
+)
+
 LOGGER = logging.getLogger(__name__)
 
 CYTHONIZE = wheel_build["cythonize_requested"]()
@@ -46,7 +50,7 @@ wheel_build["use_clang"]()
 
 
 class CleanBuildPy(build_py):
-    """Remove stale build outputs before copying package files."""
+    """Remove stale build outputs before copying package files, and libraries the wheel may not hold after it."""
 
     def run(self) -> None:
         """Ensure build/lib does not leak files from earlier builds."""
@@ -54,6 +58,8 @@ class CleanBuildPy(build_py):
         if build_lib.exists():
             shutil.rmtree(build_lib)
         super().run()
+        # Only a binary wheel from the sdist takes the module a test sync left; a checkout builds its own.
+        oxidant_wheel["prune_native"](build_lib, keep_module=CYTHONIZE and not OXIDANT)
 
 
 dist_name = "OrchestrANT"
@@ -125,11 +131,23 @@ else:
     setup_kwargs.update({"cmdclass": {"build_py": CleanBuildPy}})
 
 if OXIDANT:
-    from setuptools_rust import Binding, RustExtension
+    from setuptools_rust import Binding, RustExtension, build_rust
 
     if not OXIDANT_BRIDGE.is_file():
         msg = f"ORCHESTRANT_OXIDANT=1 needs {OXIDANT_BRIDGE}: git submodule update --init third_party/OxidANT"
         raise SystemExit(msg)
+
+    class BuildRust(build_rust):
+        """Build the module, then put the notices of its crates beside it."""
+
+        def run_for_extension(self, ext: RustExtension) -> None:
+            """Stage after cargo's build, which has fetched every crate."""
+            super().run_for_extension(ext)
+            module = Path(self.get_dylib_ext_path(ext, ext.name))
+            target = self.target if isinstance(self.target, str) else None
+            oxidant_wheel["stage_notices"](module.parent, target)
+
+    setup_kwargs["cmdclass"]["build_rust"] = BuildRust
     setup_kwargs["rust_extensions"] = [
         RustExtension(
             "orchestrant._oxidant",

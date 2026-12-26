@@ -54,8 +54,8 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
   Anything else writes to `logs/`.
 - **Engine.** `--engine auto` (the default) runs OxidANT's Rust detector wherever this build
   carries `orchestrant._oxidant`, and Python's ONNX Runtime elsewhere (the Windows arm64 cross
-  wheel, riscv64, an sdist), and `--self-test` reports why as `engine_fallback`. `--engine python` or `oxidant`
-  forces one. The devices `xnnpack`, `dnnl` and `tract` need oxidant; there `--device auto`
+  wheel, riscv64, an sdist). The monitor's start log then says why, and `--self-test` reports it as
+  `engine_fallback`. `--engine python` or `oxidant` forces one. The devices `xnnpack`, `dnnl` and `tract` need oxidant; there `--device auto`
   tries ONNX Runtime, then falls back to tract.
 - **Execution provider (`--engine python`).** `--device auto` prefers CUDA, AMD MIGraphX, DirectML, then CPU.
   If a GPU provider cannot initialize, auto mode tries the next provider before CPU.
@@ -76,7 +76,8 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
   frame and prints a JSON report with the runtime's available providers and the
   session's active providers. Session activation alone does not prove that an
   operator ran on a GPU; check an inference profile for that. It needs no camera or display, and it is the
-  install check for packaged builds.
+  install check for packaged builds. In a package it fails when the Rust module is missing or does not
+  load ([development.md](development.md#packages-and-their-texts)).
 - **UI.** `--ui auto` (the default) opens the Flet viewer where the `frontend`
   extra is installed, and OpenCV's window elsewhere, which includes the packaged
   builds: they ship no Flet client yet. `--web` serves the Flet viewer to browsers

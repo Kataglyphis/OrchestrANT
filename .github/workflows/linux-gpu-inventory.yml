@@ -12,10 +12,6 @@ on:
         description: Unique lowercase scope for overlapping calls in the same run
         type: string
         default: default
-      verify-gpu:
-        description: Profile unverified candidates on vendor-labelled GPU runners
-        type: boolean
-        default: false
   workflow_call:
     inputs:
       gpu-tuple:
@@ -24,9 +20,6 @@ on:
       invocation-scope:
         type: string
         default: default
-      verify-gpu:
-        type: boolean
-        default: false
     secrets:
       GHCR_PAT:
         required: false
@@ -41,58 +34,30 @@ jobs:
     outputs:
       image-repository: ${{ steps.image.outputs.repository }}
       matrix: ${{ steps.matrix.outputs.matrix }}
-      scope: ${{ steps.scope.outputs.scope }}
       suffix: ${{ steps.scope.outputs.suffix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-      - name: Test the GPU matrix
-        run: |
-          profile_env=third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh
-          profile_bootstrap=third_party/ANTfrastructure/linux/scripts/lib/log-bootstrap.sh
-          if ! test -f "$profile_env" || ! test -f "$profile_bootstrap" || ! grep -q '^gpu_package_open()' "$profile_env"; then
-            echo '::error::pinned hub lacks the GPU package opening helpers'; exit 1
-          fi
-          python3 tests/unit/test_linux_gpu_workflow.py
-          python3 tests/unit/test_gpu_profile_directory.py
-          bash scripts/linux/tests/test-profile-gpu-candidate.sh
-      - name: Select supported GPU candidates
-        id: matrix
-        env:
-          GPU_TUPLE: ${{ inputs.gpu-tuple }}
-        run: |
-          set -euo pipefail
-          matrix="$(python3 -I scripts/linux/select-gpu-inventory.py linux "$GPU_TUPLE")"
-          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
-      - name: Validate the GPU invocation scope
+      - name: Validate the invocation scope
         id: scope
         env:
           GPU_INVOCATION_SCOPE: ${{ inputs.invocation-scope }}
+        run: python3 -I third_party/ANTfrastructure/shared/python/gpu_invocation_scope.py
+      - name: Select the GPU variants of .github/gpu-packages.json
+        id: matrix
+        env:
+          GPU_TUPLE: ${{ inputs.gpu-tuple }}
+        run: python3 -I third_party/ANTfrastructure/shared/python/gpu_packages.py matrix "$GPU_TUPLE" --platform linux
+      - name: Test the package checks before a long build
         run: |
-          set -euo pipefail
-          helper=third_party/ANTfrastructure/shared/python/gpu_invocation_scope.py
-          if [ ! -f "$helper" ] || ! grep -Fxq '# GPU_INVOCATION_SCOPE_API=1' "$helper"; then
-            echo '::error::pinned hub lacks GPU invocation scope validation'
-            exit 1
-          fi
-          python3 -I "$helper"
-          printf 'scope=%s\n' "$GPU_INVOCATION_SCOPE" >> "$GITHUB_OUTPUT"
-      - name: Check pinned GPU packaging before pulling images
+          bash scripts/linux/tests/test-profile-gpu-candidate.sh
+          python3 third_party/ANTfrastructure/linux/scripts/verify_clean_host_commands.py
+      - name: Read the registry prefix
         id: image
         shell: bash
         run: |
           set -euo pipefail
-          hub=third_party/ANTfrastructure/linux/scripts/06-packaging
-          [ -f packaging/app.json ] || { echo '::error::GPU inventory requires packaging/app.json'; exit 1; }
-          grep -Fxq '# PYTHON_APP_HOST_GPU_RUNTIME_API=1' "$hub/python-app-bundle.sh" || { echo '::error::pinned hub lacks the GPU bundle API'; exit 1; }
-          grep -Fxq '# PYTHON_APP_PYTHON_RUNTIME_API=1' third_party/ANTfrastructure/linux/scripts/02-toolchain/python/ci_packaging.sh || { echo '::error::pinned hub lacks explicit app Python runtime selection'; exit 1; }
-          grep -Fxq '# PYTHON_APP_PLUGIN_EP_API=1' "$hub/python-app-bundle.sh" || { echo '::error::pinned hub lacks the plugin EP bundle API'; exit 1; }
-          grep -Fxq '# ORT_PYTHON_GPU_HOST_IMPORTS_API=1' "$hub/ort-runtime-bundle.sh" || { echo '::error::pinned hub lacks wheel-proven GPU host imports'; exit 1; }
-          grep -Fxq '# ELF_NEEDED_API=1' "$hub/elf-needed.sh" || { echo '::error::pinned hub lacks complete ELF dynamic-section verification'; exit 1; }
-          grep -Fxq '# PYTHON_APP_GPU_PACKAGE_API=1' "$hub/python-app-package.sh" || { echo '::error::pinned hub lacks the GPU package API'; exit 1; }
-          grep -Fxq '# PYTHON_APP_GPU_FINISHED_BINARY_API=1' "$hub/python-app-package.sh" && test -f "$hub/verify-python-gpu-package.py" && test -f "$hub/python-app-deb-depends.py" || { echo '::error::pinned hub lacks finished GPU package verification'; exit 1; }
-          grep -Fxq '# PYTHON_GPU_INVOCATION_SCOPE_API=1' third_party/ANTfrastructure/.github/workflows/python-ci-linux.yml || { echo '::error::pinned hub lacks scoped Python GPU uploads'; exit 1; }
           repository="$(bash scripts/linux/ci-image-ref.sh --repository)"
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
 
@@ -102,7 +67,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
     concurrency:
-      group: orchestrant-linux-inventory-${{ github.ref }}-${{ github.workflow }}-${{ matrix.vendor }}-${{ matrix.arch }}${{ needs.preflight.outputs.suffix }}
+      group: orchestrant-linux-inventory-${{ github.workflow }}-${{ github.ref }}-${{ matrix.variant }}${{ needs.preflight.outputs.suffix }}
       cancel-in-progress: true
     uses: Kataglyphis/ANTfrastructure/.github/workflows/python-ci-linux.yml@develop
     with:
@@ -113,74 +78,61 @@ jobs:
       app-python-runtime: ${{ matrix.vendor == 'amd' && 'standalone' || 'image' }}
       gpu-artifact-label: ${{ matrix.vendor }}
       gpu-attempt-artifacts: true
-      gpu-invocation-scope: ${{ needs.preflight.outputs.scope }}
+      gpu-invocation-scope: ${{ inputs.invocation-scope }}
       test-python-versions: pinned
       free-threaded-wheel: 'off'
       deploy-docs: false
     secrets:
       GHCR_PAT: ${{ secrets.GHCR_PAT }}
 
-  clean-host:
-    name: CPU inference from finished ${{ matrix.vendor }} ${{ matrix.arch }} packages
+  # The build uploads its wheels beside the packages, and a receipt binds the packages alone.
+  candidate:
+    name: Unverified candidate (${{ matrix.vendor }}, ${{ matrix.arch }})
     needs: [preflight, inventory]
+    # One variant's failed build does not stop the others.
     if: ${{ !cancelled() && needs.preflight.result == 'success' && (needs.inventory.result == 'success' || needs.inventory.result == 'failure') }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - name: Install and run CPU inference from each candidate format
-        uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
-        with:
-          artifact: unverified-gpu-${{ matrix.vendor }}-packages-linux-${{ matrix.arch }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
-          subdir: packages
-          deb: '*.deb'
-          deb-command: yolo-monitor --self-test --device cpu
-          tarball: '*.tar.gz'
-          tarball-command: ./bin/yolo-monitor --self-test --device cpu
-          appimage: '*.AppImage'
-          appimage-command: '"$APPIMAGE" --self-test --device cpu'
-          # ORT loads via preload.list and the GPU provider needs the host SDK.
-          scan-elves: 'false'
-      # Only reached when this job's checks passed; release.yml collects this name.
-      - name: Download the checked GPU packages
+      - name: Download the build's packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unverified-gpu-${{ matrix.vendor }}-packages-linux-${{ matrix.arch }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
-          path: ${{ runner.temp }}/gpu-release-packages
-      - name: Upload the checked GPU packages
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          path: build
+      - name: Upload the unverified candidate
+        uses: Kataglyphis/ANTfrastructure/.github/actions/upload-gpu-candidate@develop
         with:
-          name: orchestrant-gpu-${{ matrix.vendor }}-linux-${{ matrix.arch }}${{ needs.preflight.outputs.suffix }}
-          overwrite: true
-          if-no-files-found: error
-          path: ${{ runner.temp }}/gpu-release-packages/*
+          name: ${{ matrix.candidate }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
+          packages: |
+            build/packages/*.deb
+            build/packages/*.tar.gz
+            build/packages/*.AppImage
+          gpu-platform: linux
+          gpu-vendor: ${{ matrix.vendor }}
+          gpu-arch: ${{ matrix.arch }}
 
-  hardware-profile:
-    name: Profile unverified ${{ matrix.vendor }} ${{ matrix.arch }} candidate
-    if: ${{ inputs.verify-gpu }}
-    needs: [preflight, inventory, clean-host]
+  # Its receipt and the one from the owner's machine let a release take the packages.
+  clean-host:
+    name: CPU inference from finished ${{ matrix.vendor }} ${{ matrix.arch }} packages
+    needs: [preflight, candidate]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && (needs.candidate.result == 'success' || needs.candidate.result == 'failure') }}
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
-    runs-on: [self-hosted, linux, '${{ matrix.gpu-runner }}']
-    concurrency:
-      group: orchestrant-linux-profile-${{ github.ref }}-${{ github.workflow }}-${{ matrix.vendor }}-${{ matrix.arch }}${{ needs.preflight.outputs.suffix }}
-      cancel-in-progress: true
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: unverified-gpu-${{ matrix.vendor }}-packages-linux-${{ matrix.arch }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
-          path: ${{ runner.temp }}/orchestrant-gpu-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.vendor }}-${{ matrix.arch }}${{ needs.preflight.outputs.suffix }}
-      - name: Profile bundled model on the ${{ matrix.vendor }} GPU
-        shell: bash
-        env:
-          CANDIDATE_DIR: ${{ runner.temp }}/orchestrant-gpu-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.vendor }}-${{ matrix.arch }}${{ needs.preflight.outputs.suffix }}
-        run: |
-          set -euo pipefail
-          bash scripts/linux/profile-gpu-candidate.sh "$CANDIDATE_DIR" '${{ matrix.vendor }}' '${{ matrix.arch }}'
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/clean-host.yml@develop
+    with:
+      artifact: ${{ matrix.candidate }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
+      runner: ${{ matrix.runner }}
+      gpu-vendor: ${{ matrix.vendor }}
+      gpu-arch: ${{ matrix.arch }}
+      # ORT loads via preload.list and the GPU provider needs the host SDK.
+      scan-elves: false
+      deb-command: yolo-monitor --self-test --device cpu
+      tarball-command: ./bin/yolo-monitor --self-test --device cpu
+      appimage-command: '"$APPIMAGE" --self-test --device cpu'

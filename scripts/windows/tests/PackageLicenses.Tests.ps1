@@ -6,10 +6,13 @@ $hub = Get-TestSuiteHub
 $root = Join-Path $fixture 'repo'
 $fixtureHub = Join-Path $fixture 'hub'
 $packages = New-FixtureDirectory -RelativePath 'packages[assets]'
-$null = New-Item -ItemType Directory -Force -Path (Join-Path $root 'resources/models'), (Join-Path $root 'packaging/licenses'), (Join-Path $root 'packaging/native-licenses')
-Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1', 'windows/scripts/modules/WindowsMsiLicense.Common.psm1'
-Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
-Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py'
+$null = New-Item -ItemType Directory -Force -Path (Join-Path $root 'resources/models'), (Join-Path $root 'packaging/licenses')
+Copy-TestFile -From $hub -To $fixtureHub -RelativePath 'linux/scripts/lib/fetch-data-lock.py', 'linux/scripts/verify_package_license.py', 'linux/scripts/06-packaging/third_party_notices_core.py', 'linux/scripts/06-packaging/third_party_notices_catalogue.py', 'shared/licenses/native-components.json', 'windows/scripts/modules/WindowsScripts.Shared.psm1', 'windows/scripts/modules/WindowsDataLock.Common.psm1', 'windows/scripts/modules/WindowsSourceBuild.Common.psm1', 'windows/scripts/modules/WindowsTargetArch.Common.psm1', 'windows/scripts/modules/WindowsMsiLicense.Common.psm1'
+# Every stored text, so a text that the hub adds needs no edit here.
+$stored = @(Get-ChildItem -LiteralPath (Join-Path $hub 'shared/licenses/texts/openssl') -File | ForEach-Object { "shared/licenses/texts/openssl/$($_.Name)" })
+Copy-TestFile -From $hub -To $fixtureHub -RelativePath $stored
+Copy-TestFile -From $repo -To $root -RelativePath 'scripts/third_party_notices.py', 'scripts/third_party_notices_binary.py', 'scripts/third_party_notices_crates.py', 'scripts/third_party_notices_source.py', 'scripts/check_launcher_icon.py', 'images/logo.png'
+Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath 'linux/scripts/06-packaging/third_party_notices_core.py', 'linux/scripts/06-packaging/third_party_notices_catalogue.py'
 # A ZIP stands in for the MSI, so its table lookups return member names below the asked root folder.
 @'
 
@@ -17,19 +20,22 @@ function Get-MsiInstalledFileId { param($Path, [string[]]$RelativePath, $RootDir
 function Get-MsiCabinetPattern { param($Path, [string[]]$FileId) $FileId }
 '@ | Add-Content -LiteralPath (Join-Path $fixtureHub 'windows/scripts/modules/WindowsMsiLicense.Common.psm1') -Encoding utf8
 $utf8 = [Text.UTF8Encoding]::new($false)
-$rows = foreach ($name in 'deim_dfine_n_coco.LICENSE', 'deim_dfine_n_coco.NOTICE') {
+$rows = foreach ($name in 'deim_dfine_n_coco.onnx', 'deim_dfine_n_coco.LICENSE', 'deim_dfine_n_coco.NOTICE') {
     $source = Join-Path $fixture $name
     [IO.File]::WriteAllText($source, "original $name`n", $utf8)
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name  $([Uri]::new($source).AbsoluteUri)"
 }
-[IO.File]::WriteAllLines((Join-Path $root 'resources/models/models.lock'), [string[]]$rows, $utf8)
+$lock = Join-Path $root 'resources/models/models.lock'
+[IO.File]::WriteAllLines($lock, [string[]]$rows, $utf8)
 $notice = Join-Path $root 'packaging/THIRD-PARTY-NOTICES.txt'
 [IO.File]::WriteAllText($notice, "Python distributions`n====`n`nNative components outside site-packages`n====`n- launcher | MIT | windows-x64`n    files: *.exe`n", $utf8)
 $supplied = Join-Path $root 'packaging/licenses/example-LICENSE'
 [IO.File]::WriteAllText($supplied, "supplied wheel licence`n", $utf8)
-$nativeSupplied = Join-Path $root 'packaging/native-licenses/native-LICENSE'
-[IO.File]::WriteAllText($nativeSupplied, "supplied native licence`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $root 'packaging/third-party-native.toml'), "[[component]]`nid = `"openssl`"`nplatforms = [`"windows`"]`nfiles = [`"runtime/libssl-*.dll`"]`n", $utf8)
+$nativeText = 'licenses/openssl/LICENSE.txt'
+$native = Join-Path $fixture 'native'
+& python -I (Join-Path $fixtureHub 'linux/scripts/06-packaging/third_party_notices_catalogue.py') (Join-Path $root 'packaging/third-party-native.toml') $native --platform windows --platform windows-python | Out-Null
 $launcher = Join-Path $fixture 'app.exe'
 $placeholder = Join-Path $fixture 'placeholder.exe'
 $unlisted = Join-Path $fixture 'unlisted.dll'
@@ -42,8 +48,11 @@ $baseMembers = [ordered]@{
     'share/orchestrant/models/deim_dfine_n_coco.NOTICE'  = Join-Path $fixture 'deim_dfine_n_coco.NOTICE'
     'THIRD-PARTY-NOTICES.txt'                            = $notice
     'licenses/example-LICENSE'                           = $supplied
-    'licenses/native-LICENSE'                            = $nativeSupplied
     'yolo-monitor.exe'                                   = $launcher
+}
+
+foreach ($text in Get-ChildItem -LiteralPath $native -File -Recurse) {
+    $baseMembers["licenses/$([IO.Path]::GetRelativePath($native, $text.FullName).Replace('\', '/'))"] = $text.FullName
 }
 
 function New-FixtureArchive([string]$Format, [string]$Missing = '', [hashtable]$Replace = @{}) {
@@ -65,7 +74,7 @@ function Invoke-PackageFixture {
 foreach ($format in 'zip', 'msix', 'msi') { New-FixtureArchive -Format $format }
 $config = Get-Content -LiteralPath (Join-Path $repo 'packaging/app.json') -Raw | ConvertFrom-Json
 
-Invoke-TestSuite -ExpectedCount 18 -Body {
+Invoke-TestSuite -ExpectedCount 19 -Body {
     Describe 'Licence, notice and logo checks for Windows package payloads' {
         It 'uses the project PNG as the configured launcher icon' {
             Assert-Equal 'images/logo.png' $config.icon
@@ -85,8 +94,8 @@ Invoke-TestSuite -ExpectedCount 18 -Body {
             }
         }
         It 'accepts every text and the logo in all three artifact types' { Assert-Equal 0 (Invoke-PackageFixture) }
-        It 'rejects an MSIX without a supplied native licence text' {
-            New-FixtureArchive -Format msix -Missing 'licenses/native-LICENSE'
+        It 'rejects an MSIX without a native licence text of the catalogue' {
+            New-FixtureArchive -Format msix -Missing $nativeText
             Assert-True ((Invoke-PackageFixture) -ne 0)
             New-FixtureArchive -Format msix
         }
@@ -118,8 +127,13 @@ Invoke-TestSuite -ExpectedCount 18 -Body {
             New-FixtureArchive -Format zip
         }
         It 'accepts the restored fixture again' { Assert-Equal 0 (Invoke-PackageFixture) }
+        It 'rejects a lock that pins the model without its notice' {
+            [IO.File]::WriteAllLines($lock, [string[]]@($rows -notmatch '\.NOTICE '), $utf8)
+            Assert-True ((Invoke-PackageFixture) -ne 0)
+            [IO.File]::WriteAllLines($lock, [string[]]$rows, $utf8)
+        }
         It 'rejects a changed supplied text' {
-            New-FixtureArchive -Format msix -Replace @{ 'licenses/native-LICENSE' = $notice }
+            New-FixtureArchive -Format msix -Replace @{ $nativeText = $notice }
             Assert-True ((Invoke-PackageFixture) -ne 0)
             New-FixtureArchive -Format msix
         }

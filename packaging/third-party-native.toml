@@ -1,64 +1,35 @@
-# Native binaries outside site-packages, and texts for wheels that ship none; see AGENTS.md § 4.
+# Native binaries outside site-packages, and texts for wheels that ship none; a row with an id takes its answers from the hub's license catalogue (AGENTS.md § 4).
 
-# Recheck the native closure and upstream texts when standalone Python changes.
+# Recheck the standalone Python's native closure when it changes: Tcl's and Tk's file names do not give their patch version.
 [[component]]
-name = "Tcl 9.0.3 (standalone Python)"
-license = "TCL"
-source = "https://github.com/tcltk/tcl/tree/core-9-0-3"
+id = "tcl"
+platforms = ["linux"]
 files = ["runtime/lib/libtcl9.0.so"]
-text = ["licenses/tcl-9.0.3-LICENSE.txt"]
-require_all_texts = true
+notice = "Version 9.0.4, from the standalone Python."
 
 [[component]]
-name = "Tk 9.0.3 (standalone Python)"
-license = "TCL"
-source = "https://github.com/tcltk/tk/tree/core-9-0-3"
+id = "tk"
+platforms = ["linux"]
 files = ["runtime/lib/libtcl9tk9.0.so"]
-text = ["licenses/tk-9.0.3-LICENSE.txt"]
-require_all_texts = true
+notice = "Version 9.0.4, from the standalone Python."
 
 [[component]]
-name = "Itcl 4.3.5 (standalone Python)"
-license = "LicenseRef-Itcl-4.3.5"
-source = "https://archive.ubuntu.com/ubuntu/pool/universe/i/itcl4/itcl4_4.3.5.orig.tar.gz"
-files = ["runtime/lib/itcl4.3.5/libtcl9itcl4.3.5.so"]
-text = ["licenses/itcl-4.3.5-LICENSE.txt", "licenses/itcl-4.3.5-DOC-LICENSE.txt"]
-require_all_texts = true
+id = "itcl"
+platforms = ["linux"]
+files = ["runtime/lib/itcl4.3.5/libtcl9itcl4.3.5.so", "runtime/lib/itcl4.3.8/libtcl9itcl4.3.8.so"]
+notice = "From the standalone Python."
 
 [[component]]
-name = "Itcl 4.3.8 (standalone Python)"
-license = "LicenseRef-Itcl-4.3.8"
-source = "https://github.com/tcltk/itcl/tree/itcl-4-3-8"
-files = ["runtime/lib/itcl4.3.8/libtcl9itcl4.3.8.so"]
-# The 4.3.8 texts are byte-identical to the shipped 4.3.5 texts.
-text = ["licenses/itcl-4.3.5-LICENSE.txt", "licenses/itcl-4.3.5-DOC-LICENSE.txt"]
-require_all_texts = true
+id = "tcl-thread"
+platforms = ["linux"]
+files = ["runtime/lib/thread3.0.4/libtcl9thread3.0.4.so", "runtime/lib/thread3.0.6/libtcl9thread3.0.6.so"]
+notice = "From the standalone Python."
 
 [[component]]
-name = "Tcl Thread 3.0.4 (standalone Python)"
-license = "TCL"
-source = "https://github.com/tcltk/thread/tree/thread-3-0-4"
-files = ["runtime/lib/thread3.0.4/libtcl9thread3.0.4.so"]
-text = ["licenses/thread-3.0.4-LICENSE.txt"]
-require_all_texts = true
-
-[[component]]
-name = "Tcl Thread 3.0.6 (standalone Python)"
-license = "TCL"
-source = "https://github.com/tcltk/thread/tree/thread-3-0-6"
-files = ["runtime/lib/thread3.0.6/libtcl9thread3.0.6.so"]
-# The 3.0.6 text is byte-identical to the shipped 3.0.4 text.
-text = ["licenses/thread-3.0.4-LICENSE.txt"]
-require_all_texts = true
-
-[[component]]
-name = "PCRE2 10.46 (Ubuntu image)"
-license = "BSD-3-Clause WITH PCRE2-exception (Owner zu prüfen)"
-source = "https://github.com/PCRE2Project/pcre2/tree/pcre2-10.46 and https://launchpad.net/ubuntu/+source/pcre2"
+id = "pcre2"
+platforms = ["linux"]
 files = ["runtime/lib/libpcre2-8.so.0"]
-text = ["licenses/pcre2-10.46-LICENSE.txt", "licenses/pcre2-10.46-COPYRIGHT.txt"]
-require_all_texts = true
-archive_texts = { "licenses/pcre2-10.46-COPYRIGHT.txt" = "usr/share/doc/libpcre2-8-0/copyright" }
+archive_texts = { "licenses/pcre2/10.46/copyright" = "usr/share/doc/libpcre2-8-0/copyright" }
 
 [component.archive.amd64]
 url = "https://archive.ubuntu.com/ubuntu/pool/main/p/pcre2/libpcre2-8-0_10.46-1ubuntu0.1_amd64.deb"
@@ -71,13 +42,10 @@ sha256 = "ea8b1bcdd9b045227f3a1252d1dc1ff1579cf5a32abb7d03988c74d5fcfa5df4"
 member = "usr/lib/aarch64-linux-gnu/libpcre2-8.so.0.14.0"
 
 [[component]]
-name = "libICE 1.1.1 (Ubuntu libice6 2:1.1.1-1build1)"
-license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
-source = "http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libice"
+id = "libice"
+platforms = ["linux"]
 files = ["runtime/lib/libICE.so.6"]
-text = ["licenses/libice-1.1.1-COPYRIGHT.txt"]
-require_all_texts = true
-archive_texts = { "licenses/libice-1.1.1-COPYRIGHT.txt" = "usr/share/doc/libice6/copyright" }
+archive_texts = { "licenses/libice/copyright" = "usr/share/doc/libice6/copyright" }
 
 [component.archive.amd64]
 url = "https://archive.ubuntu.com/ubuntu/pool/main/libi/libice/libice6_1.1.1-1build1_amd64.deb"
@@ -90,13 +58,10 @@ sha256 = "c4c1771030d364b679cb8dfe67b51ddaa65d9e51377895d37b5cf3b14e02c87a"
 member = "usr/lib/aarch64-linux-gnu/libICE.so.6.3.0"
 
 [[component]]
-name = "libSM 1.2.6 (Ubuntu libsm6 2:1.2.6-1build1)"
-license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
-source = "https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libsm"
+id = "libsm"
+platforms = ["linux"]
 files = ["runtime/lib/libSM.so.6"]
-text = ["licenses/libsm-1.2.6-COPYRIGHT.txt"]
-require_all_texts = true
-archive_texts = { "licenses/libsm-1.2.6-COPYRIGHT.txt" = "usr/share/doc/libsm6/copyright" }
+archive_texts = { "licenses/libsm/copyright" = "usr/share/doc/libsm6/copyright" }
 
 [component.archive.amd64]
 url = "https://archive.ubuntu.com/ubuntu/pool/main/libs/libsm/libsm6_1.2.6-1build1_amd64.deb"
@@ -109,13 +74,10 @@ sha256 = "ff3db9035a79798eb66bdc46547d7f07c88cb64fc701cea3d0133f88843e141a"
 member = "usr/lib/aarch64-linux-gnu/libSM.so.6.0.1"
 
 [[component]]
-name = "libX11 1.8.13 (Ubuntu libx11-6 2:1.8.13-1ubuntu0.1)"
-license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung (Kopf: MIT, MIT/X11)"
-source = "https://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libx11"
+id = "libx11"
+platforms = ["linux"]
 files = ["runtime/lib/libX11.so.6"]
-text = ["licenses/libx11-1.8.13-COPYRIGHT.txt"]
-require_all_texts = true
-archive_texts = { "licenses/libx11-1.8.13-COPYRIGHT.txt" = "usr/share/doc/libx11-6/copyright" }
+archive_texts = { "licenses/libx11/copyright" = "usr/share/doc/libx11-6/copyright" }
 
 [component.archive.amd64]
 url = "https://archive.ubuntu.com/ubuntu/pool/main/libx/libx11/libx11-6_1.8.13-1ubuntu0.1_amd64.deb"
@@ -128,13 +90,10 @@ sha256 = "7a44fc1c339574186c53ef30aea110d17c339dad9553b3af1269316c50dec345"
 member = "usr/lib/aarch64-linux-gnu/libX11.so.6.4.0"
 
 [[component]]
-name = "libXext 1.3.4 (Ubuntu libxext6 2:1.3.4-1build3)"
-license = "Owner zu prüfen: Copyright-Datei nennt keine Kennung"
-source = "http://xorg.freedesktop.org/releases/individual/lib/ and https://launchpad.net/ubuntu/+source/libxext"
+id = "libxext"
+platforms = ["linux"]
 files = ["runtime/lib/libXext.so.6"]
-text = ["licenses/libxext-1.3.4-COPYRIGHT.txt"]
-require_all_texts = true
-archive_texts = { "licenses/libxext-1.3.4-COPYRIGHT.txt" = "usr/share/doc/libxext6/copyright" }
+archive_texts = { "licenses/libxext/copyright" = "usr/share/doc/libxext6/copyright" }
 
 [component.archive.amd64]
 url = "https://archive.ubuntu.com/ubuntu/pool/main/libx/libxext/libxext6_1.3.4-1build3_amd64.deb"
@@ -147,52 +106,40 @@ sha256 = "ca31152c03800241e64bb8623a642493bfc76bcfa151398931e92f277dc85fb7"
 member = "usr/lib/aarch64-linux-gnu/libXext.so.6.4.0"
 
 [[component]]
-name = "CPython"
-license = "PSF-2.0"
-source = "https://www.python.org/downloads/source/"
+id = "cpython"
+platforms = ["linux", "windows-python"]
 files = ["runtime/bin/python3*", "runtime/lib/libpython3*", "runtime/lib/python3.*/lib-dynload/*", "runtime/lib/python3.*/config-*/*", "runtime/python*.exe", "runtime/python*.dll", "runtime/DLLs/*.pyd", "runtime/Lib/venv/scripts/nt/*.exe"]
 text = ["runtime/LICENSE.txt", "runtime/lib/python3.*/LICENSE.txt"]
-text_url = "https://docs.python.org/3/license.html"
 
 [[component]]
-name = "OpenCV and opencv_contrib (ANTfrastructure chain build, Windows)"
-license = "Apache-2.0"
-source = "https://github.com/opencv/opencv and https://github.com/opencv/opencv_contrib at the hub's OPENCV_VERSION"
+id = "opencv"
+platforms = ["windows"]
 files = ["runtime/Lib/site-packages/cv2/bin/opencv_*.dll", "runtime/Lib/site-packages/cv2/python-3*/*"]
-text_url = "https://github.com/opencv/opencv/blob/5.x/LICENSE"
+notice = "The ANTfrastructure chain build, at the hub's OPENCV_VERSION."
 
-# The chain configures FFmpeg with --enable-gpl --enable-version3 (hub Build-FfmpegFromSource.ps1).
 [[component]]
-name = "FFmpeg (ANTfrastructure chain build, Windows)"
-license = "GPL-3.0-or-later"
-source = "https://ffmpeg.org/releases/ at the hub's FFMPEG_VERSION; build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure"
+id = "ffmpeg"
+platforms = ["windows"]
 files = ["runtime/Lib/site-packages/cv2/bin/av*.dll", "runtime/Lib/site-packages/cv2/bin/sw*.dll", "runtime/Lib/site-packages/cv2/bin/postproc*.dll"]
-text_url = "https://www.gnu.org/licenses/gpl-3.0.txt"
+notice = "The ANTfrastructure chain build, at the hub's FFMPEG_VERSION. Build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure."
 
 [[component]]
-name = "NVIDIA CUDA 13.5 runtime libraries (Windows OpenCV closure)"
-license = "LicenseRef-NVIDIA-CUDA-Toolkit-13.5"
-source = "https://developer.nvidia.com/cuda-toolkit"
+id = "cuda"
+platforms = ["windows"]
 files = ["runtime/Lib/site-packages/cv2/bin/cublas64_13.dll", "runtime/Lib/site-packages/cv2/bin/cublasLt64_13.dll", "runtime/Lib/site-packages/cv2/bin/cufft64_12.dll", "runtime/Lib/site-packages/cv2/bin/npp*64_13.dll"]
-text = ["licenses/nvidia-cuda-13.5-LICENSE.txt"]
-require_all_texts = true
+notice = "Part of the Windows OpenCV closure."
 
 [[component]]
-name = "NVIDIA cuDNN 9.29.0.40 runtime (Windows OpenCV closure)"
-license = "LicenseRef-NVIDIA-cuDNN-9.29.0.40"
-source = "https://developer.nvidia.com/cudnn"
+id = "cudnn"
+platforms = ["windows"]
 files = ["runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll"]
-text = ["licenses/nvidia-cudnn-9.29.0.40-LICENSE.txt"]
-require_all_texts = true
+notice = "Part of the Windows OpenCV closure."
 
-# The hub's bundle builder copies the rocm image's module beside the chain ORT; packaging/native-license-provenance.md names each text's source.
 [[component]]
-name = "ONNX Runtime execution provider for AMD GPUs, MIGraphX plugin (ANTfrastructure chain build)"
-license = "MIT, with statically linked parts under MIT, Apache-2.0, BSD-3-Clause, BSL-1.0 and Zlib"
-source = "https://github.com/onnxruntime/onnxruntime-ep-amdgpu at the hub's ORT_AMDGPU_EP_COMMIT, with fmt, GSL, nlohmann/json, zlib, Protocol Buffers, Abseil, ONNX, FlatBuffers and range-v3 at the hub's ORT_AMDGPU_EP_* pins"
+id = "onnxruntime-ep-amdgpu"
+platforms = ["linux"]
 files = ["runtime/lib/python3.*/site-packages/onnxruntime/capi/libmigraphx-ep.so"]
-text = ["licenses/onnxruntime-ep-amdgpu-LICENSE", "licenses/onnxruntime-ep-amdgpu-LICENSES-Apache-2.0.txt", "licenses/onnxruntime-ep-amdgpu-LICENSES-BSD-3-Clause.txt", "licenses/onnxruntime-ep-amdgpu-LICENSES-LLVM-exception.txt", "licenses/onnxruntime-ep-amdgpu-LICENSES-MIT.txt", "licenses/onnxruntime-ep-amdgpu-LICENSES-MPL-2.0.txt", "licenses/onnxruntime-ep-amdgpu-absl-LICENSE", "licenses/onnxruntime-ep-amdgpu-flatbuffers-LICENSE", "licenses/onnxruntime-ep-amdgpu-fmt-LICENSE", "licenses/onnxruntime-ep-amdgpu-gsl-LICENSE", "licenses/onnxruntime-ep-amdgpu-json-LICENSE.MIT", "licenses/onnxruntime-ep-amdgpu-onnx-LICENSE", "licenses/onnxruntime-ep-amdgpu-protobuf-LICENSE", "licenses/onnxruntime-ep-amdgpu-protobuf-utf8_range-LICENSE", "licenses/onnxruntime-ep-amdgpu-range-v3-LICENSE.txt", "licenses/onnxruntime-ep-amdgpu-zlib-LICENSE"]
-require_all_texts = true
+notice = "The ANTfrastructure chain build, at the hub's ORT_AMDGPU_EP_COMMIT, with the parts linked in at its ORT_AMDGPU_EP_* pins."
 
 [[component]]
 name = "ANTfrastructure app launcher"
@@ -202,256 +149,270 @@ files = ["*.exe"]
 text_url = "https://github.com/Kataglyphis/ANTfrastructure/blob/develop/LICENSE"
 
 [[component]]
-name = "uv script launchers"
-license = "MIT OR Apache-2.0"
-source = "https://github.com/astral-sh/uv"
+id = "uv"
+platforms = ["windows"]
 files = ["runtime/Scripts/*.exe"]
-text_url = "https://github.com/astral-sh/uv/blob/main/LICENSE-MIT"
 
 [[component]]
-name = "GNU C Library (the family image's Ubuntu glibc)"
-license = "LGPL-2.1-or-later"
-source = "https://sourceware.org/glibc/ and https://launchpad.net/ubuntu/+source/glibc"
+id = "glibc"
+platforms = ["linux"]
 files = ["runtime/bin/ld-linux-*", "runtime/libexec/gstreamer/ld-linux-*", "runtime/lib/glibc/*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
+notice = "The family image's Ubuntu glibc."
 
 [[component]]
-name = "GCC runtime libraries (libstdc++, libgcc_s)"
-license = "GPL-3.0-or-later WITH GCC-exception-3.1"
-source = "https://gcc.gnu.org/"
+id = "gcc-runtime"
+platforms = ["linux"]
 files = ["runtime/lib/libstdc++*", "runtime/lib/libgcc_s*", "runtime/lib/libatomic*", "runtime/lib/libgomp*"]
-text_url = "https://www.gnu.org/licenses/gcc-exception-3.1.html"
 
 [[component]]
-name = "GStreamer"
-license = "LGPL-2.1-or-later"
-source = "https://gitlab.freedesktop.org/gstreamer/gstreamer"
+id = "gstreamer"
+platforms = ["linux"]
 files = ["runtime/lib/libgst*", "runtime/lib/gstreamer-1.0/*", "runtime/libexec/gstreamer/gst-*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "GLib"
-license = "LGPL-2.1-or-later"
-source = "https://gitlab.gnome.org/GNOME/glib"
+id = "glib"
+platforms = ["linux"]
 files = ["runtime/lib/libglib-2.0*", "runtime/lib/libgmodule-2.0*", "runtime/lib/libgobject-2.0*", "runtime/lib/libgio-2.0*", "runtime/lib/libgthread-2.0*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "libgudev"
-license = "LGPL-2.1-or-later"
-source = "https://gitlab.gnome.org/GNOME/libgudev"
+id = "libgudev"
+platforms = ["linux"]
 files = ["runtime/lib/libgudev-*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "ORC"
-license = "BSD-2-Clause"
-source = "https://gitlab.freedesktop.org/gstreamer/orc"
+id = "orc"
+platforms = ["linux"]
 files = ["runtime/lib/liborc-*"]
-text_url = "https://gitlab.freedesktop.org/gstreamer/orc/-/raw/main/COPYING"
 
 [[component]]
-name = "libv4l (v4l-utils)"
-license = "LGPL-2.1-or-later"
-source = "https://git.linuxtv.org/v4l-utils.git"
+id = "v4l-utils"
+platforms = ["linux"]
 files = ["runtime/lib/libv4l*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "libudev (systemd)"
-license = "LGPL-2.1-or-later"
-source = "https://github.com/systemd/systemd"
+id = "systemd-libudev"
+platforms = ["linux"]
 files = ["runtime/lib/libudev*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "libdrm"
-license = "MIT"
-source = "https://gitlab.freedesktop.org/mesa/drm"
+id = "libdrm"
+platforms = ["linux"]
 files = ["runtime/lib/libdrm*"]
-text_url = "https://gitlab.freedesktop.org/mesa/drm/-/blob/main/xf86drm.c"
 
 [[component]]
-name = "libxcb, libXau, libXdmcp (X.Org)"
-license = "MIT"
-source = "https://gitlab.freedesktop.org/xorg/lib"
-files = ["runtime/lib/libxcb*", "runtime/lib/libXau*", "runtime/lib/libXdmcp*"]
-text_url = "https://gitlab.freedesktop.org/xorg/lib/libxcb/-/raw/master/COPYING"
+id = "libxcb"
+platforms = ["linux"]
+files = ["runtime/lib/libxcb*"]
 
 [[component]]
-name = "libjpeg-turbo"
-license = "IJG AND BSD-3-Clause AND Zlib"
-source = "https://github.com/libjpeg-turbo/libjpeg-turbo"
+id = "libxau"
+platforms = ["linux"]
+files = ["runtime/lib/libXau*"]
+
+[[component]]
+id = "libxdmcp"
+platforms = ["linux"]
+files = ["runtime/lib/libXdmcp*"]
+
+[[component]]
+id = "libjpeg-turbo"
+platforms = ["linux"]
 files = ["runtime/lib/libjpeg*", "runtime/lib/libturbojpeg*"]
-text_url = "https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md"
 
 [[component]]
-name = "zlib"
-license = "Zlib"
-source = "https://zlib.net/"
+id = "zlib"
+platforms = ["linux"]
 files = ["runtime/lib/libz.so*"]
-text_url = "https://zlib.net/zlib_license.html"
 
 [[component]]
-name = "bzip2"
-license = "bzip2-1.0.6"
-source = "https://sourceware.org/bzip2/"
+id = "bzip2"
+platforms = ["linux"]
 files = ["runtime/lib/libbz2*"]
-text_url = "https://sourceware.org/git/?p=bzip2.git;a=blob;f=LICENSE"
 
 [[component]]
-name = "XZ Utils (liblzma)"
-license = "0BSD"
-source = "https://tukaani.org/xz/"
+id = "xz"
+platforms = ["linux"]
 files = ["runtime/lib/liblzma*"]
-text_url = "https://github.com/tukaani-project/xz/blob/master/COPYING.0BSD"
 
 [[component]]
-name = "Zstandard"
-license = "BSD-3-Clause OR GPL-2.0-only"
-source = "https://github.com/facebook/zstd"
+id = "zstd"
+platforms = ["linux"]
 files = ["runtime/lib/libzstd*"]
-text_url = "https://github.com/facebook/zstd/blob/dev/LICENSE"
 
 [[component]]
-name = "OpenSSL"
-license = "Apache-2.0"
-source = "https://www.openssl.org/source/"
+id = "openssl"
+platforms = ["linux", "windows-python"]
 files = ["runtime/lib/libssl*", "runtime/lib/libcrypto*", "runtime/DLLs/libssl-*", "runtime/DLLs/libcrypto-*"]
-text_url = "https://www.openssl.org/source/license.html"
 
 [[component]]
-name = "libffi"
-license = "MIT"
-source = "https://github.com/libffi/libffi"
+id = "libffi"
+platforms = ["linux", "windows-python"]
 files = ["runtime/lib/libffi*", "runtime/DLLs/libffi-*"]
-text_url = "https://github.com/libffi/libffi/blob/master/LICENSE"
 
 [[component]]
-name = "mpdecimal"
-license = "BSD-2-Clause"
-source = "https://www.bytereef.org/mpdecimal/"
+id = "mpdecimal"
+platforms = ["linux"]
 files = ["runtime/lib/libmpdec*"]
-text_url = "https://www.bytereef.org/mpdecimal/doc/libmpdec/license.html"
 
 [[component]]
-name = "ncurses"
-license = "X11"
-source = "https://invisible-island.net/ncurses/"
+id = "ncurses"
+platforms = ["linux"]
 files = ["runtime/lib/libncurses*", "runtime/lib/libpanel*", "runtime/lib/libtinfo*", "runtime/lib/libform*", "runtime/lib/libmenu*"]
-text_url = "https://invisible-island.net/ncurses/ncurses-license.html"
 
 [[component]]
-name = "SQLite"
-license = "blessing"
-source = "https://sqlite.org/"
+id = "sqlite"
+platforms = ["linux", "windows-python"]
 files = ["runtime/lib/libsqlite3*", "runtime/DLLs/sqlite3.dll"]
 text_url = "https://sqlite.org/copyright.html"
 
 [[component]]
-name = "libuuid (util-linux)"
-license = "BSD-3-Clause"
-source = "https://github.com/util-linux/util-linux"
+id = "libuuid"
+platforms = ["linux"]
 files = ["runtime/lib/libuuid*"]
-text_url = "https://github.com/util-linux/util-linux/blob/master/libuuid/COPYING"
 
 [[component]]
-name = "libtommath"
-license = "Unlicense"
-source = "https://github.com/libtom/libtommath"
+id = "libtommath"
+platforms = ["windows-python"]
 files = ["runtime/DLLs/libtommath.dll"]
-text_url = "https://github.com/libtom/libtommath/blob/develop/LICENSE"
 
 [[component]]
-name = "libcamera"
-license = "LGPL-2.1-or-later"
-source = "https://git.libcamera.org/libcamera/libcamera.git"
+id = "libcamera"
+platforms = ["linux"]
 files = ["runtime/lib/libcamera*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "libpisp (Raspberry Pi)"
-license = "BSD-2-Clause"
-source = "https://github.com/raspberrypi/libpisp"
+id = "libpisp"
+platforms = ["linux"]
 files = ["runtime/lib/libpisp*"]
-text_url = "https://github.com/raspberrypi/libpisp/blob/main/LICENSE"
 
 [[component]]
-name = "libyaml"
-license = "MIT"
-source = "https://github.com/yaml/libyaml"
+id = "libyaml"
+platforms = ["linux"]
 files = ["runtime/lib/libyaml*"]
-text_url = "https://github.com/yaml/libyaml/blob/master/License"
 
 [[component]]
-name = "elfutils (libdw, libelf)"
-license = "GPL-2.0-or-later OR LGPL-3.0-or-later"
-source = "https://sourceware.org/elfutils/"
+id = "elfutils"
+platforms = ["linux"]
 files = ["runtime/lib/libdw*", "runtime/lib/libelf*"]
-text_url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
 
 [[component]]
-name = "GnuTLS"
-license = "LGPL-2.1-or-later"
-source = "https://gnutls.org/"
+id = "gnutls"
+platforms = ["linux"]
 files = ["runtime/lib/libgnutls*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "Nettle (libnettle, libhogweed)"
-license = "GPL-2.0-or-later OR LGPL-3.0-or-later"
-source = "https://www.lysator.liu.se/~nisse/nettle/"
+id = "nettle"
+platforms = ["linux"]
 files = ["runtime/lib/libnettle*", "runtime/lib/libhogweed*"]
-text_url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
 
 [[component]]
-name = "GMP"
-license = "GPL-2.0-or-later OR LGPL-3.0-or-later"
-source = "https://gmplib.org/"
+id = "gmp"
+platforms = ["linux"]
 files = ["runtime/lib/libgmp*"]
-text_url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
 
 [[component]]
-name = "libidn2"
-license = "GPL-2.0-or-later OR LGPL-3.0-or-later"
-source = "https://gitlab.com/libidn/libidn2"
+id = "libidn2"
+platforms = ["linux"]
 files = ["runtime/lib/libidn2*"]
-text_url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
 
 [[component]]
-name = "libunistring"
-license = "GPL-2.0-or-later OR LGPL-3.0-or-later"
-source = "https://www.gnu.org/software/libunistring/"
+id = "libunistring"
+platforms = ["linux"]
 files = ["runtime/lib/libunistring*"]
-text_url = "https://www.gnu.org/licenses/lgpl-3.0.txt"
 
 [[component]]
-name = "libtasn1"
-license = "LGPL-2.1-or-later"
-source = "https://www.gnu.org/software/libtasn1/"
+id = "libtasn1"
+platforms = ["linux"]
 files = ["runtime/lib/libtasn1*"]
-text_url = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
 
 [[component]]
-name = "p11-kit"
-license = "BSD-3-Clause"
-source = "https://github.com/p11-glue/p11-kit"
+id = "p11-kit"
+platforms = ["linux"]
 files = ["runtime/lib/libp11-kit*"]
-text_url = "https://github.com/p11-glue/p11-kit/blob/master/COPYING"
 
 [[component]]
-name = "libglvnd (libGLdispatch, libGLESv2)"
-license = "MIT"
-source = "https://gitlab.freedesktop.org/glvnd/libglvnd"
+id = "libglvnd"
+platforms = ["linux"]
 files = ["runtime/lib/libGLdispatch*", "runtime/lib/libGLESv2*", "runtime/lib/libGLX*", "runtime/lib/libEGL*", "runtime/lib/libOpenGL*"]
-text_url = "https://gitlab.freedesktop.org/glvnd/libglvnd/-/blob/master/README.md"
 
 [[component]]
-name = "Microsoft Visual C++ runtime (redistributable, not open source)"
-license = "LicenseRef-Microsoft-Visual-Cpp-Redistributable"
-source = "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist"
-files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll"]
-text_url = "https://visualstudio.microsoft.com/license-terms/"
+id = "msvc-runtime"
+platforms = ["windows", "windows-python"]
+files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll", "runtime/Lib/site-packages/*.libs/msvcp140-*.dll"]
+
+# Libraries inside a wheel's own *.libs folder. A GNU library is named with the hash of its build, so a new wheel needs its source looked up again.
+[[component]]
+name = "FFmpeg, in opencv-python's wheel"
+version = "8.1.1"
+license = "LGPL-2.1-or-later"
+source = "https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-c4204469.so.62.28.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f388f22c.so.62.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-8d3f2f4f.so.11.14.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-4762a711.so.62.12.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-befbbc48.so.60.26.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-2dfded3b.so.6.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-fe215b0b.so.9.5.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-72930352.so.62.28.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f3cfd3f5.so.62.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-e1324a1e.so.11.14.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-3d8eec66.so.62.12.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-8f5e7298.so.60.26.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-4e764699.so.6.3.101", "runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-9061c2fd.so.9.5.101"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+notice = "Built with --enable-openssl --enable-libvpx --enable-shared by docker/manylinux_2_28 in https://github.com/opencv/opencv-python/tree/93."
+
+[[component]]
+name = "Qt, in opencv-python's wheel"
+version = "5.15.19"
+license = "LGPL-3.0-only"
+source = "https://download.qt.io/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Core-9088e21b.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Gui-afbd4980.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Test-2553f470.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Widgets-5be2f68b.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5XcbQpa-bb93e554.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Core-fd04ed63.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Gui-adaf4505.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Test-3a7669a9.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5Widgets-c5b7765c.so.5.15.19", "runtime/lib/python3.*/site-packages/opencv_python.libs/libQt5XcbQpa-55972f99.so.5.15.19"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+notice = "Built by docker/manylinux_2_28 in https://github.com/opencv/opencv-python/tree/93."
+
+[[component]]
+name = "GCC's Fortran runtime, in the wheels of numpy and opencv-python"
+version = "8.5.0-28.el8_10.alma.1"
+license = "GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later"
+source = "https://vault.almalinux.org/8.10/BaseOS/Source/Packages/gcc-8.5.0-28.el8_10.alma.1.src.rpm"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libgfortran-83c28eba.so.5.0.0", "runtime/lib/python3.*/site-packages/opencv_python.libs/libquadmath-2284e583.so.0.0.0", "runtime/lib/python3.*/site-packages/opencv_python.libs/libgfortran-e1b7dfc8.so.5.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libgfortran-83c28eba-468e71e5.so.5.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libquadmath-2284e583-a9307bba.so.0.0.0", "runtime/lib/python3.*/site-packages/numpy.libs/libgfortran-e1b7dfc8-d8198c01.so.5.0.0"]
+text = ["runtime/lib/python3.*/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+notice = "AlmaLinux 8's libgfortran and libquadmath."
+
+[[component]]
+name = "OpenBLAS with GCC's Fortran runtime linked in, in numpy's Windows x64 wheel"
+version = "10.3.0"
+license = "BSD-3-Clause AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later"
+source = "https://ftp.gnu.org/gnu/gcc/gcc-10.3.0/gcc-10.3.0.tar.xz"
+files = ["runtime/Lib/site-packages/numpy.libs/libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll"]
+text = ["runtime/Lib/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+notice = "The source is that of the GCC runtime. OpenBLAS: https://github.com/OpenMathLib/OpenBLAS."
+
+[[component]]
+name = "OpenBLAS, in numpy's wheel"
+license = "BSD-3-Clause"
+source = "https://github.com/OpenMathLib/OpenBLAS"
+files = ["runtime/lib/python3.*/site-packages/numpy.libs/libscipy_openblas64_-*.so", "runtime/Lib/site-packages/numpy.libs/scipy_openblas-*.dll"]
+text = ["runtime/lib/python3.*/site-packages/numpy-*.dist-info/licenses/LICENSE.txt", "runtime/Lib/site-packages/numpy-*.dist-info/licenses/LICENSE.txt"]
+
+[[component]]
+name = "Other libraries in opencv-python's wheel (AOM, libavif, OpenSSL, libdrm, OpenBLAS, PCRE2, libpng, libvpx, X11, XCB and xkbcommon)"
+license = "BSD-2-Clause AND BSD-3-Clause AND MIT AND OpenSSL AND libpng-2.0"
+source = "https://github.com/opencv/opencv-python/tree/93"
+files = ["runtime/lib/python3.*/site-packages/opencv_python.libs/libaom-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libavif-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libcrypto-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libssl-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libdrm-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libopenblasp-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libpcre2-16-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libpng16-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libvpx-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libX11-xcb-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libXau-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libxcb-*", "runtime/lib/python3.*/site-packages/opencv_python.libs/libxkbcommon-*"]
+text = ["runtime/lib/python3.*/site-packages/opencv_python-*.dist-info/LICENSE-3RD-PARTY.txt"]
+
+[[component]]
+name = "FreeType, in Pillow's wheel"
+version = "2.14.3"
+license = "FTL OR GPL-2.0-or-later"
+source = "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libfreetype-57f805ba.so.6.20.6", "runtime/lib/python3.*/site-packages/pillow.libs/libfreetype-6d43b1fe.so.6.20.6"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
+
+[[component]]
+name = "Zstandard, in Pillow's wheel"
+version = "1.5.7"
+license = "BSD-3-Clause OR GPL-2.0-only"
+source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libzstd-40ad5e7e.so.1.5.7", "runtime/lib/python3.*/site-packages/pillow.libs/libzstd-79fd2b21.so.1.5.7"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
+
+[[component]]
+name = "Other libraries in Pillow's wheel (libavif, Brotli, HarfBuzz, libjpeg-turbo, Little CMS, liblzma, OpenJPEG, libpng, LibTIFF, libwebp, Xau and XCB)"
+license = "BSD-2-Clause AND BSD-3-Clause AND MIT AND MIT-Modern-Variant AND IJG AND 0BSD AND libpng-2.0 AND libtiff"
+source = "https://github.com/python-pillow/Pillow/tree/13.0.0"
+files = ["runtime/lib/python3.*/site-packages/pillow.libs/libXau-*", "runtime/lib/python3.*/site-packages/pillow.libs/libavif-*", "runtime/lib/python3.*/site-packages/pillow.libs/libbrotlicommon-*", "runtime/lib/python3.*/site-packages/pillow.libs/libbrotlidec-*", "runtime/lib/python3.*/site-packages/pillow.libs/libharfbuzz-*", "runtime/lib/python3.*/site-packages/pillow.libs/libjpeg-*", "runtime/lib/python3.*/site-packages/pillow.libs/liblcms2-*", "runtime/lib/python3.*/site-packages/pillow.libs/liblzma-*", "runtime/lib/python3.*/site-packages/pillow.libs/libopenjp2-*", "runtime/lib/python3.*/site-packages/pillow.libs/libpng16-*", "runtime/lib/python3.*/site-packages/pillow.libs/libsharpyuv-*", "runtime/lib/python3.*/site-packages/pillow.libs/libtiff-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebp-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebpdemux-*", "runtime/lib/python3.*/site-packages/pillow.libs/libwebpmux-*", "runtime/lib/python3.*/site-packages/pillow.libs/libxcb-*"]
+text = ["runtime/lib/python3.*/site-packages/pillow-*.dist-info/licenses/LICENSE"]
 
 # Upstream texts at the locked version; app.json ships each to the bundle's licenses/.
 [[python_text]]
@@ -469,3 +430,8 @@ files = ["licenses/loguru-LICENSE"]
 [[python_text]]
 name = "antlr4-python3-runtime"
 files = ["licenses/antlr4-python3-runtime-LICENSE.txt"]
+
+# Where the source of a distribution under a GNU or Mozilla license lies; {version} is the shipped one.
+[[python_source]]
+name = "tqdm"
+source = "https://files.pythonhosted.org/packages/source/t/tqdm/tqdm-{version}.tar.gz"

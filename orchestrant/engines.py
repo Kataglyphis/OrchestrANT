@@ -3,18 +3,32 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+import sysconfig
+from pathlib import Path
 from typing import TYPE_CHECKING
+
+from orchestrant.paths import packaged_data_dir
 
 
 if TYPE_CHECKING:
     import argparse
-    from pathlib import Path
 
     from orchestrant.genai.engine import GenaiEngine
     from orchestrant.oxidant import RustGenaiEngine
 
 NO_BRIDGE = "this build has no orchestrant._oxidant (a cross build, an sdist or riscv64), so Python's ONNX Runtime runs"
+
+NO_BRIDGE_IN_PACKAGE = (
+    "this package has no orchestrant._oxidant, so the slower Python engine would run; "
+    "build its wheel from a checkout with third_party/OxidANT and cargo"
+)
+
+NO_NOTICES_IN_PACKAGE = (
+    "this package has orchestrant._oxidant without all files of orchestrant/_oxidant_licenses, "
+    "the notices of the Rust crates in it"
+)
 
 
 def bridge_built() -> bool:
@@ -27,6 +41,39 @@ def resolve_engine(name: str) -> tuple[str, str | None]:
     if name != "auto":
         return name, None
     return ("oxidant", None) if bridge_built() else ("python", NO_BRIDGE)
+
+
+def notices_beside_bridge() -> bool:
+    """Whether the module has every notice that the manifest beside it names; true without a module."""
+    spec = importlib.util.find_spec("orchestrant._oxidant")
+    if spec is None or spec.origin is None:
+        return True
+    notices = Path(spec.origin).with_name("_oxidant_licenses")
+    try:
+        crates = json.loads((notices / "manifest.json").read_text(encoding="utf-8"))[
+            "packages"
+        ]
+        texts = [notices / file["path"] for crate in crates for file in crate["files"]]
+    except (OSError, ValueError, KeyError):
+        return False
+    return bool(texts) and all(text.is_file() for text in texts)
+
+
+def package_fault() -> str | None:
+    """What is wrong with a package's Rust engine: missing, or without its crates' notices; None outside a package."""
+    if packaged_data_dir() is None:
+        return None
+    if bridge_built():
+        return None if notices_beside_bridge() else NO_NOTICES_IN_PACKAGE
+    # The arm64 cross lane builds no module (setup.py), so its package runs Python by design.
+    return None if sysconfig.get_platform() == "win-arm64" else NO_BRIDGE_IN_PACKAGE
+
+
+def package_backend_fault(fallback_reason: str | None) -> str | None:
+    """What is wrong with a package whose Rust engine fell back from ONNX Runtime to tract; None outside a package."""
+    if fallback_reason is None or packaged_data_dir() is None:
+        return None
+    return f"this package's Rust engine cannot use ONNX Runtime and fell back to tract: {fallback_reason}"
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

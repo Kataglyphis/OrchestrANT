@@ -44,6 +44,14 @@ class TestBundleDataDir:
         monkeypatch.setattr(sys, "prefix", str(tmp_path / ".venv"))
         assert paths.bundle_data_dir() is None
 
+    def test_a_named_data_dir_makes_no_package(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """A checkout may set ORCHESTRANT_DATA_DIR and is still a checkout."""
+        monkeypatch.setattr(sys, "prefix", str(tmp_path / ".venv"))
+        monkeypatch.setenv("ORCHESTRANT_DATA_DIR", str(tmp_path))
+        assert paths.packaged_data_dir() is None
+
 
 class TestModelPath:
     """The default model is searched in a fixed order."""

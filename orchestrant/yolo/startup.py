@@ -177,6 +177,8 @@ def detector_for(args: argparse.Namespace, model: str) -> Detector | RustDetecto
 def _load_detector(
     args: argparse.Namespace, sys_monitor: SystemMonitor
 ) -> Detector | RustDetector:
+    if fallback := getattr(args, "engine_fallback", None):
+        logger.warning("Engine: {}", fallback)
     logger.info("Loading model: {}", args.model)
     try:
         detector = detector_for(args, args.model)

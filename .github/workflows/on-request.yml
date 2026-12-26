@@ -75,7 +75,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-      actions: write
+      actions: read
     uses: ./.github/workflows/linux-gpu-inventory.yml
     secrets: inherit
 
@@ -85,6 +85,6 @@ jobs:
     permissions:
       contents: read
       packages: read
-      actions: write
+      actions: read
     uses: ./.github/workflows/windows-directml.yml
     secrets: inherit

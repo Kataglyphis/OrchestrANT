@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import json
 import os
 import subprocess
 import sys
+import sysconfig
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -20,7 +24,6 @@ from orchestrant.genai.engine import GenaiError, GenerationOptions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 
 def test_the_wheels_versioned_core_library_is_the_one_named(
@@ -438,6 +441,73 @@ def test_auto_runs_rust_where_the_bridge_is_built_and_names_the_python_fallback(
     assert engines.resolve_engine("auto") == ("python", engines.NO_BRIDGE)
     assert engines.resolve_engine("oxidant") == ("oxidant", None)
     assert engines.resolve_engine("python") == ("python", None)
+
+
+@pytest.mark.parametrize(
+    ("layout", "platform", "built", "faulty"),
+    [
+        ("package", "win-amd64", False, True),
+        ("package", "linux-x86_64", False, True),
+        ("package", "win-arm64", False, False),
+        ("package", "win-amd64", True, False),
+        ("checkout", "win-amd64", False, False),
+    ],
+    ids=["windows_x64", "linux", "windows_arm64", "with_the_module", "checkout"],
+)
+def test_only_a_package_must_carry_the_module(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    layout: str,
+    platform: str,
+    built: bool,  # noqa: FBT001
+    faulty: bool,  # noqa: FBT001
+) -> None:
+    """A package without it fails whichever engine is named; only the arm64 cross package is built that way."""
+    data_dir = json.loads(
+        (Path(__file__).parents[2] / "packaging/app.json").read_text(encoding="utf-8")
+    )["data_dir"]
+    if layout == "package":
+        (tmp_path / data_dir).mkdir(parents=True)
+    monkeypatch.setattr(sys, "prefix", str(tmp_path / "runtime"))
+    monkeypatch.setattr(sysconfig, "get_platform", lambda: platform)
+    monkeypatch.setattr(engines, "bridge_built", lambda: built)
+    monkeypatch.setattr(engines, "notices_beside_bridge", lambda: True)
+    assert (engines.package_fault() is not None) is faulty
+
+
+@pytest.mark.parametrize(
+    ("manifest", "text", "staged"),
+    [
+        ('{"packages": [{"files": [{"path": "tract/LICENSE"}]}]}', True, True),
+        ('{"packages": [{"files": [{"path": "tract/LICENSE"}]}]}', False, False),
+        ('{"packages": []}', True, False),
+        ("{}", True, False),
+        (None, True, False),
+    ],
+    ids=["staged", "no_text", "no_crate", "no_list", "no_manifest"],
+)
+def test_a_package_with_the_module_must_carry_its_crate_notices(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    manifest: str | None,
+    text: bool,  # noqa: FBT001
+    staged: bool,  # noqa: FBT001
+) -> None:
+    """The self-test fails for a module without its manifest, or without a text that the manifest names."""
+    module = tmp_path / "_oxidant.pyd"
+    notices = tmp_path / "_oxidant_licenses"
+    (notices / "tract").mkdir(parents=True)
+    if manifest is not None:
+        (notices / "manifest.json").write_text(manifest)
+    if text:
+        (notices / "tract/LICENSE").write_text("MIT")
+    spec = importlib.machinery.ModuleSpec(
+        "orchestrant._oxidant", None, origin=str(module)
+    )
+    monkeypatch.setattr(importlib.util, "find_spec", lambda _name: spec)
+    monkeypatch.setattr(engines, "packaged_data_dir", lambda: tmp_path)
+    expected = None if staged else engines.NO_NOTICES_IN_PACKAGE
+    assert engines.package_fault() == expected
 
 
 @pytest.mark.parametrize(

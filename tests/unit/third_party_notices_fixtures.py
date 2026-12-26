@@ -110,3 +110,23 @@ def _tar(path: Path, members: dict[str, bytes]) -> Path:
             info.size = len(data)
             archive.addfile(info, io.BytesIO(data))
     return path
+
+
+def _notice(tmp_path: Path, native_toml: Path, members: dict[str, bytes]) -> bytes:
+    built = _tar(tmp_path / "pre-linux-x86_64.tar.gz", members)
+    components, supplied = notices.load_components(native_toml)
+    return notices.generate(
+        [notices.read_package(built)], components, supplied
+    ).encode()
+
+
+def _shipped(
+    tmp_path: Path, native_toml: Path, members: dict[str, bytes] | None = None
+) -> Path:
+    """A tar.gz package whose root carries the notice generated from its own contents."""
+    members = members if members is not None else _members()
+    notice = _notice(tmp_path, native_toml, members)
+    return _tar(
+        tmp_path / "orchestrant-0.0.1-linux-x86_64.tar.gz",
+        {**members, notices.NOTICE_NAME: notice},
+    )

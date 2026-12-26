@@ -320,6 +320,8 @@ ignore = ["CPY001"]
 "tests/conftest.py" = ["INP001"]
 # A sibling of third_party_notices.py, which runs by path under python3 -I and imports it.
 "scripts/third_party_notices_binary.py" = ["INP001"]
+"scripts/third_party_notices_crates.py" = ["INP001"]
+"scripts/third_party_notices_source.py" = ["INP001"]
 # Smoke checks import lazily so a broken wheel fails its check, not the import; the runner prints by design.
 "orchestrant/smoke/*.py" = ["PLC0415"]
 "orchestrant/smoke/__main__.py" = ["T201"]

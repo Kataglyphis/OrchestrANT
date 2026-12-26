@@ -12,14 +12,17 @@ LOCK_NAME = "models.lock"
 FETCH_COMMAND = "python third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py --lock resources/models/models.lock"
 
 
-def bundle_data_dir() -> Path | None:
-    """The data directory of a packaged install; None in a checkout or a plain venv."""
-    env = os.getenv("ORCHESTRANT_DATA_DIR")
-    if env:
-        return Path(env)
+def packaged_data_dir() -> Path | None:
+    """The data directory beside a package's own interpreter; None in a checkout or a plain venv."""
     # A bundle keeps the interpreter in <root>/runtime and its data in <root>/share/orchestrant.
     candidate = Path(sys.prefix).parent / "share" / "orchestrant"
     return candidate if candidate.is_dir() else None
+
+
+def bundle_data_dir() -> Path | None:
+    """The directory ORCHESTRANT_DATA_DIR names, else a packaged install's own; None in a checkout or a plain venv."""
+    env = os.getenv("ORCHESTRANT_DATA_DIR")
+    return Path(env) if env else packaged_data_dir()
 
 
 def default_model_name() -> str:

@@ -19,7 +19,7 @@ $wheels = New-FixtureDirectory -RelativePath 'wheels'
 $packages = New-FixtureDirectory -RelativePath 'packages'
 $null = New-Item -ItemType Directory -Force -Path $capi, $monitorDir, $modelDir
 [IO.File]::WriteAllText($vendorMarker, 'nvidia')
-$hubModules = 'WindowsOrtLicense.Common', 'WindowsOrtProvenance.Common', 'WindowsMsiLicense.Common', 'WindowsPackageBinary.Common', 'WindowsPythonWheel.Common', 'WindowsScripts.Shared', 'WindowsTargetArch.Common'
+$hubModules = 'WindowsDataLock.Common', 'WindowsOrtLicense.Common', 'WindowsOrtProvenance.Common', 'WindowsMsiLicense.Common', 'WindowsPackageBinary.Common', 'WindowsPythonWheel.Common', 'WindowsScripts.Shared', 'WindowsTargetArch.Common'
 Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath (@($hubModules | ForEach-Object { "windows/scripts/modules/$_.psm1" }) + 'linux/scripts/verify_package_binary.py', 'linux/scripts/verify_package_license.py', 'shared/python/verify_locked_files.py', 'linux/scripts/lib/fetch-data-lock.py')
 $lockRows = foreach ($name in $modelNames) {
     $file = Join-Path $modelDir $name

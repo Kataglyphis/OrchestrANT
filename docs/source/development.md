@@ -10,6 +10,25 @@ CI starts every MSI, MSIX, zip, deb, AppImage and tar.gz with `yolo-monitor --se
 `self_test` in `packaging/app.json`. ONNX Runtime prints a notice with braces before the report, so
 the report must stay last, between a bare `{` line and a bare `}` line.
 
+A package whose wheel lacks `orchestrant._oxidant` fails that self-test, whichever `--engine` it names (`package_fault` in
+`orchestrant/engines.py`). `setup.py` leaves the module out without an error where it finds no
+OxidANT or no cargo, and `--engine auto` would then run the slower Python engine. A checkout and a
+plain venv are not packages and keep running Python's engine. A package also fails when OxidANT cannot
+use ONNX Runtime and falls back to tract; no package is meant to run on tract. The Windows arm64 package is the one
+exception, because its cross lane builds no module. `test_thread_safety.py` asks the same of the
+free-threaded Windows x64 wheel, which no package holds.
+
+A test sync leaves its compiled module in the tree, and the sdist takes it along. `setup.py` drops
+the compiled files of earlier builds from each wheel (`build_support/oxidant_wheel.py`). Only a binary wheel
+from the sdist keeps one: the module, if its ABI is the wheel's.
+
+The same file puts the licence texts of the module's Rust crates beside it, in
+`orchestrant/_oxidant_licenses`, with the hub's `stage-cargo-licenses.py` and OxidANT's
+`third_party/OxidANT/packaging/cargo-license-policy.json`. A crate that has no text fails the build: add its row to OxidANT's
+policy. The self-test and `third_party_notices.py check` fail for a package that holds the module without
+one of them. The stager runs on Linux and Windows only, so a build from source on macOS warns and goes on
+without the texts; a test keeps macOS out of the lanes. `packaging/THIRD-PARTY-NOTICES.txt` does not repeat the crates.
+
 The `app` extra's conflicts with every `ml-ai*` extra are load-bearing. Without them uv reuses the
 riscv64 git `opencv-python` (4.13) on win32.
 
@@ -38,11 +57,26 @@ python scripts/third_party_notices.py generate <those archives>
 
 CPU and GPU inventories have separate platform labels, and generation rejects a duplicate label. The
 Windows DirectML AMD and NVIDIA builds have distinct labels, so include both and check each ZIP on its own.
-Every variant carries the original NVIDIA CUDA and cuDNN licence texts, which the inventory names when an
-image's OpenCV closure includes those libraries.
 
-A native binary that no row of `packaging/third-party-native.toml` covers stops generation; add its
-component there with licence and source. A library copied from the image's Ubuntu packages names one
+The native libraries' licences, sources and texts come from the hub's
+[license catalogue](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/native-license-catalogue.md).
+`packaging/third-party-native.toml` names each one's `id`, `platforms` and `files`. Every package carries the texts of
+all rows for its system, as `licenses/<id>/`. When a hub bump or an edit of the table changes an answer,
+`tests/unit/test_third_party_notices.py` fails. Then write the notice anew, without any package:
+
+```bash
+python scripts/third_party_notices.py refresh
+```
+
+A native binary that no row covers stops generation; add a row with its `id`. A library that the catalogue lacks
+gets a full row, with `name`, `license` and `source`.
+
+For code under a GNU or Mozilla license the notice names the source of exactly the shipped version. The catalogue
+gives it for its libraries, a full row needs `version` and that version's `source`, and a Python distribution needs a
+`python_source` row. The libraries that a wheel brings in its own `<name>.libs` folder need rows too. Rows for GNU
+libraries give the hash in the file name, so a new wheel stops generation until its source was looked up.
+
+A library copied from the image's Ubuntu packages names one
 `[component.archive.<arch>]` table per Debian architecture: the .deb's URL (`archive.ubuntu.com` for
 amd64, `ports.ubuntu.com` for arm64), its SHA-256 from Ubuntu's signed package index, and the library
 inside it. `generate` takes every pinned .deb with `--archive` and compares each bundled library with
@@ -50,8 +84,6 @@ the archive of its own package's architecture; another architecture's archive ne
 in `packaging/licenses/`, a `python_text` row and an `app.json` data entry. The checks also prove the
 logo on the shipped bytes: the DEB and AppImage icons, and each Windows launcher's icon resource.
 
-The MIGraphX module's licence texts are tracked as `packaging/native-licenses/onnxruntime-ep-amdgpu-*`
-at the hub's `ORT_AMDGPU_EP_*` pins. `tests/unit/test_third_party_notices.py` fails when a pin moves.
 The `amd.*` recipes in `scripts/linux/tests/package-license-mutations.json` hold the plugin rules by
 their source lines, so a new branch there gets a test and a recipe. The plugin's search, registration
 and device rules: [getting-started § AMD's MIGraphX plugin](getting-started.md#amds-migraphx-plugin).
