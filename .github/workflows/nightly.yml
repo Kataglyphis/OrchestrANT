@@ -33,6 +33,7 @@ jobs:
     if: needs.changed.outputs.run == 'true'
     permissions:
       contents: read
+      actions: read
     uses: ./.github/workflows/linux-x64.yml
     with:
       full: true
