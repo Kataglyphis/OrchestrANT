@@ -16,3 +16,6 @@ run-in-container-sh
 resolve-build-module
 python-wheel-rewrite
 coco-classes orchestrant/yolo/core/coco-classes.txt
+
+# The generated Flet brand needs this path instead of the registry default.
+brand-flet-json orchestrant/pipeline/ui/kataglyphis-theme.json

@@ -172,8 +172,9 @@ one from GitHub on first start.
 
 Both Flet viewers wear the family's kataglyphis-theme. Their colours are one data file,
 `orchestrant/pipeline/ui/kataglyphis-theme.json`, because the benchmark viewer runs without the package's
-dependencies and cannot import it. `tests/unit/frontend/test_kataglyphis_theme.py` holds the file to the hub's `brand.css`:
-when the hub's colours move, change the file with the submodule pin.
+dependencies and cannot import it. `tests/unit/frontend/test_kataglyphis_theme.py` holds the file to the hub's `brand.css`.
+DocumANTation generates the JSON and ANTfrastructure syncs it as `brand-flet-json`; never hand-edit it
+([refresh contract](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/shared/config/README.md#dart-and-flet-brand-artifacts)).
 
 The viewer's Flet is pinned exactly in three places: the `frontend` extra, `uv.lock` and the viewer job
 of `benchmarks.yml`. `tests/unit/frontend/test_viewer_job.py` fails when the job's pin is not the lock's.
