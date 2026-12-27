@@ -38,6 +38,7 @@ jobs:
     needs: version
     permissions:
       contents: read
+      actions: read
     uses: ./.github/workflows/linux-x64.yml
     # A push to main would otherwise get the pull-request leg alone.
     with:
