@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (2026-12-27, Berkeley DB only where it is)
+
+- The notice lists Berkeley DB for the AMD package alone. Only the Python that `uv` installs has the module `_dbm`; the
+  build image's Python, which every other Linux package carries, lacks it.
+- `refresh` keeps a linked library with the packages of its own row.
+
 ### 2026-12-27 — The same badges as every repository
 
 - The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind

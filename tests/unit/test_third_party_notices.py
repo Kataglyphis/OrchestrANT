@@ -693,6 +693,31 @@ def test_refresh_gives_a_linked_library_the_packages_of_its_file() -> None:
     assert notices.refresh(text, table) == text
 
 
+def test_refresh_keeps_the_packages_of_a_linked_librarys_own_row() -> None:
+    """A holder's glob covers files that a package lacks: the library stays with the packages of its own row."""
+    linux = {"linux": []}
+    table = [
+        _row("Python", ["lib-dynload/*"], shared=linux),
+        _row("Berkeley DB", ["lib-dynload/_dbm.*.so"], shared=linux, linked=True),
+    ]
+    before = notices.render(
+        [],
+        [
+            _row(
+                "Python",
+                ["lib-dynload/*"],
+                platforms={"linux-x86_64": [], "linux-x86_64-amd": []},
+            ),
+            _row(
+                "Berkeley DB",
+                ["lib-dynload/_dbm.*.so"],
+                platforms={"linux-x86_64-amd": []},
+            ),
+        ],
+    )
+    assert notices.refresh(before, table) == before
+
+
 def test_refresh_reads_no_package(tmp_path: Path, native_toml: Path) -> None:
     """The command writes the notice in place; it takes no package, and the other two modes need one."""
     notice = tmp_path / "notice.txt"

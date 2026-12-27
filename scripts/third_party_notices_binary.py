@@ -1,4 +1,4 @@
-"""Byte-level readers for third_party_notices.py: Debian archives and ELF builds."""
+"""Readers for third_party_notices.py: Debian archives, ELF builds and the files that hold a linked library."""
 
 from __future__ import annotations
 
@@ -26,7 +26,12 @@ sys.path.append(
         / "third_party/ANTfrastructure/linux/scripts/06-packaging"
     )
 )
-from third_party_notices_core import ELF_MAGIC, NoticeError, read_limited
+from third_party_notices_core import (
+    ELF_MAGIC,
+    NoticeError,
+    path_matches,
+    read_limited,
+)
 
 
 # A Debian data member's compression, by file suffix; zstd needs Python 3.14's tarfile.
@@ -305,3 +310,15 @@ def load_archives(
             msg = f"{path.name}: no component names this archive"
             raise NoticeError(msg)
     return archived
+
+
+def narrowed(row: dict[str, Any], binary: str) -> list[str]:
+    """The row's paths cut down to one file pattern; a path that ends in ``*`` alone counts only if no other fits."""
+    named, loose = [], []
+    for glob in row["files"]:
+        folder, _, name = glob.rpartition("/")
+        if path_matches(name, binary):
+            named.append(glob)
+        elif path_matches(binary, name):
+            (loose if name == "*" else named).append(f"{folder}/{binary}")
+    return named or loose

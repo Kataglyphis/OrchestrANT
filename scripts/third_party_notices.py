@@ -53,6 +53,7 @@ from third_party_notices_binary import (
     deb_arch,
     elf_same_build,
     load_archives,
+    narrowed,
     read_limited,
 )
 from third_party_notices_catalogue import (
@@ -312,22 +313,10 @@ def _held(row: dict[str, Any], catalogue: Catalogue) -> list[dict[str, Any]]:
         )
         for key, values in (
             ("platforms", held["platforms"]),
-            ("files", [p for b in held["binaries"] for p in _narrowed(row, b)]),
+            ("files", [p for b in held["binaries"] for p in narrowed(row, b)]),
         ):
             entry[key] += [value for value in values if value not in entry[key]]
     return list(found.values())
-
-
-def _narrowed(row: dict[str, Any], binary: str) -> list[str]:
-    """The row's paths cut down to one file pattern; a path that ends in ``*`` alone counts only if no other fits."""
-    named, loose = [], []
-    for glob in row["files"]:
-        folder, _, name = glob.rpartition("/")
-        if glob_match(name, binary):
-            named.append(glob)
-        elif glob_match(binary, name):
-            (loose if name == "*" else named).append(f"{folder}/{binary}")
-    return named or loose
 
 
 def _component(row: dict[str, Any], catalogue: Catalogue) -> Component:
@@ -527,6 +516,13 @@ def _carried(component: Component, listed: list[Component]) -> dict[str, list[st
     ]
     if not same and not component.linked:
         same = [old for old in listed if old.name == component.name]
+    if component.linked:
+        # Its holder's glob can name more files than hold it, so the library's own row, once there is one, decides.
+        same = [
+            old
+            for old in same
+            if old.name == component.name and set(old.files) == set(component.files)
+        ] or same
     found: dict[str, set[str]] = {}
     for old in same:
         for platform, texts in old.platforms.items():
