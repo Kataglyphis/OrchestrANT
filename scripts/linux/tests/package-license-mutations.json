@@ -96,6 +96,14 @@
     "why": "A full row could point to a project's page instead of the shipped version."
   },
   {
+    "id": "package-source.linked-own-row",
+    "target": "scripts/third_party_notices.py",
+    "find": "if old.name == component.name and set(old.files) == set(component.files)",
+    "replace": "if False",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices.py",
+    "why": "refresh would list Berkeley DB again for packages whose Python has no module _dbm."
+  },
+  {
     "id": "package-source.catalogue",
     "target": "scripts/third_party_notices.py",
     "find": "sources.shared_source(catalogue, ident, row[\"platforms\"])",
@@ -2060,7 +2068,7 @@
     "target": "orchestrant/yolo/self_test.py",
     "find": "package_backend_fault(engine.get(\"fallback_reason\"))",
     "replace": "package_backend_fault(None)",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
     "why": "A package whose Rust engine fell back to tract fails its self-test."
   },
   {
@@ -2068,7 +2076,7 @@
     "target": "orchestrant/engines.py",
     "find": "    if fallback_reason is None or packaged_data_dir() is None:\n",
     "replace": "    if fallback_reason is None:\n",
-    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_monitor_build_context.py",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
     "why": "A checkout may still run on tract."
   },
   {
