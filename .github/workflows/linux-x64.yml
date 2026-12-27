@@ -24,7 +24,17 @@ concurrency:
   cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 jobs:
+  # A merge that holds exactly what its green pull request tested builds nothing again (hub save-runner-time.md).
+  green-tree:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/green-tree-gate.yml@develop
+
   linux:
+    needs: green-tree
+    if: ${{ !cancelled() && needs.green-tree.outputs.run != 'false' }}
     # No container-image on purpose: the lane's fallback is the versions.env image the ref gate holds.
     uses: Kataglyphis/ANTfrastructure/.github/workflows/python-ci-linux.yml@develop
     with:
@@ -49,7 +59,7 @@ jobs:
   bench-history:
     name: Benchmark history (x64)
     needs: linux
-    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
+    if: ${{ !cancelled() && needs.linux.result == 'success' && ((github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -78,7 +88,7 @@ jobs:
   clean-host:
     name: Packages on a clean Ubuntu 26.04 (x64)
     needs: linux
-    if: (github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full
+    if: ${{ !cancelled() && needs.linux.result == 'success' && ((github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')) || inputs.full) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

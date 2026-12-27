@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-27 — A release page says which file you need
+
+- The page of a release opens with a table of the downloads, as OmniAccelerANT's does.
+
+### Changed (2026-12-26, no second build after a merge)
+
+- A push to `develop` skips its Linux x64 build when the merged pull request was green with exactly the same files. The
+  nightly run and a release always build.
+
 ### 2026-12-25 — No old compiled file reaches a wheel
 
 - A wheel built in a developer's checkout took any `.pyd` or `.so` that an earlier build had left there. `setup.py` now
