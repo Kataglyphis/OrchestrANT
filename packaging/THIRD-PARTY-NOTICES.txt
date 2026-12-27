@@ -485,7 +485,7 @@ Native components outside site-packages
 - Berkeley DB | Sleepycat AND BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz
     files: runtime/lib/python3.*/lib-dynload/_dbm.*.so; runtime/lib/python3.*/config-*/_dbm.*.so
-    notice: The standalone Python for Linux links it into its module _dbm. The complete source is free to download: Berkeley DB 6.0.19 at https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz, CPython 3.15.2, whose module _dbm uses it, at https://github.com/python/cpython/tree/v3.15.2, and the scripts that build both at https://github.com/astral-sh/python-build-standalone/tree/20261201.
+    notice: The standalone Python for Linux links it into its module _dbm. The complete source is free to download: Berkeley DB 6.0.19 at https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz, CPython 3.15.3, whose module _dbm uses it, at https://github.com/python/cpython/tree/v3.15.3, and the scripts that build both at https://github.com/astral-sh/python-build-standalone/tree/20261201.
     linux-aarch64: licenses/berkeley-db/LICENSE.bdb.txt
     linux-aarch64-nvidia: licenses/berkeley-db/LICENSE.bdb.txt
     linux-x86_64: licenses/berkeley-db/LICENSE.bdb.txt
@@ -765,7 +765,7 @@ Native components outside site-packages
     windows-x64-directml-amd: licenses/libtommath/LICENSE
     windows-x64-directml-nvidia: licenses/libtommath/LICENSE
 - libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
-    source: https://gitlab.freedesktop.org/camera/libcamera/-/tree/v0.8.0, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/libcamera
+    source: https://gitlab.freedesktop.org/camera/libcamera/-/tree/v0.8.0
     files: runtime/lib/libcamera*
     linux-aarch64: licenses/libcamera/LGPL-2.1.txt
     linux-aarch64-nvidia: licenses/libcamera/LGPL-2.1.txt
