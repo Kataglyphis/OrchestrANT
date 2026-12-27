@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-26 — The pins follow the hub: torch 2.16.0, GenAI 0.20.0, Flet 1.2.0
+
+- torch 2.16.0 in every extra and in the riscv64 git source; torchvision stays 0.29.2, its newest release.
+- ONNX Runtime 1.32.0, `onnxruntime-genai` and `onnxruntime-genai-cuda` 0.20.0, Flet 1.2.0, protobuf 7.37.1, ruff 0.17.8.
+- ANTfrastructure moves to the commit that carries these versions.
+
 ### 2026-12-27 — A release page says which file you need
 
 - The page of a release opens with a table of the downloads, as OmniAccelerANT's does.
