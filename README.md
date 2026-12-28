@@ -27,12 +27,20 @@ and system and GPU metrics. Beside it live the lab (`benchmarks/` and the `orche
 runner) and the Flet viewer for its results. It is also the template for a new Python AI project.
 Copy its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring.
 
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Kataglyphis/OrchestrANT/develop/images/yolo-monitor.jpg" width="720"
+    alt="The installed yolo-monitor in its Flet window, with a dog and a cat in labelled boxes" />
+  <br />
+  <sub><code>yolo-monitor</code>, installed from the <code>.deb</code>. Photo:
+    <a href="https://commons.wikimedia.org/wiki/File:Andrew_Branch_2016-08-22_(Unsplash_npCECWX6-d0).jpg">Andrew Branch</a>, CC0.</sub>
+</div>
+
 ## Highlights
 
 - **Installable packages with their own Python**: MSI, MSIX and zip for Windows x64/arm64; `.deb`, AppImage and
   tarball for Linux x86_64/arm64. Each carries the model's licence and a checked notice for every bundled component.
 - **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, CUDA, DirectML or AMD's MIGraphX, through
-  OxidANT's Rust engine or Python's; `--self-test` needs no camera.
+  OxidANT's Rust engine or Python's. It opens a [Flet](https://flet.dev) window; `--self-test` needs no camera.
 - **`orchestrant-bench`** measures throughput, time-to-first-token, decode rate and correctness of any OpenAI-compatible endpoint.
 - **GPU monitoring for two vendors** through one `GPUProbe`: NVML for NVIDIA, ADL or amdgpu sysfs for AMD.
 - **The shipped wheels compile every module with Cython**; the free-threaded wheel runs them with the GIL off.

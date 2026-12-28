@@ -71,6 +71,8 @@ app = [
   # >=5: an unversioned spec lets uv's win32/darwin forks reuse ml-ai's riscv64 git build (4.13), which needs a compiler.
   "opencv-python>=5; platform_machine != 'riscv64'",
   "onnxruntime; platform_machine != 'riscv64'",
+  # The packaged window, at the frontend extra's pin; the platforms are those of packaging/app.json's flet_client.
+  "flet[desktop]==1.2.0; (sys_platform == 'linux' and platform_machine != 'riscv64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
 ]
 
 # Every UI: the YOLO viewer (--ui flet) and the benchmark viewer.

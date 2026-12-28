@@ -2118,5 +2118,21 @@
     "replace": "",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_windows_gpu_uploads.py",
     "why": "a GPU image may have another FFmpeg than the plain lanes, and its exact sources must ship too"
+  },
+  {
+    "id": "yolo.package-half-flet-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "    fault = window_fault or package_backend_fault(",
+    "replace": "    fault = package_backend_fault(",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "A package with Flet or its client alone fails its self-test instead of opening OpenCV's window or a download."
+  },
+  {
+    "id": "yolo.package-flet-client-unchecked",
+    "target": "orchestrant/engines.py",
+    "find": "    if flet == client or packaged_data_dir() is None:\n",
+    "replace": "    if flet or packaged_data_dir() is None:\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_package_window.py",
+    "why": "Without the client in the package, Flet downloads one on the first start."
   }
 ]

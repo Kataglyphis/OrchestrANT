@@ -78,12 +78,13 @@ Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
   operator ran on a GPU; check an inference profile for that. It needs no camera or display, and it is the
   install check for packaged builds. In a package it fails when the Rust module is missing or does not
   load ([development.md](development.md#packages-and-their-texts)).
-- **UI.** `--ui auto` (the default) opens the Flet viewer where the `frontend`
-  extra is installed, and OpenCV's window elsewhere, which includes the packaged
-  builds: they ship no Flet client yet. `--web` serves the Flet viewer to browsers
+- **UI.** `--ui auto` (the default) opens the Flet viewer where Flet is installed. That is the `frontend` or
+  `app` extra, and the packages for Linux and Windows x64, which carry its desktop client. Elsewhere it
+  opens OpenCV's window, as in the Windows arm64 package. `--web` serves the Flet viewer to browsers
   instead (`--host`, `--port`, default `127.0.0.1:8550`); `--ui opencv` forces the
-  OpenCV window. The first window downloads Flet's desktop client into `~/.flet`; on
-  Linux it needs `libsecret-1-0`, and without it the monitor says so and exits.
+  OpenCV window. From a checkout the first window downloads Flet's desktop client into `~/.flet`. On
+  Linux it needs `libsecret-1-0`, `libegl1` and `libgles2`; without them the monitor says so and
+  exits. The `.deb` installs the last two and carries the first.
 - **A lost camera ends the run.** Failed reads are retried for 5 s, then the monitor
   exits 1; so does an error inside the detection loop. With `--backend gstreamer` the
   message names gst-launch's exit code and the end of what it wrote to stderr.
