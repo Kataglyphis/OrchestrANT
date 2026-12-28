@@ -48,14 +48,15 @@ def test_the_packages_pin_the_viewers_flet() -> None:
 @pytest.mark.parametrize(
     ("packaged", "flet", "client", "expected"),
     [
-        (True, True, "flet", ("flet", None)),
-        (True, True, "flet.exe", ("flet", None)),
-        (True, True, None, ("flet", engines.FLET_WITHOUT_CLIENT)),
-        (True, True, "readme", ("flet", engines.FLET_WITHOUT_CLIENT)),
-        (True, False, "flet", ("opencv", engines.CLIENT_WITHOUT_FLET)),
-        (True, False, None, ("opencv", None)),
-        (False, True, None, ("flet", None)),
-        (False, False, "flet", ("opencv", None)),
+        (True, "runtime", "flet", ("flet", None)),
+        (True, "runtime", "flet.exe", ("flet", None)),
+        (True, "runtime", None, ("flet", engines.FLET_WITHOUT_CLIENT)),
+        (True, "runtime", "readme", ("flet", engines.FLET_WITHOUT_CLIENT)),
+        (True, None, "flet", ("opencv", engines.CLIENT_WITHOUT_FLET)),
+        (True, None, None, ("opencv", None)),
+        (True, "tests", None, ("flet", None)),
+        (False, "runtime", None, ("flet", None)),
+        (False, None, "flet", ("opencv", None)),
     ],
     ids=[
         "linux",
@@ -64,6 +65,7 @@ def test_the_packages_pin_the_viewers_flet() -> None:
         "empty_client",
         "no_flet",
         "neither",
+        "only_the_tests_flet",
         "checkout_with_flet",
         "checkout_in_the_image",
     ],
@@ -73,7 +75,7 @@ def test_a_package_carries_both_halves_of_flet_or_none(
     tmp_path: Path,
     *,
     packaged: bool,
-    flet: bool,
+    flet: str | None,
     client: str | None,
     expected: tuple[str, str | None],
 ) -> None:
@@ -82,7 +84,12 @@ def test_a_package_carries_both_halves_of_flet_or_none(
     if client:
         (tmp_path / client).write_text("client")
         monkeypatch.setenv("FLET_VIEW_PATH", str(tmp_path))
-    spec = SimpleNamespace() if flet else None
+    spec = (
+        SimpleNamespace(origin=str(tmp_path / flet / "flet/__init__.py"))
+        if flet
+        else None
+    )
+    monkeypatch.setattr(engines.sys, "prefix", str(tmp_path / "runtime"))
     monkeypatch.setattr(engines.importlib.util, "find_spec", lambda _name: spec)
     monkeypatch.setattr(
         engines, "packaged_data_dir", lambda: tmp_path if packaged else None

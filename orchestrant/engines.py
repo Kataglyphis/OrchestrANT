@@ -89,15 +89,17 @@ def package_backend_fault(fallback_reason: str | None) -> str | None:
 
 def package_window() -> tuple[str, str | None]:
     """The window `--ui auto` opens here, and what is wrong with a package that carries one half of Flet."""
-    flet = importlib.util.find_spec("flet") is not None
+    flet = importlib.util.find_spec("flet")
+    # A test run brings a flet of its own beside the package's interpreter.
+    carried = flet is not None and Path(flet.origin or "").is_relative_to(sys.prefix)
     view = os.environ.get("FLET_VIEW_PATH")
     client = view is not None and any(
         (Path(view) / name).is_file() for name in ("flet", "flet.exe")
     )
     window = "flet" if flet else "opencv"
-    if flet == client or packaged_data_dir() is None:
+    if carried == client or packaged_data_dir() is None:
         return window, None
-    return window, FLET_WITHOUT_CLIENT if flet else CLIENT_WITHOUT_FLET
+    return window, FLET_WITHOUT_CLIENT if carried else CLIENT_WITHOUT_FLET
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

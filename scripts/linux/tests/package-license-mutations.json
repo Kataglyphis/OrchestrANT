@@ -2130,8 +2130,8 @@
   {
     "id": "yolo.package-flet-client-unchecked",
     "target": "orchestrant/engines.py",
-    "find": "    if flet == client or packaged_data_dir() is None:\n",
-    "replace": "    if flet or packaged_data_dir() is None:\n",
+    "find": "    if carried == client or packaged_data_dir() is None:\n",
+    "replace": "    if carried or packaged_data_dir() is None:\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_package_window.py",
     "why": "Without the client in the package, Flet downloads one on the first start."
   }
