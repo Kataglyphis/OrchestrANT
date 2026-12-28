@@ -42,7 +42,7 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
 | `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail; `bash scripts/linux/tests/test-quality-ratchets.sh` runs the budgets alone |
-| `code-quality-report.yml` | `quality-report.sh` in the nightly run, after the lanes it grades; uploads `code-quality-measurements` |
+| `code-quality-report.yml` | `quality-report.sh` in the nightly run, after the lanes it grades; uploads `code-quality-measurements` with `quality-report-mode: auto` for declared remote artifacts. The caller follows the hub workflow at `@develop`; hosted use needs a compatible hub `develop` first |
 | `security-audit.yml` | The hub's lockfile audit, below |
 | `submodule-pins.yml` | The hub's pin suite over `.gitmodules` and `third_party/` |
 | `python-static.yml` | The hub's strict Ruff and ty lane |

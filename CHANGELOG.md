@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-28 — capability-driven quality reports prepared locally
+
+- The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared
+  remote artifacts. Hosted CI needs the compatible hub workflow on `develop` first; this commit is local preparation.
+
 ### Fixed (2026-12-27, Berkeley DB only where it is)
 
 - The notice lists Berkeley DB for the AMD package alone. Only the Python that `uv` installs has the module `_dbm`; the
