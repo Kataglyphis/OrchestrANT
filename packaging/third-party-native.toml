@@ -346,7 +346,7 @@ name = "Flet's desktop client, with the Flutter engine and its plugins"
 version = "1.1.4"
 license = "Apache-2.0 AND BSD-3-Clause AND MIT"
 source = "https://github.com/flet-dev/flet/tree/v1.1.4/client"
-files = ["flet-client/linux/flet.bin", "flet-client/linux/lib/*.so", "flet-client/windows/*.exe", "flet-client/windows/*.dll"]
+files = ["flet-client/linux/flet.bin", "flet-client/linux/lib/*.so", "flet-client/windows/*.exe", "flet-client/windows/*.dll", "flet-client/windows/data/app.so"]
 text = ["licenses/flet-LICENSE", "flet-client/*/data/flutter_assets/NOTICES.Z"]
 notice = "NOTICES.Z is gzip: every package in the client, with its text."
 
