@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 2026-12-28 — capability-driven quality reports prepared locally
+### 2026-12-28 — capability-driven quality reports
 
 - The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared
-  remote artifacts. Hosted CI needs the compatible hub workflow on `develop` first; this commit is local preparation.
+  remote artifacts. Hosted CI needs the compatible hub workflow on `develop` first.
 
 ### Fixed (2026-12-27, Berkeley DB only where it is)
 
