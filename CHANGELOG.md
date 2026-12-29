@@ -37,6 +37,11 @@ What you may have to change:
 - `orchestrant-stream` is gone. `orchestrant --web` shows the camera in a browser.
 - The Python package needs Python 3.12 or newer.
 
+### Fixed (2026-12-30, the source of x265)
+
+- The Windows packages name the source of the x265 they hold, 4.2. They named 4.4, which the hub's recipe has and today's
+  images do not. The package check now reads the version from FFmpeg's DLL.
+
 ### Changed (2026-12-29, one box per object)
 
 - One object gets one box: a box that shares more than half with a better one of its class is dropped, in both engines. The

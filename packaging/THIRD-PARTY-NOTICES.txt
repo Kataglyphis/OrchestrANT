@@ -595,7 +595,7 @@ Native components outside site-packages
     windows-x64-directml-amd: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
     windows-x64-directml-nvidia: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
 - x265 | GPL-2.0-or-later AND ISC | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz
+    source: https://github.com/Multicorewareinc/x265/releases/download/4.2/x265_4.2.tar.gz
     files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll
     notice: Parts: GPL-2.0-or-later (the library); ISC (the assembler macros of x86inc.asm, from x264). FFmpeg's Windows x64 build links it statically. Its strtok_r for Windows is public domain code by Charlie Gordon.
     windows-arm64: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt

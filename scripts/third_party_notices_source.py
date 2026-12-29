@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import fnmatch
 import re
 import tomllib
+import zipfile
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from third_party_notices_binary import NoticeError
@@ -15,6 +18,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
+    from third_party_notices import Component
     from third_party_notices_catalogue import Catalogue
 
 
@@ -50,6 +54,40 @@ def check_own_source(row: dict[str, Any]) -> None:
     if not version or not names_version(source, [{"version": version}]):
         msg = f"{row['name']} ({row['license']}): the source is not that of version {version or '(none given)'}: {source}"
         raise NoticeError(msg)
+
+
+def as_shipped(
+    components: list[Component], rows: list[dict[str, Any]]
+) -> list[Component]:
+    """The components, with the source of the version that today's images hold where a ``shipped`` row names one."""
+    own = {row["name"]: row for row in rows}
+    unknown = own.keys() - {component.name for component in components}
+    if unknown:
+        msg = f"shipped rows without a component: {', '.join(sorted(unknown))}"
+        raise NoticeError(msg)
+    for component in components:
+        if component.name in own:
+            check_own_source({**own[component.name], "license": component.license})
+    return [
+        replace(c, source=own[c.name]["source"]) if c.name in own else c
+        for c in components
+    ]
+
+
+def outdated(package: Path, table: Path) -> list[str]:
+    """Each ``shipped`` row whose version the package's file does not state, because the image has moved on."""
+    with table.open("rb") as handle:
+        rows = tomllib.load(handle).get("shipped", [])
+    if not rows or package.suffix != ".zip":
+        return []
+    with zipfile.ZipFile(package) as archive:
+        return [
+            f"{name} does not state {row['states']}: correct or remove {row['name']}'s shipped row"
+            for name in archive.namelist()
+            for row in rows
+            if fnmatch.fnmatch(name, row["file"])
+            and row["states"].encode() not in archive.read(name)
+        ]
 
 
 def with_sources(notice: str, table: Path) -> str:

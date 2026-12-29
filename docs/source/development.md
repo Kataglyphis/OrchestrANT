@@ -76,6 +76,10 @@ gives it for its libraries, a full row needs `version` and that version's `sourc
 `python_source` row. The libraries that a wheel brings in its own `<name>.libs` folder need rows too. Rows for GNU
 libraries give the hash in the file name, so a new wheel stops generation until its source was looked up.
 
+The recipe can be ahead of the image that the packages come from. A `[[shipped]]` row then names the version and
+source of what the image holds, and the text by which the library's file states it. The package check fails once the
+file states another version.
+
 A library copied from the image's Ubuntu packages names one
 `[component.archive.<arch>]` table per Debian architecture: the .deb's URL (`archive.ubuntu.com` for
 amd64, `ports.ubuntu.com` for arm64), its SHA-256 from Ubuntu's signed package index, and the library

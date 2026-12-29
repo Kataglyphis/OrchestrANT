@@ -295,6 +295,7 @@ def load_components(
     catalogue = Catalogue()
     rows = [r for row in config["component"] for r in (row, *_held(row, catalogue))]
     components = [_component(row, catalogue) for row in rows]
+    components = sources.as_shipped(components, config.get("shipped", []))
     for component in components:
         _check_archive_row(component)
     supplied = {canonical(r["name"]): r["files"] for r in config.get("python_text", [])}
@@ -783,6 +784,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         packages = [read_package(p, crates.is_manifest) for p in args.packages]
         problems = [problem for package in packages for problem in check(package)]
+        problems += [e for p in args.packages for e in sources.outdated(p, args.native)]
     except (NoticeError, OSError, tarfile.TarError, zipfile.BadZipFile) as error:
         print(f"third-party notices: {error}", file=sys.stderr)  # noqa: T201
         return 1
