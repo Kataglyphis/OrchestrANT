@@ -186,3 +186,11 @@ def test_what_the_onnx_wheels_bring_along_has_a_row(path: str, name: str) -> Non
     (owner,) = notices.covering(path, components)
     assert owner.name.startswith(name)
     assert any(owner.shared.values())
+
+
+def test_the_notice_names_directml_for_every_windows_cpu_package() -> None:
+    """Both architectures ship ONNX Runtime's DirectML.dll; a notice made without the arm64 package missed it."""
+    text = (ROOT / "packaging/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    _, components = notices.parse(text)
+    (directml,) = [c for c in components if c.name == "Microsoft DirectML"]
+    assert {"windows-arm64", "windows-x64"} <= set(directml.platforms)

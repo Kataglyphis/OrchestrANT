@@ -624,10 +624,11 @@ Native components outside site-packages
     files: runtime/Lib/site-packages/onnxruntime_genai/D3D12Core.dll
     notice: Microsoft's redistributable DirectX 12 runtime, which ONNX Runtime GenAI's DirectML build brings, not open source.
     windows-x64: licenses/d3d12core/LICENSE.txt
-- Microsoft DirectML | LicenseRef-Microsoft-DirectML | windows-x64
+- Microsoft DirectML | LicenseRef-Microsoft-DirectML | windows-arm64, windows-x64
     source: https://www.nuget.org/packages/Microsoft.AI.DirectML
     files: runtime/Lib/site-packages/onnxruntime/capi/DirectML.dll
     notice: Microsoft's redistributable DirectML runtime, not open source.
+    windows-arm64: licenses/directml/LICENSE.txt; licenses/directml/ThirdPartyNotices.txt
     windows-x64: licenses/directml/LICENSE.txt; licenses/directml/ThirdPartyNotices.txt
 - ANTfrastructure app launcher | MIT | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/Kataglyphis/ANTfrastructure
