@@ -15,7 +15,7 @@ The rounds come in three tiers:
 - `nightly.yml` runs at 01:29 UTC when `develop` moved. It runs Linux x64 with both legs and the jobs after
   them, the licence mutation recipes, the benchmarks lane and the code quality report. Its last
   job, `Nightly verdict`, is the check `main` waits for.
-- A push to `main` runs every lane through `release.yml`.
+- A push to `main` publishes a release candidate, or runs every lane through `release.yml` without one.
 
 Linux arm64, Linux riscv64, Windows x64 and Windows arm64 also run on request: `[ci arm64]`, `[ci riscv64]`,
 `[ci windows]` or `[ci all]` in a commit message. `quality-ratchet-mutations.yml` runs on its own each night,
@@ -24,7 +24,9 @@ hub's CodeQL lane on Sundays and on a push to `main`.
 
 A push to `main` releases the `VERSION.txt` version with every lane's `packages/`. `release.yml` calls the
 hub's `release-publish.yml`, which collects them with its `collect` options and tags `v<version>`.
-`gh workflow run release.yml --ref develop -f dry-run=true` collects and lists them and tags nothing.
+`gh workflow run release.yml --ref develop -f candidate=true` builds them on `develop` and keeps them, and `main` then
+publishes them for exactly that commit ([how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/release-build-once.md)). With `dry-run=true` it
+lists them and keeps nothing.
 
 ## The lanes
 
@@ -49,7 +51,7 @@ hub's `release-publish.yml`, which collects them with its `collect` options and 
 | `python-refactor.yml` | An on-demand refactor preview; publishes nothing |
 | `renovate-entrypoint.yml` | Checks the Renovate wrapper and config; runs no upgrade |
 | `on-request.yml` | Starts the lanes a commit message's `[ci ...]` tokens name |
-| `release.yml` | A push to `main`: every lane, then `v<version>` |
+| `release.yml` | By hand on `develop`: a release candidate. A push to `main`: `v<version>` from it, or every lane first |
 | `retry-disk-refusal.yml` | Re-runs one job refused for runner disk, below |
 | `linux-gpu-inventory.yml`, `windows-directml.yml` | The GPU and DirectML candidates, by hand, on `[ci gpu]` and for a release ([getting started](getting-started.md#install-a-package)) |
 | `gpu-receipt.yml` | Files the receipt of a check on the owner's GPU ([getting started](getting-started.md#check-a-candidate-on-your-gpu)) |
@@ -61,7 +63,7 @@ suite, `benchmarks/tests`, is in `testpaths`, so every lane runs it.
 
 Workflow names follow the fleet convention of the hub's `adopting-in-a-new-project.md`. Every lane file sets
 a top-level `permissions: contents: read`. `on-request.yml` and `release.yml` start from `{}` and grant per
-job. Only the two `release-publish.yml` calls of `release.yml` get `contents: write`. GitHub checks that
+job. Only the `release-publish.yml` and `release-finished.yml` calls of `release.yml` get `contents: write`. GitHub checks that
 grant against every job of the called file, its read-only check job included. The lint lane runs actionlint
 with the hub's `third_party/ANTfrastructure/.github/actionlint.yaml`. That file adds the `ubuntu-26.04`
 runner labels the pinned actionlint predates and disables no rule. A run by hand names it with `-config-file`.

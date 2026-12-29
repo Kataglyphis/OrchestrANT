@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (2026-12-29, a release is built once)
+
+- `release.yml` with `candidate=true` builds a release on `develop` and keeps its files. `main` then publishes them for
+  exactly that commit and builds nothing again ([how](docs/source/ci.md)).
+
 ### Added (2026-12-28, the installed app opens its Flet window)
 
 - The packages for Linux and Windows x64 carry Flet 1.2.0 and its desktop client, so an installed `yolo-monitor` opens
