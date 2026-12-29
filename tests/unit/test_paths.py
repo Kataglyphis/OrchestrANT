@@ -192,6 +192,8 @@ class TestProfileDir:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """Installed from a wheel there is no submodule beside the package."""
+        # The arm64 lane runs this suite beside the shipped bundle, which has a profile.
+        monkeypatch.setattr(paths, "bundle_data_dir", lambda: None)
         monkeypatch.setattr(paths, "__file__", str(tmp_path / "pkg" / "paths.py"))
         assert paths.profile_dir() is None
 
