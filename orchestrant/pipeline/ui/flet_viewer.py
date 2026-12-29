@@ -13,7 +13,7 @@ import threading
 import time
 from collections import deque
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
@@ -169,6 +169,7 @@ class TrendHistory:
         """Start every series empty."""
         names = [name for _, series, _, _ in TRENDS for name in series]
         self.series: dict[str, deque[float]] = {n: deque(maxlen=maxlen) for n in names}
+        self.times: deque[float] = deque(maxlen=maxlen)
         self._last: tuple[object, object] | None = None
 
     def add(self, perf: PerformanceMetrics | None, stats: SystemStats | None) -> None:
@@ -179,6 +180,7 @@ class TrendHistory:
         if self._last is not None and self._last[0] is perf and self._last[1] is stats:
             return
         self._last = (perf, stats)
+        self.times.append(time.monotonic())
         self.series["camera_fps"].append(float(perf.camera_fps))
         self.series["inference_ms"].append(float(perf.inference_ms))
         self.series["cpu"].append(float(stats.cpu_percent))
@@ -199,6 +201,8 @@ class Snapshot:
     labels: ViewLabels
     log: str
     trends: dict[str, list[float]]
+    # When each trend value was read, in the monotonic clock's seconds.
+    times: list[float] = field(default_factory=list)
 
 
 class _Session:
@@ -255,25 +259,56 @@ class _Session:
             vertical_alignment=flet.CrossAxisAlignment.START,
         )
 
+    def fill(self, snapshot: Snapshot) -> None:
+        """Every label and trend line from one snapshot."""
+        for key, text in self.labels.items():
+            text.value = getattr(snapshot.labels, key)
+            text.visible = bool(text.value)
+        self.log.value = snapshot.log
+        for _, series, _, top in TRENDS:
+            fitted = top or max(
+                (max(snapshot.trends[n], default=0.0) for n in series), default=1.0
+            )
+            for name in series:
+                self.lines[name].points = polyline(snapshot.trends[name], fitted)
+
     def show(self, snapshot: Snapshot) -> None:
         """Set every label and trend line from one snapshot; runs on the event loop."""
         try:
-            for key, text in self.labels.items():
-                text.value = getattr(snapshot.labels, key)
-                text.visible = bool(text.value)
-            self.log.value = snapshot.log
-            for _, series, _, top in TRENDS:
-                fitted = top or max(
-                    (max(snapshot.trends[n], default=0.0) for n in series), default=1.0
-                )
-                for name in series:
-                    self.lines[name].points = polyline(snapshot.trends[name], fitted)
+            self.fill(snapshot)
             self.page.update()
         except (
             Exception
         ) as exc:  # a window closing under an update ends this session only
             logger.debug("Flet session update failed: {}", exc)
             self.closed.set()
+
+
+class _AppSession(_Session):
+    """A session of a client built with ANThology: OmniAccelerANT's frame and pages."""
+
+    def __init__(self, page: Any) -> None:  # noqa: ANN401 - a flet.Page
+        super().__init__(page)
+        from orchestrant.pipeline.ui.app_view import AppView  # noqa: PLC0415 - needs flet
+
+        self.view = AppView(self.image)
+
+    def layout(self, title: str) -> Any:  # noqa: ANN401, ARG002 - the app has its own name
+        """ANThology's frame around the open page."""
+        return self.view.shell
+
+    def fill(self, snapshot: Snapshot) -> None:
+        """Every page, so that switching shows no old figure."""
+        self.view.fill(snapshot)
+
+
+def _session(page: Any) -> _Session:  # noqa: ANN401 - a flet.Page
+    from orchestrant.pipeline.ui.anthology import (  # noqa: PLC0415 - needs flet
+        client_draws_anthology,
+    )
+
+    kind = _AppSession if client_draws_anthology(web=bool(page.web)) else _Session
+    return kind(page)
 
 
 def _theme(brightness: str) -> Any:  # noqa: ANN401 - a flet.Theme
@@ -388,7 +423,15 @@ class FletViewer:
             self._history.add(perf_metrics, sys_stats)
             log = "\n".join(log_lines) if log_lines is not None else ""
             # Under the lock: two renders publish in the order their history was added.
-            self._frames.publish(Snapshot(frame, labels, log, self._history.copy()))
+            self._frames.publish(
+                Snapshot(
+                    frame,
+                    labels,
+                    log,
+                    self._history.copy(),
+                    list(self._history.times),
+                )
+            )
 
     def run(self) -> None:
         """Serve until the window closes, Ctrl+C, or close() from the detection thread."""
@@ -438,9 +481,14 @@ class FletViewer:
         flet = require_flet()
         page.title = self.title
         page.dark_theme = _theme("dark")
-        page.theme_mode = flet.ThemeMode.DARK
-        page.padding = 12
-        session = _Session(page)
+        session = _session(page)
+        if isinstance(session, _AppSession):
+            page.theme = _theme("light")
+            page.theme_mode = flet.ThemeMode.SYSTEM
+            page.padding = 0
+        else:
+            page.theme_mode = flet.ThemeMode.DARK
+            page.padding = 12
         if not session.web:
             page.window.width = min(self.width + SIDE_WIDTH + 48, 1600)
             # Tall enough for the side panels, whatever the camera's height.
