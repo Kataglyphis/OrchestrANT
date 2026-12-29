@@ -2122,10 +2122,18 @@
   {
     "id": "yolo.package-half-flet-accepted",
     "target": "orchestrant/yolo/self_test.py",
-    "find": "    fault = window_fault or package_backend_fault(",
-    "replace": "    fault = package_backend_fault(",
+    "find": "        window_fault\n        or genai_fault\n",
+    "replace": "        genai_fault\n",
     "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
     "why": "A package with Flet or its client alone fails its self-test instead of opening OpenCV's window or a download."
+  },
+  {
+    "id": "yolo.package-without-genai-accepted",
+    "target": "orchestrant/yolo/self_test.py",
+    "find": "        window_fault\n        or genai_fault\n",
+    "replace": "        window_fault\n",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test --extra app -- tests/unit/test_monitor_build_context.py",
+    "why": "A package that lost its text engine fails its self-test instead of showing an assistant that cannot answer."
   },
   {
     "id": "yolo.package-flet-client-unchecked",
