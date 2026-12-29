@@ -761,6 +761,7 @@ dependencies = [
  "kataglyphis_inference",
  "kataglyphis_text",
  "log",
+ "serde_json",
 ]
 
 [[package]]

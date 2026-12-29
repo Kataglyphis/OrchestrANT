@@ -25,6 +25,7 @@ from .widgets import (
     table,
     text,
 )
+from .words import LANGUAGES, speaking, system_language, told, word
 
 
 if TYPE_CHECKING:
@@ -36,7 +37,10 @@ DEFAULT_MANIFEST = "benchmarks/benchmark_results/_manifest.json"
 MANIFEST_ENV = "ORCHESTRANT_BENCHMARK_MANIFEST"
 # frontend/frontend/benchmarks.py -> the repository root.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TITLE = "LLM Benchmark Viewer"
+# The repository's name and icon, as its app shows them (orchestrant/pipeline/ui/viewmodel.py).
+TITLE = "OrchestrANT"
+SUBJECT = "LLM benchmarks"
+ASSETS = REPO_ROOT / "orchestrant/pipeline/ui/assets"
 
 # (title, metric, unit, digits) per bar chart.
 CHARTS = [
@@ -74,13 +78,17 @@ def hardware_card(hw: dict[str, Any] | None) -> ft.Control | None:
         return None
     missing = benchmark_data.missing_hardware(hw)
     return card(
-        heading("Hardware"),
+        heading(word("Hardware")),
         table(
-            [("Field", None), ("Value", None)], [[r["label"], r["value"]] for r in rows]
+            [("Field", None), ("Value", None)],
+            [[told(r["label"]), told(r["value"])] for r in rows],
         ),
         note(
-            f"Incomplete host record — missing: {', '.join(missing)}. "
-            "Cross-host comparisons with this run are unreliable.",
+            word(
+                "Incomplete host record — missing: {fields}. "
+                "Cross-host comparisons with this run are unreliable.",
+                fields=", ".join(missing),
+            ),
             color=WARN,
         )
         if missing
@@ -109,8 +117,8 @@ def model_card(manifest: dict[str, Any], configs: list[dict[str, Any]]) -> ft.Co
         (manifest.get("generated") or "", "Generated"),
     ]
     return card(
-        heading(str(manifest.get("title") or "Model benchmarks")),
-        ft.Row([_stat(v, label) for v, label in stats], wrap=True, spacing=28),
+        heading(str(manifest.get("title") or word("Model benchmarks"))),
+        ft.Row([_stat(v, word(label)) for v, label in stats], wrap=True, spacing=28),
     )
 
 
@@ -128,18 +136,20 @@ def correctness_card(configs: list[dict[str, Any]]) -> ft.Control:
     summary = benchmark_data.correctness_summary(configs)
     if not summary["checked"]:
         return card(
-            heading("Correctness: not checked"),
+            heading(word("Correctness: not checked")),
             note(
-                "These runs measured speed only. A model emitting garbage scores "
-                "excellent tokens/sec, so speed alone cannot tell a working model from "
-                "a broken one. Re-run with --correctness to verify.",
+                word(
+                    "These runs measured speed only. A model emitting garbage scores "
+                    "excellent tokens/sec, so speed alone cannot tell a working model from "
+                    "a broken one. Re-run with --correctness to verify."
+                ),
                 color=None,
             ),
         )
     rows = [
         [
             text(row["config"], mono=True),
-            text("ok" if row["ok"] else "FAIL", color=GOOD if row["ok"] else BAD),
+            text(word("ok" if row["ok"] else "FAIL"), color=GOOD if row["ok"] else BAD),
             row["kind"],
             text(row["expected"], mono=True),
             clipped(row["answer"]),
@@ -148,15 +158,23 @@ def correctness_card(configs: list[dict[str, Any]]) -> ft.Control:
     ]
     return card(
         heading(
-            f"Correctness: {summary['headline']} — "
-            f"{summary['score']}/{summary['total']} integrity answers"
+            word(
+                "Correctness: {headline} — {score}/{total} integrity answers",
+                headline=told(summary["headline"]),
+                score=summary["score"],
+                total=summary["total"],
+            )
         ),
-        note(summary["capability"], color=None) if summary["capability"] else None,
+        note(told(summary["capability"]), color=None)
+        if summary["capability"]
+        else None,
         note(
-            "A wrong integrity answer means broken kernels or an over-aggressive "
-            "quantisation, not a slow model. Check the GGUF tensor types "
-            "(inspect_gguf.py) before tuning for speed — the speed numbers below "
-            "are meaningless if the output is wrong.",
+            word(
+                "A wrong integrity answer means broken kernels or an over-aggressive "
+                "quantisation, not a slow model. Check the GGUF tensor types "
+                "(inspect_gguf.py) before tuning for speed — the speed numbers below "
+                "are meaningless if the output is wrong."
+            ),
             color=WARN,
         )
         if summary["state"] != "ok"
@@ -191,15 +209,17 @@ def scored_card(configs: list[dict[str, Any]]) -> ft.Control | None:
             row["truncated"],
             row["errored"],
             row["wall"],
-            "yes" if row["deterministic"] else "",
+            word("yes") if row["deterministic"] else "",
         ]
         for row in benchmark_data.scored_rows(configs)
     ]
     return card(
-        heading("Scored runs — coding and tool calling"),
+        heading(word("Scored runs — coding and tool calling")),
         note(
-            "Scores carry their 95% interval. Two rows whose intervals overlap are "
-            "NOT separable at this sample size, however different the fractions look."
+            word(
+                "Scores carry their 95% interval. Two rows whose intervals overlap are "
+                "NOT separable at this sample size, however different the fractions look."
+            )
         ),
         table(_SCORED_HEADERS, rows),
     )
@@ -250,13 +270,19 @@ _COMPARISON_KEYS = (
 )  # fmt: skip
 
 
+def _told_cells(row: dict[str, Any], keys: tuple[str, ...]) -> list[Any]:
+    """The row's figures in the reader's language; "cut" and "unknown" are words among them."""
+    cells = (row[key] for key in keys)
+    return [told(cell) if isinstance(cell, str) else cell for cell in cells]
+
+
 def comparison_card(configs: list[dict[str, Any]]) -> ft.Control:
     """One row per config, its speed figures as the manifest records them."""
     rows = [
-        [text(row["label"], mono=True), *(row[key] for key in _COMPARISON_KEYS)]
+        [text(row["label"], mono=True), *_told_cells(row, _COMPARISON_KEYS)]
         for row in benchmark_data.comparison_rows(configs)
     ]
-    return card(heading("Config Comparison"), table(_COMPARISON_HEADERS, rows))
+    return card(heading(word("Config Comparison")), table(_COMPARISON_HEADERS, rows))
 
 
 def _bar(name: str, value: float, top: float, unit: str) -> ft.Row:
@@ -282,14 +308,17 @@ def chart_card(
     configs: list[dict[str, Any]], spec: tuple[str, str, str, int]
 ) -> ft.Control:
     """One metric as bars scaled to its largest value, each with its value printed."""
-    title, key, unit, digits = spec
+    title, key, unit, digits = word(spec[0]), *spec[1:]
     series = benchmark_data.chart_series(configs, key, digits)
     if not series:
         return card(
             heading(title, size=16),
             note(
-                f"No run recorded {key}. Streaming metrics need --stream; older "
-                "result files predate them.",
+                word(
+                    "No run recorded {key}. Streaming metrics need --stream; older "
+                    "result files predate them.",
+                    key=key,
+                ),
                 color=WARN,
             ),
         )
@@ -335,7 +364,7 @@ def _prompt_row(row: dict[str, Any]) -> list[Any]:
         clipped(row["prompt"]),
         row["pt"],
         f"{shown(row['ct'])}{estimated}",
-        *(row[key] for key in _PROMPT_KEYS),
+        *_told_cells(row, _PROMPT_KEYS),
     ]
 
 
@@ -351,13 +380,13 @@ def selected_detail(config: dict[str, Any]) -> list[ft.Control]:
     prompts = benchmark_data.per_prompt_rows(config)
     if prompts:
         parts += [
-            heading("Per-Prompt Results", size=15),
+            heading(word("Per-Prompt Results"), size=15),
             table(_PROMPT_HEADERS, [_prompt_row(row) for row in prompts]),
         ]
     errors = benchmark_data.prompt_errors(config)
     if errors:
         parts += [
-            heading("Errors", size=15),
+            heading(word("Errors"), size=15),
             *(text(f"#{shown(e['index'])}: {e['error']}") for e in errors),
         ]
     return parts
@@ -371,9 +400,10 @@ def toggled(selected: int, index: int) -> int:
 class Viewer:
     """One loaded manifest and the drill-down's open run; `controls()` is the page body."""
 
-    def __init__(self, manifest: dict[str, Any]) -> None:
+    def __init__(self, manifest: dict[str, Any], language: str = "en") -> None:
         """Lay the drill-down out with no run open."""
         self.manifest = manifest
+        self.language = language
         self.configs: list[dict[str, Any]] = manifest.get("configs") or []
         self.selected = -1
         self.on_change: Callable[[], None] | None = None
@@ -393,10 +423,19 @@ class Viewer:
             on_click=lambda _event: self.select(index),
         )
 
+    def speak(self, language: str) -> None:
+        """Lay the drill-down out in `language`; the open run stays open."""
+        self.language = language
+        self.drill.content = self._drill_down()
+
     def _drill_down(self) -> ft.Control:
+        with speaking(self.language):
+            return self._runs()
+
+    def _runs(self) -> ft.Control:
         buttons = [self._button(i, config) for i, config in enumerate(self.configs)]
         parts: list[ft.Control] = [
-            heading("Drill Down"),
+            heading(word("Drill Down")),
             ft.Row(buttons, wrap=True, spacing=8, run_spacing=8),
         ]
         if 0 <= self.selected < len(self.configs):
@@ -405,6 +444,10 @@ class Viewer:
 
     def controls(self) -> list[ft.Control]:
         """Every card in page order, the ones with nothing to show left out."""
+        with speaking(self.language):
+            return self._cards()
+
+    def _cards(self) -> list[ft.Control]:
         configs = self.configs
         contract = lab_data.contract_table(configs)
         halves = [
@@ -422,7 +465,10 @@ class Viewer:
             ft.ResponsiveRow([_half(chart_card(configs, spec)) for spec in CHARTS]),
             self.drill,
             note(
-                f"Generated {shown(self.manifest.get('generated'))} · LLM Stack Benchmark Suite"
+                word(
+                    "Generated {when} · LLM Stack Benchmark Suite",
+                    when=shown(self.manifest.get("generated")),
+                )
             ),
         ]
         return [part for part in parts if part is not None]
@@ -437,21 +483,28 @@ def error_view(error: str) -> list[ft.Control]:
     """What the page shows instead when the manifest cannot be read."""
     return [
         card(
-            heading("Failed to load benchmark data", size=20),
-            note(error, color=None),
+            heading(word("Failed to load benchmark data"), size=20),
+            note(told(error), color=None),
             note(
-                f"Set {MANIFEST_ENV} or run the benchmarks first so the manifest exists."
+                word(
+                    "Set {name} or run the benchmarks first so the manifest exists.",
+                    name=MANIFEST_ENV,
+                )
             ),
         )
     ]
 
 
-def _header(page: ft.Page, subtitle: str) -> ft.Row:
+def _header(page: ft.Page, subtitle: str, speak: Callable[[str], None]) -> ft.Row:
     def flip(_event: ft.Event[ft.IconButton]) -> None:
         dark = page.theme_mode == ft.ThemeMode.DARK
         page.theme_mode = ft.ThemeMode.LIGHT if dark else ft.ThemeMode.DARK
         page.update()
 
+    languages = [
+        ft.PopupMenuItem(content=name, on_click=lambda _event, code=code: speak(code))
+        for code, name in LANGUAGES.items()
+    ]
     return ft.Row(
         [
             ft.Column(
@@ -459,8 +512,20 @@ def _header(page: ft.Page, subtitle: str) -> ft.Row:
                 spacing=2,
                 tight=True,
             ),
-            ft.IconButton(
-                icon=ft.Icons.BRIGHTNESS_6, tooltip="Light / dark", on_click=flip
+            ft.Row(
+                [
+                    ft.PopupMenuButton(
+                        icon=ft.Icons.LANGUAGE,
+                        tooltip=word("Language"),
+                        items=languages,
+                    ),
+                    ft.IconButton(
+                        icon=ft.Icons.BRIGHTNESS_6,
+                        tooltip=word("Light / dark"),
+                        on_click=flip,
+                    ),
+                ],
+                tight=True,
             ),
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -468,17 +533,29 @@ def _header(page: ft.Page, subtitle: str) -> ft.Row:
 
 
 def main(page: ft.Page) -> None:
-    """One session: read the manifest once, lay the page out, redraw the drill-down on clicks."""
-    page.title = TITLE
+    """One session: read the manifest once, lay the page out, redraw it on clicks."""
+    if not page.web:
+        page.window.icon = "orchestrant.ico"
     page.theme = theme("light")
     page.dark_theme = theme("dark")
     page.scroll = ft.ScrollMode.AUTO
     page.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
     page.padding = 24
     manifest, error = load_manifest(manifest_path())
-    if error:
-        page.add(_header(page, ""), *error_view(error))
-        return
     viewer = Viewer(manifest)
     viewer.on_change = page.update
-    page.add(_header(page, str(manifest.get("title") or "")), *viewer.controls())
+
+    def speak(language: str) -> None:
+        """Lay the whole page out in `language`."""
+        viewer.speak(language)
+        with speaking(language):
+            subject = word(SUBJECT)
+            page.title = f"{TITLE} – {subject}"
+            named = [subject, str(manifest.get("title") or "")]
+            page.controls = [
+                _header(page, " · ".join(filter(None, named)), speak),
+                *(error_view(error) if error else viewer.controls()),
+            ]
+        page.update()
+
+    speak(system_language())

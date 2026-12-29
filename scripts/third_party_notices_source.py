@@ -18,8 +18,10 @@ if TYPE_CHECKING:
     from third_party_notices_catalogue import Catalogue
 
 
-# The libraries that a wheel's build tool copied in; the wheel's RECORD claims them, but its license does not cover them.
-GRAFTED = re.compile(r"/site-packages/[^/]+\.libs/")
+# What a wheel's build copied in or linked in; the wheel's RECORD claims these files, but its license does not cover them.
+GRAFTED = re.compile(
+    r"/site-packages/([^/]+\.libs/|onnxruntime_genai/|onnxruntime/capi/DirectML\.dll$)"
+)
 # Distributions name their license in free words, such as "GNU LGPL" or "Mozilla Public License 2.0 (MPL 2.0)".
 FREE_WORDS = re.compile(
     r"GPL|\bGNU\b|\bMPL|\bCPL\b|Mozilla|General Public|Sleepycat", re.IGNORECASE

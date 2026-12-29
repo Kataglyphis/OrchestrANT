@@ -1652,7 +1652,8 @@ uv run --extra frontend python -m frontend.frontend         # a desktop window
 uv run --extra frontend python -m frontend.frontend --web   # served to a browser
 ```
 
-`--port N` fixes the port `--web` serves on. The first window downloads Flet's desktop
+The page starts in the system's language, and its globe button switches between German, English
+and French. `--port N` fixes the port `--web` serves on. The first window downloads Flet's desktop
 client for the pinned release into `~/.flet`; none is published for riscv64. On Windows the
 extra leaves `flet-web` out (its Windows-ARM64 marker splits the lock where no CUDA or
 DirectML extra resolves), so `--web` there needs `--with flet-web==1.0.4 --with "fastapi<0.145"`

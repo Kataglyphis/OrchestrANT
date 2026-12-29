@@ -11,6 +11,10 @@ import cv2
 import psutil
 from loguru import logger
 
+from orchestrant.genai.assistant import Engines
+from orchestrant.genai.models import TextModels
+from orchestrant.paths import user_data_dir
+from orchestrant.pipeline.board import BoardLink
 from orchestrant.pipeline.capture import CameraCapture
 from orchestrant.pipeline.capture.gstreamer import find_gstreamer_launch
 from orchestrant.pipeline.capture.watch import (
@@ -29,6 +33,7 @@ from orchestrant.pipeline.types import (
 from orchestrant.pipeline.ui.flet_viewer import FletViewer
 from orchestrant.yolo.core.detector import Detector
 from orchestrant.yolo.loop import LoopFlags, MonitorContext
+from orchestrant.yolo.memory import Memory
 from orchestrant.yolo.providers import create_session
 
 
@@ -43,8 +48,12 @@ if TYPE_CHECKING:
         SystemStats,
         Track,
     )
+    from orchestrant.pipeline.ui.pages import Parts
     from orchestrant.yolo.loop import ViewerProtocol
 
+
+# Who opens a page served here is on this machine.
+_LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 get_cpu_info: Callable[[], dict] | None = None
 try:
@@ -85,24 +94,43 @@ class MonitorInitError(RuntimeError):
     """Raised when monitor initialization fails."""
 
 
+def _parts(args: argparse.Namespace, memory: Memory, board: BoardLink) -> Parts:
+    """What stands behind the pages beside the camera's."""
+    from orchestrant.pipeline.ui.pages import Parts  # noqa: PLC0415 -- needs flet
+
+    return Parts(
+        look=memory.look,
+        conf=args.conf,
+        tools=memory,
+        board=board,
+        engines=Engines(TextModels()),
+        settings=None if args.web else user_data_dir() / "assistant.json",
+        # A visitor from elsewhere must not send this machine to servers in its own network.
+        endpoint=not args.web or args.host in _LOOPBACK,
+    )
+
+
 def _init_viewer(
     args: argparse.Namespace,
     camera_info: dict[str, object],
     camera: CameraCapture,
     sys_monitor: SystemMonitor,
-) -> ViewerProtocol | None:
+    detector: Detector | RustDetector,
+) -> tuple[ViewerProtocol | None, Memory | None]:
     if args.ui != "flet" or args.no_display:
-        return None
+        return None, None
 
     width, height = _extract_camera_dimensions(camera_info)
     try:
+        board = BoardLink()
+        memory = Memory(detector, args.conf, board)
         viewer = FletViewer(
             width,
             height,
-            "YOLO Monitor",
             web=args.web,
             host=args.host,
             port=args.port,
+            parts=_parts(args, memory, board),
         )
     except Exception as exc:
         logger.error("Failed to initialize the Flet viewer: {}", exc)
@@ -112,7 +140,7 @@ def _init_viewer(
         raise MonitorInitError(message) from exc
     else:
         logger.success("Flet viewer initialized")
-        return viewer
+        return viewer, memory
 
 
 def _log_platform_info(initial_stats: SystemStats) -> None:
@@ -256,6 +284,7 @@ def build_context(args: argparse.Namespace, log_buffer: deque[str]) -> MonitorCo
     }
     cpu_tdp_watts = _cpu_tdp_watts()
     tracks: dict[int, Track] = {}
+    viewer, memory = _init_viewer(args, camera_info, camera, sys_monitor, detector)
 
     return MonitorContext(
         flags=LoopFlags.from_args(args),
@@ -270,8 +299,9 @@ def build_context(args: argparse.Namespace, log_buffer: deque[str]) -> MonitorCo
         log_buffer=log_buffer,
         power_monitor=PowerMonitor(),
         hardware_info=hardware_info,
-        viewer=_init_viewer(args, camera_info, camera, sys_monitor),
+        viewer=viewer,
         cpu_tdp_watts=cpu_tdp_watts,
+        memory=memory,
     )
 
 

@@ -7,6 +7,7 @@ in a window and in a browser, and are formatted once per frame.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from importlib.resources import files
 from typing import TYPE_CHECKING
 
 
@@ -15,6 +16,12 @@ if TYPE_CHECKING:
         PerformanceMetrics,
         SystemStats,
     )
+
+# Every window and tab of this repository carries the repository's name and icon.
+NAME = "OrchestrANT"
+# favicon.png and icons/ for a browser, the .ico for a window on Windows; Linux takes the client's own.
+ASSETS = str(files("orchestrant.pipeline.ui") / "assets")
+WINDOW_ICON = "orchestrant.ico"
 
 
 @dataclass(slots=True)

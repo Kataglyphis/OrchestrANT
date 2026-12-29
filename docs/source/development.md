@@ -160,6 +160,9 @@ package.
 
 ## Flet
 
+Flet is the frontend of every user interface here, and each one carries [the repository's name and icon](window.md#its-name-and-icon).
+OpenCV's window is only the way out where no Flet client exists.
+
 Flet code under `orchestrant/` is compiled with `binding: False`. Flet cannot read a compiled handler's
 signature, so it passes the event, and every handler takes one argument. Flet's `run_task` asks for a
 coroutine function, which a compiled `async def` may not pass. The viewer therefore draws from a
@@ -167,15 +170,17 @@ coroutine function, which a compiled `async def` may not pass. The viewer theref
 (`asyncio.run_coroutine_threadsafe`).
 
 The packages for Linux and Windows x64 open the Flet window. `flet_client` in `packaging/app.json` has the
-hub copy the image's desktop client into them, and the `app` extra brings Flet itself. Both name the same
+hub build a desktop client into them, and the `app` extra brings Flet itself. Both name the same
 platforms, and `tests/unit/test_package_window.py` holds them together. Windows arm64 has no client, so its
 package opens OpenCV's window. `yolo-monitor --self-test` names the window as `window` and fails a package
 that carries only the client or only Flet.
 
-`yolo-monitor` looks like OmniAccelerANT where the client is built with ANThology's
-[`anthology_flet`](https://github.com/Kataglyphis/ANThology/tree/develop/packages/anthology_flet), as the image's client is.
-`orchestrant/pipeline/ui/anthology.py` declares those Flutter widgets as Flet controls, and `app_view.py` builds the camera
-and the profiling page from them, in German or English. Any other client, such as the one Flet downloads, would show a red
+The app looks like OmniAccelerANT where the client is built with ANThology's
+[`anthology_flet`](https://github.com/Kataglyphis/ANThology/tree/develop/packages/anthology_flet). The packages' client is.
+Each package build makes it from the submodule `third_party/ANThology`, which `flet_anthology` in `packaging/app.json` names
+([how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-app-flet.md)). To ship a newer ANThology, move
+the submodule; no image has to change.
+`orchestrant/pipeline/ui/anthology.py` declares those Flutter widgets as Flet controls, and [the window](window.md) is built from them. Any other client, such as the one Flet downloads, would show a red
 box for each, so `client_draws_anthology` looks for ANThology's files in the client and keeps the plain window without them.
 A default value there must be the one in Dart, because Flet does not send defaults.
 

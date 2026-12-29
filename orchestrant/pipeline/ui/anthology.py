@@ -8,7 +8,7 @@ import importlib.util
 import os
 from dataclasses import field
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import flet
 
@@ -113,6 +113,17 @@ class LineChart(flet.LayoutControl):
     cut: bool = False
 
 
+@flet.control("AnthologyValueBars")
+class ValueBars(flet.LayoutControl):
+    """Named values as bars from [name, value, note, detail]; with `sequence` each starts where the last one ended."""
+
+    bars: list[list] = field(default_factory=list)
+    unit: str = ""
+    sequence: bool = False
+    # The value of a full bar; 0 takes the largest.
+    full_at: float = 0.0
+
+
 @flet.control("AnthologyStatusLine")
 class StatusLine(flet.LayoutControl):
     """An icon in the colour of its `tone` (neutral, success, warning, error) beside a line."""
@@ -138,3 +149,116 @@ class LegalText(flet.LayoutControl):
     """One of the footer's legal texts, by the route :attr:`Shell.on_legal_page` names."""
 
     route: str = ""
+
+
+@flet.control("AnthologyChatPanel")
+class ChatPanel(flet.LayoutControl):
+    """A conversation in a card with its question field; `closed` says why nobody answers, `start` fills it until then.
+
+    Each of `messages` has a `role` (user, assistant) and a `text`; an answer may have `streaming`, `thinking` and
+    the `figures` completion_tokens, time_to_first_token_ms, decode_tokens_per_second, finish_reason and
+    thinking_chars.
+    """
+
+    messages: list[dict[str, Any]] = field(default_factory=list)
+    busy: bool = False
+    closed: str | None = None
+    start: flet.Control | None = None
+    # `data` is the question.
+    on_send: flet.ControlEventHandler["ChatPanel"] | None = None
+    on_stop: flet.ControlEventHandler["ChatPanel"] | None = None
+
+
+@flet.control("AnthologyAgentPanel")
+class AgentPanel(flet.LayoutControl):
+    """An agent's run in a card: its steps, and Approve and Deny at a call that changes something.
+
+    Another `run` starts afresh, 0 shows `start`. `events` are OxidANT's, as JSON text; a run's list only gets longer.
+    """
+
+    run: int = 0
+    events: list[str] = field(default_factory=list)
+    question: str = ""
+    answered_by: str | None = None
+    busy: bool = False
+    closed: str | None = None
+    start: flet.Control | None = None
+    # `data` is the question.
+    on_send: flet.ControlEventHandler["AgentPanel"] | None = None
+    on_stop: flet.ControlEventHandler["AgentPanel"] | None = None
+    # `data` is the call's id.
+    on_approve: flet.ControlEventHandler["AgentPanel"] | None = None
+    on_deny: flet.ControlEventHandler["AgentPanel"] | None = None
+
+
+@flet.control("AnthologyAboutMe")
+class AboutMe(flet.LayoutControl):
+    """The owner: portrait, name and `links` beside the skills, and `controls` below them.
+
+    `profile` and `skills` are the JSON texts of the Kataglyphis repository's profile, `photo` its picture.
+    """
+
+    profile: str = "{}"
+    skills: str = "{}"
+    photo: bytes | None = None
+    links: list[flet.Control] = field(default_factory=list)
+    controls: list[flet.Control] = field(default_factory=list)
+
+
+@flet.control("AnthologyDetectionFrame")
+class DetectionFrame(flet.LayoutControl):
+    """A picture with its `boxes` over it, [left, top, right, bottom, class, score] in a picture of `size`."""
+
+    content: flet.Control | None = None
+    size: list[float] = field(default_factory=list)
+    boxes: list[list] = field(default_factory=list)
+
+
+@flet.control("AnthologyDetectionStage")
+class DetectionStage(flet.LayoutControl):
+    """A photo page's card: how to hand a picture over, then `image` with its boxes and `line` below it.
+
+    `pending` is the picture being looked at now; it covers the last result.
+    """
+
+    hint: str = ""
+    pick_label: str = ""
+    busy: bool = False
+    pending: bytes | None = None
+    image: bytes | None = None
+    size: list[float] = field(default_factory=list)
+    boxes: list[list] = field(default_factory=list)
+    line: str = ""
+    on_pick: flet.ControlEventHandler["DetectionStage"] | None = None
+    on_example: flet.ControlEventHandler["DetectionStage"] | None = None
+    on_camera: flet.ControlEventHandler["DetectionStage"] | None = None
+
+
+@flet.control("AnthologyBoardPanel")
+class BoardPanel(flet.LayoutControl):
+    """The ESP32-S3 board: its ports, what it reports, its LED and a ping; `unavailable` says why there is no link."""
+
+    ports: list[dict[str, Any]] = field(default_factory=list)
+    chosen: str | None = None
+    busy: bool = False
+    connected: bool = False
+    error: str | None = None
+    firmware: str | None = None
+    mac: str | None = None
+    uptime_ms: int | None = None
+    free_heap: int | None = None
+    temperature_centi_c: int | None = None
+    button_down: bool = False
+    detections: int = 0
+    # Hits and the best score in permille.
+    camera: list[int] | None = None
+    pong: int = 0
+    unavailable: str | None = None
+    # `data` is the port's path.
+    on_choose: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_rescan: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_connect: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_disconnect: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_ping: flet.ControlEventHandler["BoardPanel"] | None = None
+    # `data` is [red, green, blue, blink_ms].
+    on_led: flet.ControlEventHandler["BoardPanel"] | None = None

@@ -1,25 +1,44 @@
-"""The monitor as an app with OmniAccelerANT's face: ANThology's frame, a camera page and a profiling page."""
+"""The monitor as an app with OmniAccelerANT's face: ANThology's frame around its pages."""
 
 from __future__ import annotations
 
 import locale
 import re
-from typing import TYPE_CHECKING, Any
+import threading
+import time
+from contextlib import suppress
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import flet
+from loguru import logger
 
-from orchestrant.pipeline.ui import anthology
+from orchestrant.pipeline.ui import anthology, words
+from orchestrant.pipeline.ui.assistant_page import AssistantPage
+from orchestrant.pipeline.ui.pages import AboutPage, DevicesPage, PhotoPage
+from orchestrant.pipeline.ui.viewmodel import NAME
 
 
 if TYPE_CHECKING:
+    import asyncio
     from collections.abc import Callable
 
     from orchestrant.pipeline.ui.flet_viewer import Snapshot
+    from orchestrant.pipeline.ui.pages import Page, Parts
 
 
-NAME = "OrchestrANT"
 DOCS_URL = "https://orchestr-ant-ion.jonasheinle.de/"
-LANGUAGES = ("de", "en")
+# A model tells dozens of pieces a second; each redraw sends the page's changes to the client.
+REDRAW_INTERVAL_S = 0.1
+LIVE, PHOTO = 0, 1
+# The steps of a picture through the monitor, in their order.
+STAGES = {
+    "capture_wait": "Wait for the next picture",
+    "preprocess": "Prepare the input",
+    "inference": "Run the model",
+    "decode": "Decode the output",
+    "draw": "Draw into the picture",
+    "present": "Hand it over to the window",
+}
 # The owner's profile, as the footer of the family's other apps shows it.
 LINKS = {
     "GitHub": "https://www.github.com/Kataglyphis/",
@@ -29,34 +48,6 @@ LINKS = {
     "Instagram": "https://www.instagram.com/jotrockenmitlocken",
     "Facebook": "https://www.facebook.com/jonas.heinle/",
     "PayPal": "https://www.paypal.me/JonasHeinle",
-}
-
-# English is the key; a language without a word shows it.
-GERMAN = {
-    "Camera": "Kamera",
-    "Technical details": "Technische Details",
-    "Log": "Protokoll",
-    "Waiting for the first picture …": "Warte auf das erste Bild …",
-    "Nothing found": "Nichts erkannt",
-    "found": "erkannt",
-    "Where the time and the machine's load go, since this window opened.": (
-        "Wohin die Zeit geht und was der Rechner leistet, seit dieses Fenster offen ist."  # codespell:ignore ist,offen
-    ),
-    "Frame rate": "Bildrate",
-    "Time per picture": "Zeit je Bild",
-    "Load": "Auslastung",
-    "Camera Input": "Kamera",
-    "Inference Latency": "Erkennung je Bild",
-    "Frame Budget Used": "Zeitbudget genutzt",
-    "GPU Headroom": "Reserve",
-    "System CPU": "Prozessor",
-    "System RAM": "Arbeitsspeicher",
-    "GPU Load": "Grafikkarte",
-    "Power": "Leistung",
-    "Energy": "Energie",
-    "Detection": "Erkennung",
-    "Resolution": "Auflösung",
-    "Capture": "Aufnahme",
 }
 
 CAMERA_LABELS = (
@@ -84,9 +75,11 @@ FIGURE_LABELS = (
 
 
 def system_language() -> str:
-    """German on a German system, else English."""
+    """German or French on such a system, else English."""
     code = (locale.getlocale()[0] or "").lower()
-    return "de" if code.startswith(("de", "german")) else "en"
+    if code.startswith(("de", "german")):
+        return "de"
+    return "fr" if code.startswith(("fr", "french")) else "en"
 
 
 def pair(label: str) -> tuple[str, str]:
@@ -96,17 +89,32 @@ def pair(label: str) -> tuple[str, str]:
 
 
 def figure(value: str, language: str) -> str:
-    """The headline part of a value: ``42.5 ms/frame`` is ``42,5 ms`` in German."""
+    """The headline part of a value: ``42.5 ms/frame`` is ``42,5 ms`` in German and French."""
     head = value.replace("/frame", "").split(" | ")[0].split(" (")[0]
     head = re.sub(r"(?<=\d)(?=[%WC]$)", " ", head)
-    return re.sub(r"(?<=\d)\.(?=\d)", ",", head) if language == "de" else head
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", head) if language != "en" else head
+
+
+class _Place(NamedTuple):
+    """A page on the rail: its English name, its icon open and closed, and its controls."""
+
+    name: str
+    icon: flet.IconData
+    selected_icon: flet.IconData
+    build: Callable[[], list[flet.Control]]
 
 
 class AppView:
     """The controls of one window or tab, and how a snapshot fills them."""
 
-    def __init__(self, image: flet.Control, *, language: str | None = None) -> None:
-        """Lay both pages out around `image`, the live picture."""
+    def __init__(
+        self,
+        image: flet.Control,
+        *,
+        language: str | None = None,
+        parts: Parts | None = None,
+    ) -> None:
+        """Lay the pages out around `image`, the live picture; without `parts` only those that need nothing else."""
         self.language = language or system_language()
         self.found = anthology.StatusLine(icon=flet.Icons.HOURGLASS_EMPTY)
         self.details = flet.Column(spacing=4)
@@ -115,11 +123,13 @@ class AppView:
         self.rate = anthology.LineChart(unit="FPS")
         self.time = anthology.LineChart(unit="ms", cut=True)
         self.load = anthology.LineChart(unit="%")
-        self.image = image
+        self.steps = anthology.ValueBars(unit="ms", sequence=True)
+        self.picture = anthology.DetectionFrame(content=image)
+        self._live_open = False
         self.shell = anthology.Shell(
             title=NAME,
             docs_url=DOCS_URL,
-            languages=list(LANGUAGES),
+            languages=list(words.LANGUAGES),
             links=dict(LINKS),
             expand=True,
             on_change=lambda _event: self.open(),
@@ -127,34 +137,125 @@ class AppView:
             on_brightness_change=self._brightness,
             on_legal_page=lambda event: self.open(legal=event.data),
         )
+        self.photo = PhotoPage(self, parts) if parts else None
+        self.assistant = AssistantPage(self, parts) if parts else None
+        self.devices = DevicesPage(self, parts) if parts else None
+        self.about = AboutPage(self)
+        self.camera_mode = LIVE
+        self._shown: Page | None = None
         self._last: Snapshot | None = None
+        self._lock = threading.Lock()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._update: Callable[[], None] = lambda: None
+        self._waiting = False
+        self._drawn_at = float("-inf")
+        self.places = self._places()
         self.speak(self.language)
 
-    def word(self, english: str) -> str:
-        """The word in the window's language."""
-        return GERMAN.get(english, english) if self.language == "de" else english
+    def _places(self) -> tuple[_Place, ...]:
+        icons = flet.Icons
+        camera = _Place(
+            "Camera",
+            icons.CAMERA_ENHANCE_OUTLINED,
+            icons.CAMERA_ENHANCE,
+            self._camera_page,
+        )
+        profiling = _Place(
+            "Profiling", icons.SPEED_OUTLINED, icons.SPEED, self._profiling_page
+        )
+        about = _Place("About me", icons.PERSON_OUTLINE, icons.PERSON, self._about_page)
+        if self.assistant is None:
+            return camera, profiling, about
+        return (
+            camera,
+            _Place(
+                "Assistant",
+                icons.SMART_TOY_OUTLINED,
+                icons.SMART_TOY,
+                self._assistant_page,
+            ),
+            _Place("Devices", icons.USB_OUTLINED, icons.USB, self._devices_page),
+            profiling,
+            about,
+        )
+
+    def attach(
+        self, loop: asyncio.AbstractEventLoop, update: Callable[[], None]
+    ) -> None:
+        """Draw on `loop` from now on, and send what changed with `update`."""
+        self._loop, self._update = loop, update
+
+    def close(self) -> None:
+        """End what runs for this window only."""
+        self._loop, self._update = None, lambda: None
+        for page in (self.photo, self.assistant, self.devices):
+            if page is not None:
+                page.close()
+
+    def redraw(self) -> None:
+        """Refresh the open page soon, a few times a second at most; safe from any thread."""
+        loop = self._loop
+        if loop is None:
+            return
+        with self._lock:
+            if self._waiting:
+                return
+            self._waiting = True
+        # A loop that ended has nothing left to draw on.
+        with suppress(RuntimeError):
+            loop.call_soon_threadsafe(self._draw_soon, loop)
+
+    def _draw_soon(self, loop: asyncio.AbstractEventLoop) -> None:
+        rest = self._drawn_at + REDRAW_INTERVAL_S - time.monotonic()
+        loop.call_later(max(rest, 0.0), self._draw)
+
+    def _draw(self) -> None:
+        # Before the refresh: what changes during it is drawn next time.
+        with self._lock:
+            self._waiting = False
+        self._drawn_at = time.monotonic()
+        try:
+            if self._shown is not None:
+                self._shown.refresh()
+            self._update()
+        except Exception as exc:  # a window closing under an update ends nothing else
+            logger.warning("The page could not be redrawn: {}", exc)
+
+    def work(self, task: Callable[[], None]) -> None:
+        """Run `task` on a thread of its own, then redraw."""
+
+        def run() -> None:
+            try:
+                task()
+            finally:
+                self.redraw()
+
+        threading.Thread(target=run, name="page-work", daemon=True).start()
+
+    def show(self, page: str) -> None:
+        """Open a page by its English name; the camera shows its live picture."""
+        self.camera_mode = LIVE
+        names = [place.name for place in self.places]
+        self.shell.selected_index = names.index(page)
+        self.open()
+
+    def word(self, english: str, **values: object) -> str:
+        """The sentence in the window's language, its `{names}` filled from `values`."""
+        return words.word(english, self.language, **values)
 
     def speak(self, language: str) -> None:
-        """Build both pages in `language` and show the open one."""
+        """Name the pages in `language` and show the open one."""
         self.language = language
         word = self.word
         self.shell.language = language
         self.shell.destinations = [
             flet.NavigationRailDestination(
-                icon=flet.Icons.CAMERA_ENHANCE_OUTLINED,
-                selected_icon=flet.Icons.CAMERA_ENHANCE,
-                label=word("Camera"),
-            ),
-            flet.NavigationRailDestination(
-                icon=flet.Icons.SPEED_OUTLINED,
-                selected_icon=flet.Icons.SPEED,
-                label="Profiling",
-            ),
+                icon=place.icon,
+                selected_icon=place.selected_icon,
+                label=word(place.name),
+            )
+            for place in self.places
         ]
-        self.pages: tuple[Callable[[], flet.Control], ...] = (
-            self._camera_page,
-            self._profiling_page,
-        )
         if self._last is None:
             self.found.text = word("Waiting for the first picture …")
         else:
@@ -163,49 +264,149 @@ class AppView:
 
     def open(self, legal: str | None = None) -> None:
         """Show the page the rail marks, or a legal text of the footer."""
+        self._shown = None
+        self._live_open = False
         if legal is None:
-            self.shell.content = self.pages[self.shell.selected_index]()
+            place = self.places[self.shell.selected_index]
+            self.shell.content = anthology.PageColumn(controls=place.build())
         else:
             self.shell.content = anthology.PageColumn(
                 max_width=760, controls=[anthology.LegalText(route=legal)]
             )
 
-    def _camera_page(self) -> flet.Control:
-        return anthology.PageColumn(
-            controls=[
-                anthology.ModeHeader(title=self.word("Camera")),
-                anthology.StageCard(content=self.image, status=self.found),
-                anthology.DetailsTile(
-                    title=self.word("Technical details"), controls=[self.details]
-                ),
-                anthology.DetailsTile(title=self.word("Log"), controls=[self.log]),
-            ]
+    def _opened(self, page: Page) -> list[flet.Control]:
+        """`page`'s controls; from now on a redraw is a refresh of it."""
+        controls = page.controls()
+        self._shown = page
+        return controls
+
+    def _header(
+        self,
+        title: str,
+        modes: tuple[tuple[str, flet.IconData], ...],
+        mode: int,
+        choose: Callable[[int], None],
+    ) -> anthology.ModeHeader:
+        def changed(event: Any) -> None:  # noqa: ANN401 - a flet.Event
+            choose(event.control.selected_index)
+            self.open()
+
+        return anthology.ModeHeader(
+            title=self.word(title),
+            modes=[
+                flet.NavigationRailDestination(icon=icon, label=self.word(name))
+                for name, icon in modes
+            ],
+            selected_index=mode,
+            on_change=changed,
         )
 
-    def _profiling_page(self) -> flet.Control:
-        return anthology.PageColumn(
-            controls=[
-                anthology.ModeHeader(title="Profiling"),
-                flet.Text(
-                    self.word(
-                        "Where the time and the machine's load go, since this window opened."
-                    )
-                ),
-                self.tiles,
-                anthology.TitledCard(title=self.word("Frame rate"), content=self.rate),
-                anthology.TitledCard(
-                    title=self.word("Time per picture"), content=self.time
-                ),
-                anthology.TitledCard(title=self.word("Load"), content=self.load),
-            ]
-        )
+    def _choose_camera(self, mode: int) -> None:
+        self.camera_mode = mode
 
-    def _figure(self, value: str) -> str:
+    def _camera_page(self) -> list[flet.Control]:
+        if self.photo is None:
+            return [anthology.ModeHeader(title=self.word("Camera")), *self._live()]
+        header = self._header(
+            "Camera",
+            (
+                ("Live", flet.Icons.VIDEOCAM_OUTLINED),
+                ("Photo", flet.Icons.IMAGE_SEARCH),
+            ),
+            self.camera_mode,
+            self._choose_camera,
+        )
+        live = self.camera_mode == LIVE
+        return [header, *(self._live() if live else self._opened(self.photo))]
+
+    def _live(self) -> list[flet.Control]:
+        self._live_open = True
+        return [
+            anthology.StageCard(content=self.picture, status=self.found),
+            anthology.DetailsTile(
+                title=self.word("Technical details"), controls=[self.details]
+            ),
+            anthology.DetailsTile(title=self.word("Log"), controls=[self.log]),
+        ]
+
+    def _assistant_page(self) -> list[flet.Control]:
+        assistant = self.assistant
+        if assistant is None:
+            return []
+        header = self._header(
+            "Assistant",
+            (
+                ("Chat", flet.Icons.CHAT_BUBBLE_OUTLINE),
+                ("Agent", flet.Icons.SMART_TOY_OUTLINED),
+            ),
+            assistant.mode,
+            assistant.set_mode,
+        )
+        return [header, *self._opened(assistant)]
+
+    def _devices_page(self) -> list[flet.Control]:
+        if self.devices is None:
+            return []
+        header = anthology.ModeHeader(title=self.word("Devices"))
+        return [header, *self._opened(self.devices)]
+
+    def _about_page(self) -> list[flet.Control]:
+        header = anthology.ModeHeader(title=self.word("About me"))
+        return [header, *self.about.controls()]
+
+    def _profiling_page(self) -> list[flet.Control]:
+        return [
+            anthology.ModeHeader(title=self.word("Profiling")),
+            flet.Text(
+                self.word(
+                    "Where the time and the machine's load go, since this window opened."
+                )
+            ),
+            self.tiles,
+            anthology.TitledCard(title=self.word("Frame rate"), content=self.rate),
+            anthology.TitledCard(
+                title=self.word("Time per picture"), content=self.time
+            ),
+            anthology.TitledCard(
+                title=self.word("Time per step"),
+                hint=self.word(
+                    "The median of the latest pictures. Each bar starts where the one above ended."
+                ),
+                content=self.steps,
+            ),
+            anthology.TitledCard(title=self.word("Load"), content=self.load),
+        ]
+
+    def figure(self, value: str) -> str:
+        """The headline part of a value, as the window's language writes numbers."""
         return figure(value, self.language)
 
     def _brightness(self, event: Any) -> None:  # noqa: ANN401 - a flet.Event
         light = event.data in (True, "true")
         event.page.theme_mode = flet.ThemeMode.LIGHT if light else flet.ThemeMode.DARK
+
+    def mark(self, snapshot: Snapshot) -> None:
+        """Lay the snapshot's boxes over the live picture; only that control is sent."""
+        height, width = snapshot.frame.shape[:2]
+        told = [float(width), float(height)], snapshot.boxes
+        if told == (self.picture.size, self.picture.boxes):
+            return
+        self.picture.size, self.picture.boxes = told
+        if self._live_open and self._loop is not None:
+            self.picture.update()
+
+    def _steps(self, stages: dict[str, tuple[float, float]]) -> list[list]:
+        whole = sum(median for median, _ in stages.values()) or 1.0
+        name = self.word("Median")
+        return [
+            [
+                self.word(STAGES[stage]),
+                round(median, 2),
+                f"{100 * median / whole:.0f} %",
+                f"{name}: {self.figure(f'{median:.2f} ms')}\n95 %: {self.figure(f'{high:.2f} ms')}",
+            ]
+            for stage, (median, high) in stages.items()
+        ]
 
     def fill(self, snapshot: Snapshot) -> None:
         """Set every figure and line from one snapshot."""
@@ -220,7 +421,7 @@ class AppView:
         head = f"{count} {word('found')}" if some else word("Nothing found")
         self.found.text = " · ".join(
             part
-            for part in (head, self._figure(milliseconds), self._figure(rate))
+            for part in (head, self.figure(milliseconds), self.figure(rate))
             if part
         )
         self.details.controls = [
@@ -229,9 +430,10 @@ class AppView:
         ]
         self.log.value = snapshot.log
         self.tiles.figures = [
-            [word(name), self._figure(value)]
+            [word(name), self.figure(value)]
             for name, value in map(pair, _present(labels, FIGURE_LABELS))
         ]
+        self.steps.bars = self._steps(snapshot.stages)
         self._chart(self.rate, snapshot, (("Camera", "camera_fps"),))
         self._chart(self.time, snapshot, (("Detection", "inference_ms"),))
         self._chart(

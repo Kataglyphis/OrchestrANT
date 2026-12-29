@@ -11,14 +11,14 @@ the importable package is `orchestrant`, and nothing may derive one from the oth
 
 | Path | What lives there |
 | --- | --- |
-| `orchestrant/` | The package: `pipeline/`, `yolo/` (`yolo-monitor`), `monitoring/`, `smoke/`, `benchmark/`, `genai/`, `documents/`, `engines.py`, `oxidant.py` |
+| `orchestrant/` | The package: `pipeline/`, `yolo/` (the app `orchestrant`, also `yolo-monitor`), `monitoring/`, `smoke/`, `benchmark/`, `genai/`, `documents/`, `engines.py`, `oxidant.py` |
 | `native/` | `orchestrant_oxidant`, the PyO3 module `orchestrant._oxidant` over OxidANT |
 | `bench/`, `build_support/` | Hot-path timings; the hub's wheel build |
 | `benchmarks/`, `frontend/` | The LLM benchmark lab and its Flet viewer |
 | `tests/`, `examples/`, `resources/models/` | Tests; example scripts; the model locks |
 | `scripts/linux/`, `scripts/windows/` | Thin wrappers over hub drivers, and this repo's own scripts |
 | `*.allow` | The ratchets' freeze files: retire a row by splitting the code, never by raising it |
-| `third_party/ANTfrastructure/`, `third_party/OxidANT/` | The hub; the Rust engine |
+| `third_party/` | `ANTfrastructure/` the hub, `OxidANT/` the Rust engine, `ANThology/` the window's widgets, `Kataglyphis/` the owner's profile |
 
 Every path: [overview § Repository layout](docs/source/overview.md#repository-layout).
 
@@ -62,6 +62,8 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 
 - CI proves every package with `yolo-monitor --self-test`. Its JSON report stays last, between bare `{` and `}` lines, with `"ok": true`.
 - The self-test names `onnxruntime_module` (inside the package) and `registered_plugin_eps`. It finds files through `orchestrant/paths.py`, never the checkout.
+- Every user interface is Flet and is called OrchestrANT. Its icon is `images/logo.png`.
+- After a new logo, run `scripts/app_icons.py`.
 - Keep the `app` extra's conflicts with the `ml-ai*` extras.
 - The model's file name lives only in `models.lock`; code calls `orchestrant.paths.default_model_name()`.
 - Edit the COCO names in the hub, never the synced copy here.
@@ -123,7 +125,7 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - Push and PR run the gates and one Linux leg; `nightly.yml` the rest.
 - `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` add lanes. `main` releases.
 
-Console scripts: `yolo-monitor`, `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`,
+Console scripts: `orchestrant` (older name `yolo-monitor`), `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`,
 `orchestrant-serve`, `orchestrant-text`, `orchestrant-docs`. Workflows, each described in
 [`ci.md`](docs/source/ci.md): `linux-x64.yml`, `linux-arm64.yml`, `linux-riscv64.yml`,
 `windows-x64.yml`, `windows-arm64-cross.yml`, `powershell-quality.yml`, `lint-gates.yml`,
@@ -143,6 +145,7 @@ Update the docs in the same PR as the behaviour. The site is <https://orchestr-a
 | [`README.md`](README.md) | The front page and the package's long description: absolute links only |
 | [`getting-started.md`](docs/source/getting-started.md) | Packages, the library, demos, tests, the development setup |
 | [`overview.md`](docs/source/overview.md) | The package, `yolo-monitor`, the model, the extras, the layout |
+| [`window.md`](docs/source/window.md) | The Flet window's pages, the assistant, its agent |
 | [`language-models.md`](docs/source/language-models.md) | GenAI, the `orchestrant-*` commands, documents |
 | [`benchmark.rst`](docs/source/benchmark.rst), [`benchmarks/README.md`](benchmarks/README.md), [`monitoring.md`](docs/source/monitoring.md) | The endpoint runner; the lab; system and GPU metrics |
 | [`development.md`](docs/source/development.md) | The why behind § 4 |

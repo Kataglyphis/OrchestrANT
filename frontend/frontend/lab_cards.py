@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import flet as ft
 
 from .widgets import BAD, GOOD, MUTED, WARN, card, clipped, heading, note, table, text
+from .words import told, word
 
 
 if TYPE_CHECKING:
@@ -72,12 +73,14 @@ def lab_card(rows: list[dict[str, Any]]) -> ft.Control | None:
     if not rows:
         return None
     return card(
-        heading("Answers, load and energy"),
+        heading(word("Answers, load and energy")),
         note(
-            "A reply cut at max_tokens is not an answer, and its time to one was "
-            "not measured. Energy is the CPU-cluster rails only -- an NPU lane's "
-            "own draw has no rail -- per completion token, as a ratio of sums. "
-            "A CPU lane's speed is conditional on the other load beside it."
+            word(
+                "A reply cut at max_tokens is not an answer, and its time to one was "
+                "not measured. Energy is the CPU-cluster rails only -- an NPU lane's "
+                "own draw has no rail -- per completion token, as a ratio of sums. "
+                "A CPU lane's speed is conditional on the other load beside it."
+            )
         ),
         table(_LAB_HEADERS, [_lab_row(row) for row in rows]),
     )
@@ -88,15 +91,15 @@ def _lab_row(row: dict[str, Any]) -> list[Any]:
         text(row["label"], mono=True),
         text(row["answered"], color=WARN if row["cut"] else None),
         row["ttfa"],
-        row["think"],
+        told(row["think"]),
         row["lane_cores"],
         row["other_cores"],
         row["j_gross"],
         row["j_net"],
         text(
-            row["net_text"],
+            told(row["net_text"]),
             color=_NET_COLORS.get(row["net_state"], MUTED),
-            tooltip=row["net_note"],
+            tooltip=told(row["net_note"]),
         ),
         row["watts"],
     ]
@@ -107,13 +110,15 @@ def runtime_card(rows: list[dict[str, str]]) -> ft.Control | None:
     if not rows:
         return None
     return card(
-        heading("Serving runtime"),
+        heading(word("Serving runtime")),
         note(
-            "Two runs of one lane on different builds or flags are different "
-            "measurements: on GenieX v0.7.0, --log info alone cost the NPU lane "
-            "13 % of its decode rate. 'installed binary' means the lane process "
-            "was not visible (a WSL2 client), so the build is the installed one, "
-            "not proven to be the one serving."
+            word(
+                "Two runs of one lane on different builds or flags are different "
+                "measurements: on GenieX v0.7.0, --log info alone cost the NPU lane "
+                "13 % of its decode rate. 'installed binary' means the lane process "
+                "was not visible (a WSL2 client), so the build is the installed one, "
+                "not proven to be the one serving."
+            )
         ),
         table(
             _RUNTIME_HEADERS,
@@ -124,8 +129,8 @@ def runtime_card(rows: list[dict[str, str]]) -> ft.Control | None:
                     row["lane"],
                     clipped(row["model"]),
                     row["endpoint"],
-                    row["runtime"],
-                    text(row["seen"], tooltip=row["source"]),
+                    told(row["runtime"]),
+                    text(told(row["seen"]), tooltip=row["source"]),
                     text(row["flags"], mono=True),
                 ]
                 for row in rows
@@ -139,16 +144,19 @@ def _contract_cell(item: dict[str, str]) -> ft.Text:
         return text(item["text"], mono=True, tooltip=item["tip"])
     moved = item["moved"] == "yes"
     color = ft.Colors.PRIMARY if moved else BAD if item["state"] == "error" else None
-    return text(item["text"], bold=moved, color=color, tooltip=item["tip"])
+    return text(item["text"], bold=moved, color=color, tooltip=told(item["tip"]))
 
 
 def _contract_header(column: dict[str, str]) -> tuple[ft.Control, str | None]:
     label = ft.Column(
-        [text(column["title"], bold=True), text(column["file"], size=11, color=MUTED)],
+        [
+            text(told(column["title"]), bold=True),
+            text(column["file"], size=11, color=MUTED),
+        ],
         spacing=0,
         tight=True,
     )
-    return label, column["tip"] or None
+    return label, told(column["tip"]) or None
 
 
 def contract_card(
@@ -159,11 +167,13 @@ def contract_card(
         return None
     headers: Headers = [("Check", None), *(_contract_header(c) for c in columns)]
     return card(
-        heading("Server contract"),
+        heading(word("Server contract")),
         note(
-            "What each lane does, asked of the lane itself (orchestrant-bench "
-            "contract). Highlighted: the answer moved since the lane's previous "
-            "run -- what an upgrade changed. Hover a cell for its evidence."
+            word(
+                "What each lane does, asked of the lane itself (orchestrant-bench "
+                "contract). Highlighted: the answer moved since the lane's previous "
+                "run -- what an upgrade changed. Hover a cell for its evidence."
+            )
         ),
         table(headers, [[_contract_cell(item) for item in row] for row in rows]),
     )

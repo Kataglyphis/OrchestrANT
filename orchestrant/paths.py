@@ -91,3 +91,38 @@ def default_log_dir() -> Path:
     state = os.getenv("XDG_STATE_HOME")
     base = Path(state) if state else Path.home() / ".local" / "state"
     return base / "orchestrant" / "logs"
+
+
+def user_data_dir() -> Path:
+    """Where the app keeps what it downloads and remembers for this user."""
+    if sys.platform == "win32":
+        local = os.getenv("LOCALAPPDATA")
+        base = Path(local) if local else Path.home() / "AppData" / "Local"
+        return base / "OrchestrANT"
+    data = os.getenv("XDG_DATA_HOME")
+    return (Path(data) if data else Path.home() / ".local" / "share") / "orchestrant"
+
+
+def language_models_dir() -> Path:
+    """Where the assistant unpacks its language models."""
+    env = os.getenv("ORCHESTRANT_LANGUAGE_MODELS")
+    return Path(env) if env else user_data_dir() / "language-models"
+
+
+def profile_dir() -> Path | None:
+    """The owner's profile for the about page: a package's own, else the checkout's submodule; None in a wheel."""
+    data = bundle_data_dir()
+    places = [data / "profile"] if data is not None else []
+    places.append(
+        Path(__file__).resolve().parents[1] / "third_party" / "Kataglyphis" / "profile"
+    )
+    return next((p for p in places if (p / "profile.json").is_file()), None)
+
+
+def l10n_dir() -> Path | None:
+    """ANThology's catalogues of the sentences its apps share: a package's own, else the checkout's submodule's."""
+    data = bundle_data_dir()
+    places = [data / "l10n"] if data is not None else []
+    checkout = Path(__file__).resolve().parents[1]
+    places.append(checkout / "third_party" / "ANThology" / "lib" / "l10n")
+    return next((p for p in places if (p / "anthology_en.arb").is_file()), None)
