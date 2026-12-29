@@ -9,25 +9,21 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-import cv2
-import numpy as np
-
 from orchestrant import oxidant
-from orchestrant.yolo.core.constants import CLASS_NAMES
-from orchestrant.yolo.ui.draw import told_boxes
+from orchestrant.yolo.names import class_name, told_boxes
 
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
     from orchestrant.oxidant import RustDetector
     from orchestrant.pipeline.board import BoardLink
     from orchestrant.yolo.core.detector import Detector
     from orchestrant.yolo.core.postprocess import Detection
 
-# A photo is shown at most this large; its boxes keep the pixels of the full picture.
-_PHOTO_EDGE = 1280
-_PHOTO_QUALITY = 88
+    # Reads an encoded picture and detects in it at a score; a ValueError says why it is none.
+    Look = Callable[[bytes, float], "Seen"]
+
 # After this long without a frame the camera counts as stopped, in seconds.
 _STALE_AFTER = 5.0
 
@@ -42,9 +38,14 @@ class Photo:
     milliseconds: float
 
 
-def class_name(class_id: int) -> str | None:
-    """The detector's name for a class; None for one it does not know."""
-    return CLASS_NAMES[class_id] if 0 <= class_id < len(CLASS_NAMES) else None
+@dataclass(frozen=True)
+class Seen:
+    """What a look at a picture gave: the file to show, the full picture's size, what is in it and the detector's time."""
+
+    shown: bytes
+    size: tuple[int, int]
+    detections: list[Detection]
+    milliseconds: float
 
 
 def runs_on(detector: Detector | RustDetector) -> tuple[str, str]:
@@ -64,11 +65,15 @@ class Memory:
     """The detector's latest work: the loop tells each frame, the photo page asks for pictures, the agent reads both."""
 
     def __init__(
-        self, detector: Detector | RustDetector, conf: float, board: BoardLink
+        self,
+        detector: Detector | RustDetector,
+        conf: float,
+        board: BoardLink,
+        look: Look,
     ) -> None:
-        """Remember nothing yet; `conf` is the score a detection needs."""
+        """Remember nothing yet; `conf` is the score a detection needs, and `look` reads a picture and detects in it."""
         self.conf = conf
-        self._detector = detector
+        self._look = look
         self._board = board
         self._ran_on = runs_on(detector)
         self._lock = threading.Lock()
@@ -100,34 +105,19 @@ class Memory:
 
     def look(self, picture: bytes) -> Photo:
         """Detect in an encoded picture; a ValueError says why it is none."""
-        try:
-            frame = cv2.imdecode(np.frombuffer(picture, np.uint8), cv2.IMREAD_COLOR)
-        except cv2.error as exc:
-            raise ValueError(str(exc)) from exc
-        if frame is None:
-            message = "this file holds no picture that can be read here"
-            raise ValueError(message)
-        started = time.perf_counter()
-        detections = self._detector.detect(frame, conf_threshold=self.conf).detections
-        milliseconds = (time.perf_counter() - started) * 1000
-        height, width = frame.shape[:2]
+        seen = self._look(picture, self.conf)
+        width, height = seen.size
         with self._lock:
             self._photo = {
                 "unix_ms": int(time.time() * 1000),
                 "width": width,
                 "height": height,
-                "counts": _counts(detections),
+                "counts": _counts(seen.detections),
                 "backend": self._ran_on[0],
                 "execution_provider": self._ran_on[1],
             }
-        scale = min(1.0, _PHOTO_EDGE / max(height, width))
-        if scale < 1.0:
-            size = max(1, round(width * scale)), max(1, round(height * scale))
-            frame = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
-        quality = [cv2.IMWRITE_JPEG_QUALITY, _PHOTO_QUALITY]
-        _, jpeg = cv2.imencode(".jpg", frame, quality)
         return Photo(
-            jpeg.tobytes(), (width, height), told_boxes(detections), milliseconds
+            seen.shown, seen.size, told_boxes(seen.detections), seen.milliseconds
         )
 
     def offered(self) -> list[tuple[str, str, str, bool]]:

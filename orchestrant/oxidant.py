@@ -13,8 +13,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-import numpy as np
-
 from orchestrant import engines
 from orchestrant.genai.engine import (
     GenaiError,
@@ -25,13 +23,15 @@ from orchestrant.genai.engine import (
     context_length,
     refusal_kind,
 )
-from orchestrant.yolo.core.detector import Detected
 
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Sequence
     from types import ModuleType
 
+    import numpy as np
+
+    from orchestrant.yolo.core.detector import Detected
     from orchestrant.yolo.core.postprocess import Detection
 
 # How often a run looks at its cancel event while a pull blocks, in seconds.
@@ -75,6 +75,8 @@ def devices() -> list[str]:
 
 def rgba(frame: np.ndarray) -> bytes:
     """An OpenCV BGR (or gray) frame as the RGBA bytes OxidANT reads."""
+    import numpy as np  # noqa: PLC0415 -- a phone has none and brings its pixels as bytes
+
     if frame.ndim == 2:
         frame = np.repeat(frame[:, :, None], 3, axis=2)
     out = np.empty((frame.shape[0], frame.shape[1], 4), dtype=np.uint8)
@@ -111,6 +113,20 @@ class RustDetector:
             "fallback_reason": self.engine.fallback_reason,
         }
 
+    def detect_rgba(
+        self, pixels: bytes, size: tuple[int, int], conf_threshold: float
+    ) -> list[Detection]:
+        """Detect in a picture's RGBA bytes, `size` its width and height."""
+        rows = self.engine.detect(pixels, *size, conf_threshold)
+        return [
+            {
+                "bbox": [int(x1), int(y1), int(x2), int(y2)],
+                "score": float(score),
+                "class_id": int(cls_id),
+            }
+            for x1, y1, x2, y2, score, cls_id in rows
+        ]
+
     def detect(
         self,
         frame: np.ndarray,
@@ -120,22 +136,16 @@ class RustDetector:
         debug_output: bool = False,
     ) -> Detected:
         """Detect in `frame`; the debug flags belong to the Python decoder and change nothing here."""
+        from orchestrant.yolo.core.detector import Detected  # noqa: PLC0415 -- needs numpy
+
         del debug_boxes, debug_output
         started = time.perf_counter()
         pixels = rgba(frame)
         ran = time.perf_counter()
-        rows = self.engine.detect(
-            pixels, frame.shape[1], frame.shape[0], conf_threshold
+        found = self.detect_rgba(
+            pixels, (frame.shape[1], frame.shape[0]), conf_threshold
         )
         finished = time.perf_counter()
-        found: list[Detection] = [
-            {
-                "bbox": [int(x1), int(y1), int(x2), int(y2)],
-                "score": float(score),
-                "class_id": int(cls_id),
-            }
-            for x1, y1, x2, y2, score, cls_id in rows
-        ]
         return Detected(
             found,
             None,

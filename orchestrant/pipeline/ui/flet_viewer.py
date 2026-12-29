@@ -8,13 +8,11 @@ Controls change only on Flet's event loop, which every session shares.
 from __future__ import annotations
 
 import asyncio
-import json
 import threading
 import time
 from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass, field
-from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 import cv2
@@ -106,8 +104,6 @@ TRENDS = (
     ("System", ("cpu", "ram", "gpu"), ("CPU %", "RAM %", "GPU %"), 100.0),
 )
 SERIES_COLORS = ("PRIMARY", "TERTIARY", "SECONDARY")
-# The kataglyphis-theme's roles; the benchmark viewer reads the same file.
-COLORS = "kataglyphis-theme.json"
 
 
 def require_flet() -> Any:  # noqa: ANN401 - the flet module, or ImportError
@@ -339,22 +335,6 @@ def _session(page: Any, parts: Parts | None = None) -> _Session:  # noqa: ANN401
     return _Session(page)
 
 
-def _theme(brightness: str) -> Any:  # noqa: ANN401 - a flet.Theme
-    flet = require_flet()
-    colors = json.loads(
-        files("orchestrant.pipeline.ui").joinpath(COLORS).read_text(encoding="utf-8")
-    )[brightness]
-    return flet.Theme(
-        font_family="Roboto",
-        color_scheme=flet.ColorScheme(**colors),
-        # Flet takes neither from the scheme.
-        scaffold_bgcolor=colors["surface"],
-        text_theme=flet.TextTheme(
-            body_medium=flet.TextStyle(color=colors["on_surface"])
-        ),
-    )
-
-
 def _panel(heading: str, rows: list[Any]) -> Any:  # noqa: ANN401 - a flet control
     flet = require_flet()
     return flet.Container(
@@ -514,12 +494,12 @@ class FletViewer:
 
     def _main(self, page: Any) -> None:  # noqa: ANN401 - a flet.Page
         flet = require_flet()
+        from orchestrant.pipeline.ui import theme  # noqa: PLC0415 - needs flet
+
         page.title = self.title
-        page.dark_theme = _theme("dark")
+        theme.dress(page)
         session = _session(page, self.parts)
         if isinstance(session, _AppSession):
-            page.theme = _theme("light")
-            page.theme_mode = flet.ThemeMode.SYSTEM
             page.padding = 0
         else:
             page.theme_mode = flet.ThemeMode.DARK

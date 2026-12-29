@@ -13,11 +13,11 @@ use pyo3::types::PyDict;
 
 use kataglyphis_py_bridge::detect;
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "windows"))]
 mod agent;
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "windows"))]
 mod models;
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "windows"))]
 mod text;
 
 create_exception!(
@@ -109,6 +109,20 @@ impl PyDetector {
             .map(|d| (d.x1, d.y1, d.x2, d.y2, d.score, d.class_id))
             .collect())
     }
+}
+
+/// A picture file as `(rgba, width, height)`, upright; the phone has no OpenCV to read one.
+#[cfg(target_os = "android")]
+#[pyfunction]
+fn read_picture<'py>(
+    py: Python<'py>,
+    encoded: PyBackedBytes,
+) -> PyResult<(Bound<'py, pyo3::types::PyBytes>, u32, u32)> {
+    let read = py
+        .detach(|| kataglyphis_py_bridge::picture::read(&encoded))
+        .map_err(|e| PyValueError::new_err(format!("{e:#}")))?;
+    let rgba = pyo3::types::PyBytes::new(py, &read.rgba);
+    Ok((rgba, read.width, read.height))
 }
 
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
@@ -234,7 +248,9 @@ fn _oxidant(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(detector_labels, m)?)?;
     m.add_class::<PyDetector>()?;
     m.add("TextFailure", m.py().get_type::<TextFailure>())?;
-    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[cfg(target_os = "android")]
+    m.add_function(wrap_pyfunction!(read_picture, m)?)?;
+    #[cfg(any(target_os = "linux", target_os = "android", target_os = "windows"))]
     {
         m.add_function(wrap_pyfunction!(text::genai_available, m)?)?;
         m.add_function(wrap_pyfunction!(text::genai_providers, m)?)?;

@@ -67,6 +67,7 @@ The packages, the library install, a camera, the tests and the development setup
 | GPU package candidates | [Getting started](https://orchestr-ant-ion.jonasheinle.de/getting-started.html#windows-directml-candidate) |
 | Renovate | [getting-started.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#development-setup) |
 | The window and its pages | [window.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/window.md) |
+| The Android app | [android.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/android.md) |
 | Language models: the `orchestrant-*` CLIs | [language-models.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/language-models.md) |
 | `orchestrant-bench`, the LLM endpoint runner | [benchmark.rst](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/benchmark.rst) |
 | System and GPU monitoring | [monitoring.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/monitoring.md) |

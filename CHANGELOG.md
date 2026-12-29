@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **An Android app.** The window's photo page, the assistant and the owner's page run on a phone, on Python 3.15 and OxidANT
+  alone. It builds by hand so far, and no release holds it yet ([how](docs/source/android.md)).
+
+### Changed
+
+- `import orchestrant` and `orchestrant.yolo.core` load numpy, OpenCV and Flet only when a name that needs them is used.
+
 ## [0.1.0] - 2026-12-29
 
 ### What is new

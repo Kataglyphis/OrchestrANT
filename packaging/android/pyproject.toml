@@ -1,0 +1,25 @@
+# The Android app's project as `flet build` reads it; scripts/android/stage_app.py puts VERSION.txt's in for 0.0.0.
+[project]
+name = "orchestrant-android"
+version = "0.0.0"
+description = "OrchestrANT finds objects in photos and talks to language models, on the phone itself"
+requires-python = ">=3.15"
+dependencies = ["orchestrant==0.0.0"]
+
+[tool.flet]
+org = "dev.kataglyphis"
+product = "OrchestrANT"
+artifact = "orchestrant"
+bundle_id = "dev.kataglyphis.orchestrant"
+
+[tool.flet.app]
+path = "src"
+
+# OxidANT reads ONNX Runtime's file before it loads it, so the libraries lie unpacked on the phone, as in OmniAccelerANT.
+[tool.flet.android]
+legacy_packaging = true
+
+# Flet's template pins older ones than ANThology needs; these are the desktop client's (the hub's flet-client.pubspec.lock).
+[tool.flet.flutter.pubspec.dependency_overrides]
+material_ui = "1.14.0"
+cupertino_ui = "1.1.8"

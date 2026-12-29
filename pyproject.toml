@@ -341,6 +341,9 @@ ignore = ["CPY001"]
 "tests/unit/frontend/*.py" = ["ANN001", "ANN003", "ANN201", "ANN202", "ANN401", "D101", "D102", "D103", "I001", "PT018", "RUF001", "RUF012"]
 # Example scripts are run by path (docs/source/getting-started.md § Demos), not imported as a package.
 "examples/*.py" = ["INP001"]
+# The Android app: its entry, which Flet runs by path, and the script that lays it out.
+"packaging/android/main.py" = ["INP001"]
+"scripts/android/*.py" = ["INP001"]
 
 # ty
 [tool.ty.environment]
