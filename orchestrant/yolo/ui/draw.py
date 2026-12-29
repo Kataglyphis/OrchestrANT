@@ -193,12 +193,13 @@ def get_color_by_percent(
     return (0, 0, 255)
 
 
-def _draw_detection_boxes(
+def draw_detection_boxes(
     frame: np.ndarray,
     detections: list[Detection],
     *,
     debug_boxes: bool,
 ) -> None:
+    """Draw each detection's box and label into `frame`."""
     h, w = frame.shape[:2]
 
     def _clamp_int(value: float, low: int, high: int) -> int:
@@ -449,7 +450,7 @@ def draw_detections(
     show_detection_panel: bool = True,
 ) -> np.ndarray:
     """Draw bounding boxes, labels, FPS, and system stats on frame."""
-    _draw_detection_boxes(frame, detections, debug_boxes=debug_boxes)
+    draw_detection_boxes(frame, detections, debug_boxes=debug_boxes)
 
     budget_color = (0, 0, 0)
     bar_y = 0

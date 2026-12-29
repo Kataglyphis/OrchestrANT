@@ -6,7 +6,7 @@ import argparse
 
 import flet as ft
 
-from .benchmarks import main
+from .benchmarks import ASSETS, main
 
 
 def cli(argv: list[str] | None = None) -> None:
@@ -25,7 +25,7 @@ def cli(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     view = ft.AppView.WEB_BROWSER if args.web else ft.AppView.FLET_APP
-    ft.run(main, view=view, port=args.port)
+    ft.run(main, view=view, port=args.port, assets_dir=str(ASSETS))
 
 
 if __name__ == "__main__":

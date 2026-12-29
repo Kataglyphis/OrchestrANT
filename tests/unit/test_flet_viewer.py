@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import struct
 import threading
 import types
 from pathlib import Path
@@ -212,8 +213,49 @@ def test_closing_the_window_closes_the_viewer(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(fv.ft, "run", lambda _main, **kw: calls.append(kw))
     viewer = fv.FletViewer(64, 48)
     viewer.run()
-    assert calls == [{"view": fv.ft.AppView.FLET_APP}]
+    assert calls == [{"view": fv.ft.AppView.FLET_APP, "assets_dir": fv.ASSETS}]
     assert not viewer.is_open()
+
+
+def test_a_window_and_a_tab_carry_the_repositorys_name_and_only_the_window_its_ico(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The tab's icon is favicon.png among the assets the web server is given."""
+    for web in (False, True):
+        page = types.SimpleNamespace(
+            web=web,
+            window=types.SimpleNamespace(),
+            add=lambda _control: None,
+            run_thread=lambda _target, _session: None,
+        )
+        fv.FletViewer(64, 48, web=web)._main(page)
+        assert page.title == "OrchestrANT"
+        assert vars(page.window).get("icon") == (None if web else "orchestrant.ico")
+    if fv.uvicorn is None:
+        pytest.skip("flet-web is left out on Windows")
+    served = []
+    monkeypatch.setattr(fv.ft, "run", lambda _main, **kw: served.append(kw))
+    fv.web_server(lambda _page: None, "127.0.0.1", 0)
+    assert served == [{"export_asgi_app": True, "assets_dir": fv.ASSETS}]
+
+
+def test_the_shipped_icons_are_the_repositorys() -> None:
+    """images/logo.png is the source; `scripts/app_icons.py` writes the others from it."""
+    logo = (Path(__file__).parents[2] / "images/logo.png").read_bytes()
+    assets = Path(fv.ASSETS)
+    assert (assets / "favicon.png").read_bytes() == logo
+    assert (assets / "icons/loading-animation.png").read_bytes() == logo
+    ico = (assets / fv.WINDOW_ICON).read_bytes()
+    frames = [
+        struct.unpack_from("<BB6xII", ico, 6 + 16 * i)
+        for i in range(struct.unpack_from("<H", ico, 4)[0])
+    ]
+    assert [(w or 256, h or 256) for w, h, _, _ in frames] == [
+        (edge, edge) for edge in (16, 24, 32, 48, 64, 128, 256)
+    ]
+    _, _, size, offset = frames[-1]
+    assert ico[offset : offset + size] == logo
+    assert sum(size for _, _, size, _ in frames) + 6 + 16 * len(frames) == len(ico)
 
 
 def test_a_client_that_never_opened_says_why(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -187,10 +187,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
     Examples:
-      yolo-monitor --backend opencv
-      yolo-monitor --backend gstreamer
-      yolo-monitor --backend gstreamer --width 1280 --height 720 --fps 60
-      yolo-monitor --web --host 0.0.0.0
+      orchestrant --backend opencv
+      orchestrant --backend gstreamer
+      orchestrant --backend gstreamer --width 1280 --height 720 --fps 60
+      orchestrant --web --host 0.0.0.0
         """,
     )
 

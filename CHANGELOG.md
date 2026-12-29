@@ -7,12 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (2026-12-29, the app is called OrchestrANT)
+
+- Every window and tab is called OrchestrANT and shows the repository's own icon, the conducting ant: the app, its web
+  page and the benchmark viewer. They were "YOLO Monitor" and "LLM Benchmark Viewer" under Flet's icon.
+- The command `orchestrant` starts the app, and the menu entry and the AppImage start it too. `yolo-monitor` still works.
+- The packages' Flet client carries the name and the icon itself, so a dock or a taskbar shows them as well.
+
+### Added (2026-12-29, the window has OmniAccelerANT's other pages)
+
+- The window detects on photos, chats with a language model, runs an agent with tools, connects an ESP32-S3 board and
+  shows the owner's page ([the window](docs/source/window.md)). OxidANT does the work behind the assistant and the board.
+- The assistant downloads its models itself and runs them on this device, or talks to a server with the OpenAI format.
+  The packages carry the chain's ONNX Runtime GenAI for it and no model.
+- The agent asks before a tool changes something.
+
 ### Added (2026-12-29, the window looks like OmniAccelerANT)
 
 - `yolo-monitor`'s Flet window has OmniAccelerANT's frame, camera page and profiling page, drawn by ANThology's own
   Flutter widgets: search with `Ctrl K`, German and English, light and dark, the legal texts and the open source licences.
-- It needs a client built with ANThology, which the family's image has from its next build on. With any other client the
-  plain window opens as before.
+- It needs a client built with ANThology. Each package build makes that client itself, from the new submodule
+  `third_party/ANThology`, so a change there needs no new image. With any other client the plain window opens as before.
 
 ### Changed (2026-12-29, a release is built once)
 
@@ -21,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (2026-12-28, the installed app opens its Flet window)
 
-- The packages for Linux and Windows x64 carry Flet 1.2.0 and its desktop client, so an installed `yolo-monitor` opens
+- The packages for Linux and Windows x64 carry Flet 1.2.0 and a desktop client of the same release, so an installed `yolo-monitor` opens
   the Flet viewer and downloads nothing. Windows arm64 keeps OpenCV's window: Flet's client does not exist there yet.
 - `yolo-monitor --self-test` reports the window as `window` and fails a package that carries only one half of Flet.
 - The `.deb` asks for `libegl1` and `libgles2`, which Flet's client opens by name. The tarball and the AppImage need both

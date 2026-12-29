@@ -590,7 +590,7 @@ Native components outside site-packages
     windows-x64-directml-amd: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
     windows-x64-directml-nvidia: licenses/x264/GPL-2.0.txt; licenses/x264/x86inc.asm.txt
 - x265 | GPL-2.0-or-later AND ISC | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.2.tar.gz
+    source: https://github.com/Multicorewareinc/x265/releases/download/4.4/x265_4.4.tar.gz
     files: runtime/Lib/site-packages/cv2/bin/avcodec-*.dll
     notice: Parts: GPL-2.0-or-later (the library); ISC (the assembler macros of x86inc.asm, from x264). FFmpeg's Windows x64 build links it statically. Its strtok_r for Windows is public domain code by Charlie Gordon.
     windows-arm64: licenses/x265/GPL-2.0.txt; licenses/x265/x86inc.asm.txt
@@ -906,7 +906,7 @@ Native components outside site-packages
     files: runtime/*140*.dll; runtime/DLLs/*140*.dll; runtime/Lib/site-packages/cv2/bin/*140*.dll; runtime/Lib/site-packages/*.libs/msvcp140-*.dll; flet-client/windows/*140*.dll
     notice: Distributable Code of Microsoft Visual Studio, not open source, redistributed under its license terms: https://visualstudio.microsoft.com/license-terms/.
 - Flet's desktop client, with the Flutter engine and its plugins | Apache-2.0 AND BSD-3-Clause AND MIT | linux-aarch64, linux-x86_64, windows-x64
-    source: https://github.com/flet-dev/flet/tree/v1.1.4/client
+    source: https://github.com/flet-dev/flet/tree/v1.2.0/client
     files: flet-client/linux/flet.bin; flet-client/linux/lib/*.so; flet-client/windows/*.exe; flet-client/windows/*.dll; flet-client/windows/data/app.so
     notice: NOTICES.Z is gzip: every package in the client, with its text.
     linux-aarch64: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE

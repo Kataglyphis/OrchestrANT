@@ -79,11 +79,15 @@ class GenerationResult:
     decode_tokens_per_second: float = 0.0
     # Tokens of a thinking block that neither the text nor the stream holds; the Python engine shows the block.
     hidden_thinking_tokens: int = 0
+    # The thinking itself, where the engine kept it apart from the text.
+    thinking: str = ""
+    # A server's own count: it names no token ids.
+    reported_tokens: int = 0
 
     @property
     def completion_tokens(self) -> int:
         """Return the number of generated tokens, the end token included."""
-        return len(self.tokens)
+        return len(self.tokens) or self.reported_tokens
 
 
 def message_problem(messages: Sequence[dict[str, Any]]) -> str:

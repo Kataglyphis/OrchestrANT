@@ -84,6 +84,7 @@ def test_the_loop_offers_each_frame_and_stops_the_describer(
         power_monitor=closed,
         sys_monitor=closed,
         describer=describer,
+        memory=None,
     )
     assert loop._run_detection_loop(cast("Any", ctx)) == 0  # noqa: SLF001
     assert describer.frames == [found]

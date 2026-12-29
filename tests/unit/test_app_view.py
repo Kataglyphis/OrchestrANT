@@ -101,7 +101,11 @@ def test_a_new_language_keeps_the_open_page_and_its_figures() -> None:
     app.shell.selected_index = 1
     app.shell.on_language_change(types.SimpleNamespace(data="en"))
     assert app.shell.language == "en"
-    assert [page.label for page in app.shell.destinations] == ["Camera", "Profiling"]
+    assert [page.label for page in app.shell.destinations] == [
+        "Camera",
+        "Profiling",
+        "About me",
+    ]
     assert app.shell.content.controls[2] is app.tiles
     assert app.tiles.figures[2] == ["System CPU", "48.1 %"]
 

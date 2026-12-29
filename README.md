@@ -22,16 +22,16 @@
 [**Docs site**](https://orchestr-ant-ion.jonasheinle.de/)
 
 OrchestrANT is the family's Python AI package and its LLM benchmark lab. The `orchestrant`
-package runs camera pipelines, detection with `yolo-monitor`,
-and system and GPU metrics. Beside it live the lab (`benchmarks/` and the `orchestrant-bench`
-runner) and the Flet viewer for its results. It is also the template for a new Python AI project.
+package holds the app, camera pipelines, and system and GPU metrics. Beside it live the lab
+(`benchmarks/` and the `orchestrant-bench` runner) and the Flet viewer for its results. It is
+also the template for a new Python AI project.
 Copy its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Kataglyphis/OrchestrANT/develop/images/yolo-monitor.jpg" width="720"
-    alt="The installed yolo-monitor in its Flet window, with a dog and a cat in labelled boxes" />
+  <img src="https://raw.githubusercontent.com/Kataglyphis/OrchestrANT/develop/images/orchestrant.jpg" width="720"
+    alt="The installed OrchestrANT app in its Flet window, with a dog and a cat in labelled boxes" />
   <br />
-  <sub><code>yolo-monitor</code>, installed from the <code>.deb</code>. Photo:
+  <sub><code>orchestrant</code>, installed from the <code>.deb</code>. Photo:
     <a href="https://commons.wikimedia.org/wiki/File:Andrew_Branch_2016-08-22_(Unsplash_npCECWX6-d0).jpg">Andrew Branch</a>, CC0.</sub>
 </div>
 
@@ -39,7 +39,7 @@ Copy its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring.
 
 - **Installable packages with their own Python**: MSI, MSIX and zip for Windows x64/arm64; `.deb`, AppImage and
   tarball for Linux x86_64/arm64. Each carries the model's licence and a checked notice for every bundled component.
-- **`yolo-monitor`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, CUDA, DirectML or AMD's MIGraphX, through
+- **`orchestrant`** runs ModelANT's DEIM-D-FINE-N (Apache-2.0) on the CPU, CUDA, DirectML or AMD's MIGraphX, through
   OxidANT's Rust engine or Python's. It opens a [Flet](https://flet.dev) window; `--self-test` needs no camera.
 - **`orchestrant-bench`** measures throughput, time-to-first-token, decode rate and correctness of any OpenAI-compatible endpoint.
 - **GPU monitoring for two vendors** through one `GPUProbe`: NVML for NVIDIA, ADL or amdgpu sysfs for AMD.
@@ -52,7 +52,7 @@ Copy its `uv`/`ruff`/`ty` setup, Cython wheel build, Sphinx docs and CI wiring.
 git clone --recurse-submodules --branch develop https://github.com/Kataglyphis/OrchestrANT.git
 cd OrchestrANT
 python third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py --lock resources/models/models.lock   # once: the model
-uv run --extra app yolo-monitor --self-test    # one inference on a blank frame, a JSON report
+uv run --extra app orchestrant --self-test    # one inference on a blank frame, a JSON report
 ```
 
 The packages, the library install, a camera, the tests and the development setup:
@@ -63,9 +63,10 @@ The packages, the library install, a camera, the tests and the development setup
 | Topic | Read |
 | --- | --- |
 | Packages, library, demos, tests, development | [getting-started.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md) |
-| The package, `yolo-monitor`, the model | [overview.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md#yolo-monitor) |
+| The package, the app, the model | [overview.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/overview.md#yolo-monitor) |
 | GPU package candidates | [Getting started](https://orchestr-ant-ion.jonasheinle.de/getting-started.html#windows-directml-candidate) |
 | Renovate | [getting-started.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/getting-started.md#development-setup) |
+| The window and its pages | [window.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/window.md) |
 | Language models: the `orchestrant-*` CLIs | [language-models.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/language-models.md) |
 | `orchestrant-bench`, the LLM endpoint runner | [benchmark.rst](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/benchmark.rst) |
 | System and GPU monitoring | [monitoring.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/monitoring.md) |

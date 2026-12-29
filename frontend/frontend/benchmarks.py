@@ -36,7 +36,10 @@ DEFAULT_MANIFEST = "benchmarks/benchmark_results/_manifest.json"
 MANIFEST_ENV = "ORCHESTRANT_BENCHMARK_MANIFEST"
 # frontend/frontend/benchmarks.py -> the repository root.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TITLE = "LLM Benchmark Viewer"
+# The repository's name and icon, as its app shows them (orchestrant/pipeline/ui/viewmodel.py).
+TITLE = "OrchestrANT"
+SUBJECT = "LLM benchmarks"
+ASSETS = REPO_ROOT / "orchestrant/pipeline/ui/assets"
 
 # (title, metric, unit, digits) per bar chart.
 CHARTS = [
@@ -469,7 +472,9 @@ def _header(page: ft.Page, subtitle: str) -> ft.Row:
 
 def main(page: ft.Page) -> None:
     """One session: read the manifest once, lay the page out, redraw the drill-down on clicks."""
-    page.title = TITLE
+    page.title = f"{TITLE} – {SUBJECT}"
+    if not page.web:
+        page.window.icon = "orchestrant.ico"
     page.theme = theme("light")
     page.dark_theme = theme("dark")
     page.scroll = ft.ScrollMode.AUTO
@@ -477,8 +482,9 @@ def main(page: ft.Page) -> None:
     page.padding = 24
     manifest, error = load_manifest(manifest_path())
     if error:
-        page.add(_header(page, ""), *error_view(error))
+        page.add(_header(page, SUBJECT), *error_view(error))
         return
     viewer = Viewer(manifest)
     viewer.on_change = page.update
-    page.add(_header(page, str(manifest.get("title") or "")), *viewer.controls())
+    subtitle = " · ".join(filter(None, [SUBJECT, str(manifest.get("title") or "")]))
+    page.add(_header(page, subtitle), *viewer.controls())

@@ -32,6 +32,7 @@ from orchestrant.pipeline.types import (
     PerformanceMetrics,
     SystemStats,
 )
+from orchestrant.pipeline.ui.viewmodel import NAME
 from orchestrant.yolo.describe import (
     NoDescriber,
 )
@@ -57,6 +58,7 @@ if TYPE_CHECKING:
     from orchestrant.yolo.core.detector import Detector
     from orchestrant.yolo.core.postprocess import Detection
     from orchestrant.yolo.describe import SceneDescriber
+    from orchestrant.yolo.memory import Memory
 
 
 class ViewerProtocol(Protocol):
@@ -132,6 +134,8 @@ class MonitorContext:
     viewer: ViewerProtocol | None
     cpu_tdp_watts: float
     describer: SceneDescriber | NoDescriber = field(default_factory=NoDescriber)
+    # What the pages beside the camera's read; None without a window that has them.
+    memory: Memory | None = None
 
 
 @dataclass
@@ -309,7 +313,7 @@ def _render_output(
         )
         return True
 
-    cv2.imshow("Object Detection", frame)
+    cv2.imshow(NAME, frame)
     if cv2.waitKey(1) & 0xFF == ord("q"):
         logger.info("Quit requested by user")
         return False
@@ -382,6 +386,8 @@ def _process_frame(ctx: MonitorContext, state: RuntimeState, frame: np.ndarray) 
     tracker.add_stage("draw", (time.perf_counter() - started) * 1000)
     _log_periodic_metrics(ctx, state, detections, classification)
     ctx.describer.offer(detections)
+    if ctx.memory is not None:
+        ctx.memory.saw(detections, state.perf_metrics.camera_fps)
 
     started = time.perf_counter()
     keep_going = _render_output(ctx, state, frame, detections, classification)
@@ -428,6 +434,8 @@ def _run_detection_loop(ctx: MonitorContext) -> int:
         ctx.camera.release()
         if ctx.viewer is not None:
             ctx.viewer.close()
+        if ctx.memory is not None:
+            ctx.memory.close()
         cv2.destroyAllWindows()
         ctx.power_monitor.shutdown()
         ctx.sys_monitor.shutdown()

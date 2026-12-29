@@ -21,7 +21,12 @@ import cv2
 from loguru import logger
 
 from orchestrant.pipeline.latest import LatestSlot
-from orchestrant.pipeline.ui.viewmodel import format_labels
+from orchestrant.pipeline.ui.viewmodel import (
+    ASSETS,
+    NAME,
+    WINDOW_ICON,
+    format_labels,
+)
 
 
 ft: Any
@@ -54,6 +59,7 @@ if TYPE_CHECKING:
         PerformanceMetrics,
         SystemStats,
     )
+    from orchestrant.pipeline.ui.pages import Parts
     from orchestrant.pipeline.ui.viewmodel import ViewLabels
 
 
@@ -120,7 +126,7 @@ def web_server(main: Callable[[Any], None], host: str, port: int) -> Any:  # noq
             "serving to a browser needs flet-web (the frontend extra, off Windows)"
         )
         raise ImportError(message)
-    app = flet.run(main, export_asgi_app=True)
+    app = flet.run(main, export_asgi_app=True, assets_dir=ASSETS)
     return uvicorn.Server(
         uvicorn.Config(app, host=host, port=port, log_level="warning")
     )
@@ -283,15 +289,19 @@ class _Session:
             logger.debug("Flet session update failed: {}", exc)
             self.closed.set()
 
+    def leave(self) -> None:
+        """The window or tab closed for good."""
+
 
 class _AppSession(_Session):
     """A session of a client built with ANThology: OmniAccelerANT's frame and pages."""
 
-    def __init__(self, page: Any) -> None:  # noqa: ANN401 - a flet.Page
+    def __init__(self, page: Any, parts: Parts | None) -> None:  # noqa: ANN401 - a flet.Page
         super().__init__(page)
         from orchestrant.pipeline.ui.app_view import AppView  # noqa: PLC0415 - needs flet
 
-        self.view = AppView(self.image)
+        self.view = AppView(self.image, parts=parts)
+        self.view.attach(page.loop, page.update)
 
     def layout(self, title: str) -> Any:  # noqa: ANN401, ARG002 - the app has its own name
         """ANThology's frame around the open page."""
@@ -301,14 +311,19 @@ class _AppSession(_Session):
         """Every page, so that switching shows no old figure."""
         self.view.fill(snapshot)
 
+    def leave(self) -> None:
+        """End this window's conversation and its listeners."""
+        self.view.close()
 
-def _session(page: Any) -> _Session:  # noqa: ANN401 - a flet.Page
+
+def _session(page: Any, parts: Parts | None = None) -> _Session:  # noqa: ANN401 - a flet.Page
     from orchestrant.pipeline.ui.anthology import (  # noqa: PLC0415 - needs flet
         client_draws_anthology,
     )
 
-    kind = _AppSession if client_draws_anthology(web=bool(page.web)) else _Session
-    return kind(page)
+    if client_draws_anthology(web=bool(page.web)):
+        return _AppSession(page, parts)
+    return _Session(page)
 
 
 def _theme(brightness: str) -> Any:  # noqa: ANN401 - a flet.Theme
@@ -362,13 +377,14 @@ class FletViewer:
         self,
         width: int,
         height: int,
-        title: str = "YOLO Monitor",
+        title: str = NAME,
         *,
         web: bool = False,
         host: str = "127.0.0.1",
         port: int = 8550,
+        parts: Parts | None = None,
     ) -> None:
-        """Prepare the viewer; :meth:`run` opens it."""
+        """Prepare the viewer; :meth:`run` opens it. `parts` stand behind the pages beside the camera's."""
         require_flet()
         self.width = int(width)
         self.height = int(height)
@@ -376,6 +392,7 @@ class FletViewer:
         self.web = web
         self.host = host
         self.port = port
+        self.parts = parts
         # Guards the open flag, the sessions and the history; the frames have their own slot.
         self._changed = threading.Condition()
         self._open = True
@@ -446,7 +463,7 @@ class FletViewer:
                     logger.info("Monitor at http://{}:{}", self.host, self.port)
                     server.run()
             else:
-                flet.run(self._main, view=flet.AppView.FLET_APP)
+                flet.run(self._main, view=flet.AppView.FLET_APP, assets_dir=ASSETS)
                 with self._changed:
                     opened = self._opened
                 if not opened:
@@ -481,7 +498,7 @@ class FletViewer:
         flet = require_flet()
         page.title = self.title
         page.dark_theme = _theme("dark")
-        session = _session(page)
+        session = _session(page, self.parts)
         if isinstance(session, _AppSession):
             page.theme = _theme("light")
             page.theme_mode = flet.ThemeMode.SYSTEM
@@ -490,6 +507,7 @@ class FletViewer:
             page.theme_mode = flet.ThemeMode.DARK
             page.padding = 12
         if not session.web:
+            page.window.icon = WINDOW_ICON
             page.window.width = min(self.width + SIDE_WIDTH + 48, 1600)
             # Tall enough for the side panels, whatever the camera's height.
             page.window.height = min(max(self.height + 48, 900), 1000)
@@ -530,6 +548,7 @@ class FletViewer:
         with self._changed:
             if session in self._sessions:
                 self._sessions.remove(session)
+        session.leave()
 
     @staticmethod
     def _push(session: _Session, snapshot: Snapshot) -> None:

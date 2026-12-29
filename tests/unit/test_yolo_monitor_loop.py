@@ -111,6 +111,7 @@ def _context(
             describer=SimpleNamespace(
                 offer=lambda _detections: None, stop=lambda: None
             ),
+            memory=None,
         ),
     )
 

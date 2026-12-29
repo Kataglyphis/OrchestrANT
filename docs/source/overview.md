@@ -33,13 +33,14 @@ behind each part is in [CHANGELOG.md](https://github.com/Kataglyphis/OrchestrANT
 | `orchestrant.genai` | Language models on the chain's ONNX Runtime GenAI: in process, `orchestrant-chat`, `orchestrant-text`, and the OpenAI-compatible `orchestrant-serve` — see [language-models.md](language-models.md) |
 | `orchestrant.documents` | `orchestrant-docs`: text from documents without a model, a local index, answers through GenAI — see [language-models.md](language-models.md#the-nas-document-ai) |
 
-Console scripts (`pyproject.toml` `[project.scripts]`): `yolo-monitor`,
+Console scripts (`pyproject.toml` `[project.scripts]`): `orchestrant` and its older name `yolo-monitor`,
 `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`, `orchestrant-serve`,
 `orchestrant-text` and `orchestrant-docs`.
 
 ## yolo-monitor
 
-`yolo-monitor` needs no working directory of its own:
+`yolo-monitor` is the older name of the app `orchestrant`. CI still calls it.
+It needs no working directory of its own:
 
 - **Model.** Without `--model`, it takes the first of these that exists:
   1. `$ORCHESTRANT_MODEL`
@@ -192,6 +193,8 @@ The heavy dependencies are extras, chosen at install time:
 | `resources/models/` | `models.lock` (ModelANT's DEIM-D-FINE-N with its LICENSE and NOTICE) and `llm.lock` (SmolLM2-135M), by SHA-256 and URL |
 | `*.allow` | The ratchets' freeze files. `doc-dupes-hub.allow` lists the passages a page must share with a hub page |
 | `third_party/OxidANT` | The Rust engine; its `crates/py_bridge` holds OmniAccelerANT's devices and tasks as plain Rust |
+| `third_party/ANThology` | The Flutter widgets that each package build puts into the Flet client |
+| `third_party/Kataglyphis` | The owner's profile for [the window](window.md) |
 
 ## References
 

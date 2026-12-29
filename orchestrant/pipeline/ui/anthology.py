@@ -8,7 +8,7 @@ import importlib.util
 import os
 from dataclasses import field
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import flet
 
@@ -138,3 +138,57 @@ class LegalText(flet.LayoutControl):
     """One of the footer's legal texts, by the route :attr:`Shell.on_legal_page` names."""
 
     route: str = ""
+
+
+@flet.control("AnthologyChatPanel")
+class ChatPanel(flet.LayoutControl):
+    """A conversation in a card with its question field; `closed` says why nobody answers, `start` fills it until then.
+
+    Each of `messages` has a `role` (user, assistant) and a `text`; an answer may have `streaming`, `thinking` and
+    the `figures` completion_tokens, time_to_first_token_ms, decode_tokens_per_second, finish_reason and
+    thinking_chars.
+    """
+
+    messages: list[dict[str, Any]] = field(default_factory=list)
+    busy: bool = False
+    closed: str | None = None
+    start: flet.Control | None = None
+    # `data` is the question.
+    on_send: flet.ControlEventHandler["ChatPanel"] | None = None
+    on_stop: flet.ControlEventHandler["ChatPanel"] | None = None
+
+
+@flet.control("AnthologyAgentPanel")
+class AgentPanel(flet.LayoutControl):
+    """An agent's run in a card: its steps, and Approve and Deny at a call that changes something.
+
+    Another `run` starts afresh, 0 shows `start`. `events` are OxidANT's, as JSON text; a run's list only gets longer.
+    """
+
+    run: int = 0
+    events: list[str] = field(default_factory=list)
+    question: str = ""
+    answered_by: str | None = None
+    busy: bool = False
+    closed: str | None = None
+    start: flet.Control | None = None
+    # `data` is the question.
+    on_send: flet.ControlEventHandler["AgentPanel"] | None = None
+    on_stop: flet.ControlEventHandler["AgentPanel"] | None = None
+    # `data` is the call's id.
+    on_approve: flet.ControlEventHandler["AgentPanel"] | None = None
+    on_deny: flet.ControlEventHandler["AgentPanel"] | None = None
+
+
+@flet.control("AnthologyAboutMe")
+class AboutMe(flet.LayoutControl):
+    """The owner: portrait, name and `links` beside the skills, and `controls` below them.
+
+    `profile` and `skills` are the JSON texts of the Kataglyphis repository's profile, `photo` its picture.
+    """
+
+    profile: str = "{}"
+    skills: str = "{}"
+    photo: bytes | None = None
+    links: list[flet.Control] = field(default_factory=list)
+    controls: list[flet.Control] = field(default_factory=list)

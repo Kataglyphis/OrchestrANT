@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import types
 from typing import Any
 
 import pytest
@@ -232,4 +233,27 @@ def test_the_command_line_picks_window_or_browser(monkeypatch, argv, view, port)
         entry.ft, "run", lambda target, **kw: calls.append((target, kw))
     )
     entry.cli(argv)
-    assert calls == [(page.main, {"view": getattr(ft.AppView, view), "port": port})]
+    assert calls == [
+        (
+            page.main,
+            {
+                "view": getattr(ft.AppView, view),
+                "port": port,
+                "assets_dir": str(page.ASSETS),
+            },
+        )
+    ]
+    assert (page.ASSETS / "favicon.png").is_file()
+
+
+@pytest.mark.parametrize("web", [False, True])
+def test_the_viewer_carries_the_repositorys_name(monkeypatch, web):
+    """The window has the ant's icon too; a tab takes favicon.png from the assets."""
+    shown = []
+    window = types.SimpleNamespace()
+    fake = types.SimpleNamespace(web=web, window=window, add=lambda *c: shown.extend(c))
+    monkeypatch.setattr(page, "load_manifest", lambda _path: ({}, "no manifest"))
+    page.main(fake)
+    assert fake.title == "OrchestrANT – LLM benchmarks"
+    assert vars(window) == ({} if web else {"icon": "orchestrant.ico"})
+    assert texts(shown)[:2] == ["OrchestrANT", "LLM benchmarks"]

@@ -41,6 +41,11 @@ CLIENT_WITHOUT_FLET = (
     "so yolo-monitor would open OpenCV's window instead"
 )
 
+NO_GENAI_IN_PACKAGE = (
+    "this package's Rust engine finds no ONNX Runtime GenAI of the chain, "
+    "so the assistant could run no language model on this device"
+)
+
 
 def bridge_built() -> bool:
     """Whether this install carries OxidANT's PyO3 module."""
@@ -100,6 +105,18 @@ def package_window() -> tuple[str, str | None]:
     if carried == client or packaged_data_dir() is None:
         return window, None
     return window, FLET_WITHOUT_CLIENT if carried else CLIENT_WITHOUT_FLET
+
+
+def package_genai() -> tuple[bool, str | None]:
+    """Whether the bridge loads the chain's GenAI here, and what is wrong with a package that lacks it."""
+    if not bridge_built():
+        return False, None
+    from orchestrant.oxidant import load  # noqa: PLC0415 -- only this question loads the native bridge
+
+    # riscv64's bridge has no text engine.
+    there = bool(getattr(load(), "genai_available", bool)())
+    missing = not there and packaged_data_dir() is not None
+    return there, NO_GENAI_IN_PACKAGE if missing else None
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

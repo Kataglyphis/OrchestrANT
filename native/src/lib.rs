@@ -13,11 +13,24 @@ use pyo3::types::PyDict;
 
 use kataglyphis_py_bridge::detect;
 
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+mod agent;
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+mod models;
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+mod text;
+
 create_exception!(
     _oxidant,
     TextFailure,
     PyException,
     "A failed load or generation: args are (kind, message, genai)."
+);
+create_exception!(
+    _oxidant,
+    ModelFailure,
+    PyException,
+    "A model that is not on disk: args are (kind, message)."
 );
 
 /// A detection as `(x1, y1, x2, y2, score, class_id)` in the frame's pixels.
@@ -98,111 +111,9 @@ impl PyDetector {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "windows"))]
-mod text {
-    use super::*;
-    use kataglyphis_py_bridge::text::{
-        self as area, CancelToken, GenerationOptions, Generator, TextError,
-    };
-
-    fn failure(error: &TextError) -> PyErr {
-        let genai = area::take_genai_failure().unwrap_or_default();
-        TextFailure::new_err((area::error_kind(error), error.to_string(), genai))
-    }
-
-    /// Whether the chain GenAI loads in this process.
-    #[pyfunction]
-    pub(super) fn genai_available(py: Python<'_>) -> bool {
-        py.detach(area::available)
-    }
-
-    /// The providers GenAI has a route to.
-    #[pyfunction]
-    pub(super) fn genai_providers() -> Vec<&'static str> {
-        area::PROVIDERS.to_vec()
-    }
-
-    /// One model directory; `start` a generation, then `pull` until the result.
-    #[pyclass(name = "TextGenerator", module = "orchestrant._oxidant", frozen)]
-    pub(super) struct PyTextGenerator {
-        inner: Mutex<Generator>,
-        cancel: CancelToken,
-    }
-
-    #[pymethods]
-    impl PyTextGenerator {
-        #[new]
-        #[pyo3(signature = (model_dir, provider = "cpu"))]
-        fn new(py: Python<'_>, model_dir: PathBuf, provider: &str) -> PyResult<Self> {
-            let generator = py
-                .detach(|| Generator::load(&model_dir, provider))
-                .map_err(|e| failure(&e))?;
-            Ok(Self {
-                cancel: generator.cancel_token(),
-                inner: Mutex::new(generator),
-            })
-        }
-
-        /// Starts a generation over `(role, content)` turns; unset options keep `kataglyphis_text`'s defaults.
-        #[pyo3(signature = (messages, *, max_new_tokens = None, temperature = None, top_p = None, top_k = None,
-                            seed = None, json_schema = None, stop = None))]
-        #[allow(clippy::too_many_arguments)]
-        fn start(
-            &self,
-            py: Python<'_>,
-            messages: Vec<(String, String)>,
-            max_new_tokens: Option<u32>,
-            temperature: Option<f64>,
-            top_p: Option<f64>,
-            top_k: Option<u32>,
-            seed: Option<u32>,
-            json_schema: Option<String>,
-            stop: Option<Vec<String>>,
-        ) -> PyResult<()> {
-            let defaults = GenerationOptions::default();
-            let options = GenerationOptions {
-                max_new_tokens: max_new_tokens.unwrap_or(defaults.max_new_tokens),
-                temperature: temperature.unwrap_or(defaults.temperature),
-                top_p: top_p.unwrap_or(defaults.top_p),
-                top_k: top_k.unwrap_or(defaults.top_k),
-                seed: seed.or(defaults.seed),
-                json_schema: json_schema.or(defaults.json_schema),
-                stop: stop.unwrap_or(defaults.stop),
-                ..defaults
-            };
-            py.detach(|| lock(&self.inner).start(&messages, &options))
-                .map_err(|e| failure(&e))
-        }
-
-        /// The answer's next text and, on the last pull, the result as a dict; `None` before then.
-        fn pull<'py>(&self, py: Python<'py>) -> PyResult<(String, Option<Bound<'py, PyDict>>)> {
-            let pulled = py
-                .detach(|| lock(&self.inner).pull())
-                .map_err(|e| failure(&e))?;
-            let Some(result) = pulled.done else {
-                return Ok((pulled.text, None));
-            };
-            let done = PyDict::new(py);
-            done.set_item("text", result.text)?;
-            done.set_item("tokens", result.tokens)?;
-            done.set_item("finish_reason", area::finish_name(result.finish_reason))?;
-            done.set_item("prompt_tokens", result.prompt_tokens)?;
-            done.set_item("completion_tokens", result.completion_tokens)?;
-            done.set_item("time_to_first_token_ms", result.time_to_first_token_ms)?;
-            done.set_item("decode_tokens_per_second", result.decode_tokens_per_second)?;
-            done.set_item("thinking_chars", result.thinking_chars)?;
-            Ok((pulled.text, Some(done)))
-        }
-
-        /// Ends the running generation at its next pull; safe from any thread, even while it pulls.
-        fn cancel(&self) {
-            self.cancel.cancel();
-        }
-    }
-}
-
 #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 mod board {
+    use std::sync::Arc;
     use std::time::Duration;
 
     use super::*;
@@ -240,16 +151,16 @@ mod board {
     /// The ESP32-S3-EYE on one serial port; `close` (or dropping it) stops the link.
     #[pyclass(name = "Esp32Board", module = "orchestrant._oxidant", frozen)]
     pub(super) struct PyBoard {
-        inner: Mutex<Option<Board>>,
+        inner: Mutex<Option<Arc<Board>>>,
     }
 
     impl PyBoard {
         fn with<T>(&self, action: impl FnOnce(&Board) -> anyhow::Result<T>) -> PyResult<T> {
-            let guard = lock(&self.inner);
-            let board = guard
-                .as_ref()
+            // Not held during `action`: a command would wait for the events' poll.
+            let board = lock(&self.inner)
+                .clone()
                 .ok_or_else(|| PyValueError::new_err("the ESP32 link is closed"))?;
-            action(board).map_err(|e| runtime(&e))
+            action(&board).map_err(|e| runtime(&e))
         }
     }
 
@@ -259,13 +170,13 @@ mod board {
         fn new(py: Python<'_>, path: String) -> PyResult<Self> {
             let board = py.detach(|| Board::open(&path)).map_err(|e| runtime(&e))?;
             Ok(Self {
-                inner: Mutex::new(Some(board)),
+                inner: Mutex::new(Some(Arc::new(board))),
             })
         }
 
         #[getter]
         fn connected(&self) -> bool {
-            lock(&self.inner).as_ref().is_some_and(Board::connected)
+            lock(&self.inner).as_deref().is_some_and(Board::connected)
         }
 
         /// The next event as a dict with its `kind`, waiting up to `timeout` seconds; `None` when none came.
@@ -308,6 +219,7 @@ mod board {
             })
         }
 
+        /// The link ends once a running `next_event` has returned.
         fn close(&self, py: Python<'_>) {
             let board = lock(&self.inner).take();
             py.detach(move || drop(board));
@@ -327,6 +239,15 @@ fn _oxidant(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.add_function(wrap_pyfunction!(text::genai_available, m)?)?;
         m.add_function(wrap_pyfunction!(text::genai_providers, m)?)?;
         m.add_class::<text::PyTextGenerator>()?;
+        m.add_class::<text::PyTextEndpoint>()?;
+        m.add_function(wrap_pyfunction!(agent::agent_tools, m)?)?;
+        m.add_class::<agent::PyAgentControl>()?;
+        m.add_class::<agent::PyDetectionHistory>()?;
+        m.add("ModelFailure", m.py().get_type::<ModelFailure>())?;
+        m.add_function(wrap_pyfunction!(models::language_models, m)?)?;
+        m.add_function(wrap_pyfunction!(models::installed_model, m)?)?;
+        m.add_function(wrap_pyfunction!(models::model_bytes, m)?)?;
+        m.add_function(wrap_pyfunction!(models::fetch_model, m)?)?;
     }
     #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
     {

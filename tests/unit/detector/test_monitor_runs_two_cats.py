@@ -65,7 +65,7 @@ def run_monitor(
     camera = StillCamera(image, frames=FRAMES)
     monkeypatch.setattr(startup, "CameraCapture", camera)
     if viewer is not None:
-        monkeypatch.setattr(startup, "_init_viewer", lambda *_args: viewer)
+        monkeypatch.setattr(startup, "_init_viewer", lambda *_args: (viewer, None))
     found: list[list[dict[str, Any]]] = []
     decode = detector_module.postprocess
 

@@ -11,7 +11,7 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
@@ -171,24 +171,46 @@ def hidden_tokens(
     return len(tokens) * chars // (chars + len(done["text"]))
 
 
-class RustGenaiEngine:
-    """The chain GenAI through OxidANT on `cpu`, `cuda` or `dml`, behind `GenaiEngine`'s `generate` and `cancel`."""
+class AgentTools(Protocol):
+    """What the agent may call, and who answers."""
 
-    def __init__(self, model_dir: str | Path, provider: str = "cpu") -> None:
-        """Load the model directory; a failure raises `GenaiError` with OxidANT's kind."""
+    def offered(self) -> list[tuple[str, str, str, bool]]:
+        """Return each tool's name, description, JSON schema and whether it needs the user's approval."""
+
+    def answer(self, name: str, arguments: str) -> str:
+        """Return the call's JSON text; the model reads what this raises."""
+
+
+def _turns(messages: Sequence[dict[str, Any]]) -> list[tuple[str, str]]:
+    return [(m["role"], m["content"]) for m in messages]
+
+
+def _asked(options: GenerationOptions) -> dict[str, Any]:
+    """The bridge's names for a run's options."""
+    return {
+        "max_new_tokens": options.max_new_tokens,
+        "temperature": options.temperature,
+        "top_p": options.top_p,
+        # A greedy run ignores top_k, and clients send -1 for "off".
+        "top_k": options.top_k if options.temperature > 0 else None,
+        "seed": options.seed,
+        "json_schema": options.json_schema,
+        "stop": list(options.stop),
+    }
+
+
+class _RustText:
+    """What the chain GenAI and a server share: one run at a time, OxidANT's failures and its agent loop."""
+
+    _generator: Any
+
+    def __init__(self) -> None:
         self._check = check_request
-        self.model_dir = Path(model_dir)
+        self._lock = threading.Lock()
         try:
             self._bridge = load()
         except ImportError as exc:
             raise GenaiError(str(exc), kind="library_unavailable") from exc
-        with self._failures():
-            self._generator = self._bridge.TextGenerator(str(model_dir), provider)
-        self.context_tokens = context_length(self.model_dir)
-        added = added_tokens(self.model_dir)
-        self.control_tokens = frozenset(added)
-        self._think_tags = added.get("<think>"), added.get("</think>")
-        self._lock = threading.Lock()
 
     @contextlib.contextmanager
     def _failures(self) -> Generator[None]:
@@ -226,6 +248,60 @@ class RustGenaiEngine:
             done.set()
             thread.join()
 
+    @contextlib.contextmanager
+    def _converted(self, options: GenerationOptions) -> Generator[dict[str, Any]]:
+        """The options as the bridge takes them; what its u32 and UTF-8 arguments cannot hold is an invalid option."""
+        asked = _asked(options)
+        try:
+            yield asked
+        except (OverflowError, UnicodeEncodeError) as exc:
+            msg = f"{exc} (max_new_tokens {options.max_new_tokens}, top_k {asked['top_k']})"
+            raise GenaiError(msg, kind="invalid_options") from exc
+
+    def run_agent(
+        self,
+        messages: Sequence[dict[str, Any]],
+        tools: AgentTools,
+        on_event: Callable[[str], None],
+        control: Any,  # noqa: ANN401 -- the bridge's AgentControl
+        options: GenerationOptions | None = None,
+    ) -> None:
+        """Run OxidANT's agent loop to its end, each event as JSON text; `control` approves, denies and cancels.
+
+        The model thinks before it answers: a small one skips the tools otherwise.
+        """
+        options = options or GenerationOptions()
+        self._check(messages, options)
+        with self._lock, self._failures(), self._converted(options) as asked:
+            self._generator.run_agent(
+                _turns(messages),
+                tools.offered(),
+                tools.answer,
+                on_event,
+                control,
+                enable_thinking=True,
+                **asked,
+            )
+
+    def cancel(self) -> None:
+        """End the running generation after its current token, from any thread."""
+        self._generator.cancel()
+
+
+class RustGenaiEngine(_RustText):
+    """The chain GenAI through OxidANT on `cpu`, `cuda` or `dml`, behind `GenaiEngine`'s `generate` and `cancel`."""
+
+    def __init__(self, model_dir: str | Path, provider: str = "cpu") -> None:
+        """Load the model directory; a failure raises `GenaiError` with OxidANT's kind."""
+        super().__init__()
+        self.model_dir = Path(model_dir)
+        with self._failures():
+            self._generator = self._bridge.TextGenerator(str(model_dir), provider)
+        self.context_tokens = context_length(self.model_dir)
+        added = added_tokens(self.model_dir)
+        self.control_tokens = frozenset(added)
+        self._think_tags = added.get("<think>"), added.get("</think>")
+
     def generate(
         self,
         messages: Sequence[dict[str, Any]],
@@ -239,7 +315,8 @@ class RustGenaiEngine:
         streamed = 0
         # The lock first: a caller that left while it waited must not cancel the run before its own.
         with self._lock, self._failures(), self._forwarded(cancel):
-            self._start(messages, options)
+            with self._converted(options) as asked:
+                self._generator.start(_turns(messages), **asked)
             while True:
                 if cancel is not None and cancel.is_set():
                     self._generator.cancel()
@@ -260,29 +337,48 @@ class RustGenaiEngine:
             hidden_thinking_tokens=0
             if streamed > len(done["text"])
             else hidden_tokens(done, *self._think_tags),
+            thinking=done["thinking"],
         )
 
-    def _start(
-        self, messages: Sequence[dict[str, Any]], options: GenerationOptions
-    ) -> None:
-        """Hand the run to the bridge; what its u32 and UTF-8 arguments cannot hold is an invalid option."""
-        # A greedy run ignores top_k, and clients send -1 for "off".
-        top_k = options.top_k if options.temperature > 0 else None
-        try:
-            self._generator.start(
-                [(m["role"], m["content"]) for m in messages],
-                max_new_tokens=options.max_new_tokens,
-                temperature=options.temperature,
-                top_p=options.top_p,
-                top_k=top_k,
-                seed=options.seed,
-                json_schema=options.json_schema,
-                stop=list(options.stop),
-            )
-        except (OverflowError, UnicodeEncodeError) as exc:
-            msg = f"{exc} (max_new_tokens {options.max_new_tokens}, top_k {top_k})"
-            raise GenaiError(msg, kind="invalid_options") from exc
 
-    def cancel(self) -> None:
-        """End the running generation after its current token, from any thread."""
-        self._generator.cancel()
+class RustEndpoint(_RustText):
+    """A server with OpenAI's chat API, such as `orchestrant-serve`, through OxidANT's client."""
+
+    def __init__(self, base_url: str, model: str = "", api_key: str = "") -> None:
+        """Name the server, without `/v1`; nothing is asked before the first run."""
+        super().__init__()
+        self._generator = self._bridge.TextEndpoint(
+            base_url, model or None, api_key or None
+        )
+
+    def generate(
+        self,
+        messages: Sequence[dict[str, Any]],
+        options: GenerationOptions | None = None,
+        on_text: Callable[[str], None] | None = None,
+        cancel: threading.Event | None = None,
+    ) -> GenerationResult:
+        """Stream each piece to `on_text`; `cancel` ends the answer after its current piece."""
+        options = options or GenerationOptions()
+        self._check(messages, options)
+
+        def told(piece: str) -> None:
+            if on_text is not None:
+                on_text(piece)
+
+        with (
+            self._lock,
+            self._failures(),
+            self._forwarded(cancel),
+            self._converted(options) as asked,
+        ):
+            done = self._generator.generate(_turns(messages), told, **asked)
+        return GenerationResult(
+            text=done["text"],
+            finish_reason=done["finish_reason"],
+            prompt_tokens=done["prompt_tokens"],
+            time_to_first_token_ms=done["time_to_first_token_ms"],
+            decode_tokens_per_second=done["decode_tokens_per_second"],
+            thinking=done["thinking"],
+            reported_tokens=done["completion_tokens"],
+        )

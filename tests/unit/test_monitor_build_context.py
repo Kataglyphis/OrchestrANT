@@ -110,7 +110,7 @@ def wired(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
     monkeypatch.setattr(startup, "_log_platform_info", lambda _stats: None)
     monkeypatch.setattr(startup, "_get_cpu_model", lambda: "cpu")
     monkeypatch.setattr(startup, "PowerMonitor", lambda: "power")
-    monkeypatch.setattr(startup, "_init_viewer", lambda *_args: None)
+    monkeypatch.setattr(startup, "_init_viewer", lambda *_args: (None, None))
     return monkeypatch
 
 
@@ -241,6 +241,7 @@ def test_the_self_test_fails_a_package_on_tract_or_with_half_of_flet(
     wired.setattr(self_test, "detector_for", lambda _args, _model: rust)
     wired.setattr(self_test, "package_fault", lambda: None)
     wired.setattr(self_test, "package_window", lambda: ("flet", window_fault))
+    wired.setattr(self_test, "package_genai", lambda: (True, None))
     wired.setattr(self_test.plugin_ep, "probe", lambda _ort: None)
     wired.setattr(engines, "packaged_data_dir", lambda: tmp_path if packaged else None)
     args = argparse.Namespace(
@@ -261,7 +262,7 @@ def test_the_self_test_fails_a_package_on_tract_or_with_half_of_flet(
         assert str(window_fault or reason) in report["error"]
     else:
         assert report["fallback_reason"] == reason
-        assert report["window"] == "flet"
+        assert (report["window"], report["language_models"]) == ("flet", True)
 
 
 @pytest.mark.parametrize("fallback", [None, "no module"])

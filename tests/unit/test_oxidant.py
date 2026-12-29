@@ -117,6 +117,51 @@ class FakeTextFailureError(Exception):
     """The bridge's TextFailure: args are (kind, message, genai)."""
 
 
+class FakeEndpoint:
+    """The bridge's TextEndpoint: it streams two pieces and keeps what it was asked."""
+
+    def __init__(self, *source: str | None) -> None:
+        """Keep the server, the model and the key."""
+        self.source = source
+        self.ran: dict[str, Any] = {}
+
+    def generate(
+        self,
+        turns: list[tuple[str, str]],
+        on_text: Any,  # noqa: ANN401
+        **options: Any,  # noqa: ANN401
+    ) -> dict[str, Any]:
+        """Stream, then name no token ids, as a server does."""
+        self.ran = {"turns": turns, **options}
+        on_text("Two ")
+        on_text("cats.")
+        return {
+            "text": "Two cats.",
+            "finish_reason": "stop",
+            "prompt_tokens": 7,
+            "completion_tokens": 4,
+            "time_to_first_token_ms": 1.5,
+            "decode_tokens_per_second": 99.0,
+            "thinking": "Hm.",
+        }
+
+    def run_agent(
+        self,
+        turns: list[tuple[str, str]],
+        tools: list[tuple[str, str, str, bool]],
+        call: Callable[[str, str], str],
+        tell: Callable[[str], None],
+        control: object,
+        **options: object,
+    ) -> None:
+        """Call the one tool and tell its answer."""
+        self.ran = {"turns": turns, "tools": tools, "control": control, **options}
+        tell(call("look", "{}"))
+
+    def cancel(self) -> None:
+        """Nothing runs that long."""
+
+
 class FakeGenerator:
     """The bridge's TextGenerator: two pieces, then the result; cancel ends it early."""
 
@@ -153,6 +198,7 @@ class FakeGenerator:
             "prompt_tokens": 7,
             "time_to_first_token_ms": 1.5,
             "decode_tokens_per_second": 99.0,
+            "thinking": "h" * self.thinking_chars,
             "thinking_chars": self.thinking_chars,
         }
 
@@ -171,7 +217,9 @@ def fake_bridge(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
         oxidant,
         "load",
         lambda: SimpleNamespace(
-            TextGenerator=FakeGenerator, TextFailure=FakeTextFailureError
+            TextGenerator=FakeGenerator,
+            TextEndpoint=FakeEndpoint,
+            TextFailure=FakeTextFailureError,
         ),
     )
     return tmp_path
@@ -327,6 +375,35 @@ def test_a_waiting_callers_cancel_leaves_the_run_before_it_alone(
     run("second", left)
     first.join(timeout=10)
     assert ends == {"first": "stop", "second": "cancelled"}
+
+
+@pytest.mark.usefixtures("fake_bridge")
+def test_a_server_answers_through_the_bridge_and_counts_its_own_tokens() -> None:
+    """An empty model or key is none, and without token ids the server's count is the result's."""
+    engine = oxidant.RustEndpoint("http://here", "", "")
+    assert engine._generator.source == ("http://here", None, None)  # noqa: SLF001
+    pieces: list[str] = []
+    result = engine.generate([{"role": "user", "content": "hi"}], None, pieces.append)
+    assert pieces == ["Two ", "cats."]
+    assert (result.text, result.thinking) == ("Two cats.", "Hm.")
+    assert (result.completion_tokens, result.prompt_tokens) == (4, 7)
+
+
+@pytest.mark.usefixtures("fake_bridge")
+def test_the_agent_thinks_first_and_reaches_the_callers_tools() -> None:
+    """Qwen3 0.6B called no tool without its thinking and made the answer up."""
+    tools = SimpleNamespace(
+        offered=lambda: [("look", "Looks.", "{}", False)],
+        answer=lambda name, arguments: name + arguments,
+    )
+    engine = oxidant.RustEndpoint("http://here")
+    told: list[str] = []
+    control = object()
+    engine.run_agent([{"role": "user", "content": "hi"}], tools, told.append, control)
+    ran = engine._generator.ran  # noqa: SLF001
+    assert told == ["look{}"]
+    assert (ran["enable_thinking"], ran["control"]) == (True, control)
+    assert ran["tools"] == [("look", "Looks.", "{}", False)]
 
 
 def test_a_bridge_failure_is_a_genai_error_of_its_kind(fake_bridge: Path) -> None:
