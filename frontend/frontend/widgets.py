@@ -12,6 +12,7 @@ from typing import Any
 import flet as ft
 
 from .kataglyphis_theme import SQUARE
+from .words import word
 
 
 MUTED = ft.Colors.ON_SURFACE_VARIANT
@@ -85,11 +86,13 @@ def _cell(value: Any) -> ft.DataCell:
 
 
 def table(headers: Headers, rows: list[list[Any]]) -> ft.Row:
-    """A header-tooltipped table that scrolls sideways inside its card when wide."""
+    """A header-tooltipped table that scrolls sideways inside its card when wide; it translates its headers."""
     columns = [
         ft.DataColumn(
-            label=label if isinstance(label, ft.Control) else text(label, bold=True),
-            tooltip=tip,
+            label=label
+            if isinstance(label, ft.Control)
+            else text(word(label), bold=True),
+            tooltip=word(tip) if tip else None,
         )
         for label, tip in headers
     ]

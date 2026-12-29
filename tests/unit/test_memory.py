@@ -104,19 +104,17 @@ def picture(width: int, height: int) -> bytes:
 
 
 def test_a_photo_is_looked_at_in_full_and_shown_scaled(build: Callable) -> None:
-    """The detector gets every pixel; the picture and its boxes shrink together, or a label would be unreadable."""
+    """The detector gets every pixel; the picture shrinks, unpainted, and its boxes keep the full size's pixels."""
     memory, _board, frames = build(found(CAT, 0.9, 200, 200, 2400, 1000))
     photo = memory.look(picture(2560, 1280))
     frame, threshold = frames[0]
     assert (frame.shape, threshold) == ((1280, 2560, 3), 0.4)
-    assert photo.found == (("cat", 0.9),)
+    assert photo.size == (2560, 1280)
+    assert photo.boxes == [[200.0, 200.0, 2400.0, 1000.0, "cat", 0.9]]
     shown = cv2.imdecode(np.frombuffer(photo.jpeg, np.uint8), cv2.IMREAD_COLOR)
     assert shown is not None
     assert shown.shape == (640, 1280, 3)
-    # The box's right edge stands at 1200 of the 1280 shown pixels, and nothing beyond it is coloured.
-    differs = np.abs(shown[300].astype(int) - 90).max(axis=1) > 40
-    assert differs[1195:1205].any()
-    assert not differs[1210:].any()
+    assert np.abs(shown.astype(int) - 90).max() < 10
 
 
 @pytest.mark.parametrize("data", [b"", b"no picture"], ids=["empty", "text"])
@@ -215,7 +213,7 @@ def test_without_the_bridge_the_photo_page_still_works(build: Callable) -> None:
     """Python's detector needs no bridge; the agent has no tools then."""
     memory, _board, _frames = build(found(CAT, 0.9), bridge=False)
     memory.saw([found(CAT, 0.9)], 30.0)
-    assert memory.look(picture(20, 20)).found == (("cat", 0.9),)
+    assert [box[4:] for box in memory.look(picture(20, 20)).boxes] == [["cat", 0.9]]
     assert memory.offered() == []
     with pytest.raises(ValueError, match="detection_history"):
         memory.answer("detection_history", "{}")

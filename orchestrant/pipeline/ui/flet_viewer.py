@@ -209,6 +209,10 @@ class Snapshot:
     trends: dict[str, list[float]]
     # When each trend value was read, in the monotonic clock's seconds.
     times: list[float] = field(default_factory=list)
+    # [left, top, right, bottom, class, score] in the frame's pixels; empty where they are painted into it.
+    boxes: list[list[Any]] = field(default_factory=list)
+    # Each step's median and 95th percentile in milliseconds.
+    stages: dict[str, tuple[float, float]] = field(default_factory=dict)
 
 
 class _Session:
@@ -289,6 +293,9 @@ class _Session:
             logger.debug("Flet session update failed: {}", exc)
             self.closed.set()
 
+    def frame_shown(self, snapshot: Snapshot) -> None:
+        """A picture was sent; runs on the event loop."""
+
     def leave(self) -> None:
         """The window or tab closed for good."""
 
@@ -311,17 +318,23 @@ class _AppSession(_Session):
         """Every page, so that switching shows no old figure."""
         self.view.fill(snapshot)
 
+    def frame_shown(self, snapshot: Snapshot) -> None:
+        """The picture's own boxes follow it, not only the figures' slower beat."""
+        self.view.mark(snapshot)
+
     def leave(self) -> None:
         """End this window's conversation and its listeners."""
         self.view.close()
 
 
-def _session(page: Any, parts: Parts | None = None) -> _Session:  # noqa: ANN401 - a flet.Page
-    from orchestrant.pipeline.ui.anthology import (  # noqa: PLC0415 - needs flet
-        client_draws_anthology,
-    )
+def _draws_anthology(*, web: bool) -> bool:
+    from orchestrant.pipeline.ui import anthology  # noqa: PLC0415 - needs flet
 
-    if client_draws_anthology(web=bool(page.web)):
+    return anthology.client_draws_anthology(web=web)
+
+
+def _session(page: Any, parts: Parts | None = None) -> _Session:  # noqa: ANN401 - a flet.Page
+    if _draws_anthology(web=bool(page.web)):
         return _AppSession(page, parts)
     return _Session(page)
 
@@ -393,6 +406,7 @@ class FletViewer:
         self.host = host
         self.port = port
         self.parts = parts
+        self.draws_boxes = _draws_anthology(web=web)
         # Guards the open flag, the sessions and the history; the frames have their own slot.
         self._changed = threading.Condition()
         self._open = True
@@ -416,6 +430,8 @@ class FletViewer:
         proc_stats: dict | None = None,
         camera_info: dict | None = None,
         detections_count: int | None = None,
+        boxes: list[list[Any]] | None = None,
+        stages: dict[str, tuple[float, float]] | None = None,
         classification: dict | None = None,
         log_lines: list[str] | None = None,
         hardware_info: dict | None = None,
@@ -447,6 +463,8 @@ class FletViewer:
                     log,
                     self._history.copy(),
                     list(self._history.times),
+                    boxes or [],
+                    stages or {},
                 )
             )
 
@@ -561,6 +579,7 @@ class FletViewer:
         else:
             drawn = session.image.render_rgba(*payload)
         future = asyncio.run_coroutine_threadsafe(drawn, session.page.loop)
+        session.page.loop.call_soon_threadsafe(session.frame_shown, snapshot)
         try:
             future.result(timeout=FRAME_TIMEOUT_S)
         except TimeoutError:

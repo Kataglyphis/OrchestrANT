@@ -201,5 +201,32 @@ class TestProfileDir:
         rows = json.loads((root / "packaging/app.json").read_text(encoding="utf-8"))
         shipped = {row["to"] for row in rows["data"]}
         folder = "share/orchestrant/profile"
-        for name in ("profile.json", "photo.jpg", "skills/de.json", "skills/en.json"):
+        for name in (
+            "profile.json",
+            "photo.jpg",
+            "skills/de.json",
+            "skills/en.json",
+            "skills/fr.json",
+        ):
             assert f"{folder}/{name}" in shipped
+
+
+def test_the_shared_sentences_come_from_the_package_else_the_checkout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A package that lost a catalogue would speak English in the middle of a German page."""
+    monkeypatch.setattr(paths, "bundle_data_dir", lambda: tmp_path)
+    checkout = paths.l10n_dir()
+    assert checkout is None or checkout.parts[-3:] == ("ANThology", "lib", "l10n")
+    (tmp_path / "l10n").mkdir()
+    (tmp_path / "l10n" / "anthology_en.arb").write_text("{}", encoding="utf-8")
+    assert paths.l10n_dir() == tmp_path / "l10n"
+
+
+def test_the_package_carries_the_shared_sentences_of_every_language() -> None:
+    """The window offers the three languages in an installed app too."""
+    root = Path(__file__).resolve().parents[2]
+    rows = json.loads((root / "packaging/app.json").read_text(encoding="utf-8"))
+    shipped = {row["to"] for row in rows["data"]}
+    for language in ("de", "en", "fr"):
+        assert f"share/orchestrant/l10n/anthology_{language}.arb" in shipped

@@ -10,16 +10,27 @@ the plain window with the camera alone.
 
 | Page | What it does | What works behind it |
 | --- | --- | --- |
-| Camera, *Live* | The camera's picture with the detector's boxes | The app's detection loop |
+| Camera, *Live* | The camera's picture; the client draws the detector's boxes over it | The app's detection loop |
 | Camera, *Photo* | Detects on an image file or on the two cats that come with the app | The monitor's own detector |
 | Assistant, *Chat* | Talks to a language model on this device or on a server | OxidANT's text engine |
 | Assistant, *Agent* | Answers with tools: camera, detections, board | OxidANT's agent loop |
 | Devices | An ESP32-S3 board: connect, detections, its LED and its sensor | OxidANT's companion |
-| Profiling | Frame rate, time per picture and the machine's load | `orchestrant/monitoring/` |
+| Profiling | Frame rate, time per picture and per step, and the machine's load | `orchestrant/monitoring/` |
 | About me | The owner's profile, skills and projects | The submodule `third_party/Kataglyphis` |
 
-OmniAccelerANT's dictation and its settings for a network camera are not here. The window speaks German and English.
-`orchestrant/pipeline/ui/words.py` holds the German words.
+OmniAccelerANT's dictation and its settings for a network camera are not here.
+
+## Its languages
+
+The window speaks German, English and French and starts in the system's language. The legal texts are German and English:
+with French the English ones open.
+
+The code holds the English sentences. What OmniAccelerANT says too is translated in ANThology's catalogues
+(`third_party/ANThology/lib/l10n`), the window's own sentences in `orchestrant/pipeline/ui/words.py`. The packages carry the
+catalogues. A plain wheel has none, so there the shared sentences stay English.
+
+The benchmark viewer speaks the same languages, and a button beside the brightness picks one. Its words are in
+`frontend/frontend/words.py`, because it runs without this package. Its figures keep the decimal point of the reports.
 
 ## Its name and icon
 

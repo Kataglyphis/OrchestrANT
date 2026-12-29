@@ -14,7 +14,7 @@ import numpy as np
 
 from orchestrant import oxidant
 from orchestrant.yolo.core.constants import CLASS_NAMES
-from orchestrant.yolo.ui.draw import draw_detection_boxes
+from orchestrant.yolo.ui.draw import told_boxes
 
 
 if TYPE_CHECKING:
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from orchestrant.yolo.core.detector import Detector
     from orchestrant.yolo.core.postprocess import Detection
 
-# A photo is shown at most this large; its boxes are drawn at that size, so their labels stay readable.
+# A photo is shown at most this large; its boxes keep the pixels of the full picture.
 _PHOTO_EDGE = 1280
 _PHOTO_QUALITY = 88
 # After this long without a frame the camera counts as stopped, in seconds.
@@ -34,10 +34,11 @@ _STALE_AFTER = 5.0
 
 @dataclass(frozen=True)
 class Photo:
-    """A picture with its boxes, as JPEG, and what was found in it."""
+    """A picture as JPEG and the boxes of what was found in it."""
 
     jpeg: bytes
-    found: tuple[tuple[str, float], ...]
+    size: tuple[int, int]
+    boxes: list[list[Any]]
     milliseconds: float
 
 
@@ -52,13 +53,6 @@ def runs_on(detector: Detector | RustDetector) -> tuple[str, str]:
         return detector.engine.backend, detector.engine.execution_provider
     provider = detector.session.get_providers()[0]
     return "ort", provider.removesuffix("ExecutionProvider").lower()
-
-
-def _scaled(detections: Sequence[Detection], scale: float) -> list[Detection]:
-    return [
-        {**d, "bbox": [round(edge * scale) for edge in d["bbox"][:4]]}
-        for d in detections
-    ]
 
 
 def _unavailable(what: str) -> str:
@@ -130,14 +124,11 @@ class Memory:
         if scale < 1.0:
             size = max(1, round(width * scale)), max(1, round(height * scale))
             frame = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
-        draw_detection_boxes(frame, _scaled(detections, scale), debug_boxes=False)
         quality = [cv2.IMWRITE_JPEG_QUALITY, _PHOTO_QUALITY]
         _, jpeg = cv2.imencode(".jpg", frame, quality)
-        found = tuple(
-            (class_name(d["class_id"]) or f"class {d['class_id']}", d["score"])
-            for d in detections
+        return Photo(
+            jpeg.tobytes(), (width, height), told_boxes(detections), milliseconds
         )
-        return Photo(jpeg.tobytes(), found, milliseconds)
 
     def offered(self) -> list[tuple[str, str, str, bool]]:
         """The agent's tools, as OxidANT defines them for every app of the family."""

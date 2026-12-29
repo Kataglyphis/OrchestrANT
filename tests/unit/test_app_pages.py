@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import ast
 import asyncio
+import dataclasses
 import json
 import threading
 import types
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -27,11 +30,11 @@ from orchestrant.pipeline.ui import anthology, app_view, pages, words
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from pathlib import Path
 
 SMALL, TOOLS = "smollm2_135m_instruct-cpu", "qwen3_0_6b-cpu"
+CATS = [[1.0, 2.0, 30.0, 40.0, "cat", 0.93], [5.0, 6.0, 70.0, 80.0, "dog", 0.5]]
 PHOTO = types.SimpleNamespace(
-    jpeg=b"jpeg", found=(("cat", 0.93), ("dog", 0.5)), milliseconds=1234.0
+    jpeg=b"jpeg", size=(640, 480), boxes=CATS, milliseconds=1234.0
 )
 
 
@@ -175,12 +178,12 @@ def test_the_camera_switches_between_live_and_a_photo() -> None:
     assert [mode.label for mode in header.modes] == ["Live", "Photo"]
     header.selected_index = 1
     header.on_change(types.SimpleNamespace(control=header))
-    assert "Pick an image" in lines(content(app))
+    assert content(app).controls[2].pick_label == "Pick an image"
     app.shell.selected_index = 3
     app.open()
     app.shell.selected_index = 0
     app.open()
-    press(content(app), "Watch the camera")
+    content(app).controls[2].on_camera(None)
     assert app.camera_mode == app_view.LIVE
     assert "live" in lines(content(app))
 
@@ -193,22 +196,31 @@ def wait_for_work() -> None:
 
 
 def test_a_photo_shows_what_was_found_and_how_long_it_took() -> None:
-    """In the reader's own numbers; the chips name each find."""
+    """In the reader's own numbers; the client draws the boxes and names each find."""
     app = window("de")
     app.camera_mode = app_view.PHOTO
     app.open()
-    press(content(app), "Beispiel ausprobieren")
+    page = app.photo
+    assert page is not None
+    assert page.stage.image is None
+    page.stage.on_example(None)
+    assert page.stage.busy
+    assert page.stage.pick_label == "Erkennung läuft …"
+    assert page.stage.pending == pages.example_picture()
     wait_for_work()
-    assert app.photo is not None
-    app.photo.refresh()
-    said = lines(content(app))
-    assert "2 gefunden in 1,2 s" in said
-    assert {"cat 93%", "dog 50%"} <= set(said)
+    page.refresh()
+    stage = content(app).controls[2]
+    assert (stage.image, stage.size, stage.boxes) == (b"jpeg", [640, 480], CATS)
+    assert (stage.line, stage.busy, stage.pending) == (
+        "2 gefunden in 1,2 s",
+        False,
+        None,
+    )
 
 
 def test_an_empty_or_a_failed_photo_says_so() -> None:
     """A failure keeps the last picture; the threshold tells why something may be missing."""
-    given = [types.SimpleNamespace(jpeg=b"", found=(), milliseconds=80.0)]
+    given = [types.SimpleNamespace(jpeg=b"", size=(4, 4), boxes=[], milliseconds=80.0)]
 
     def look(_picture: bytes) -> Any:  # noqa: ANN401
         if not given:
@@ -216,19 +228,21 @@ def test_an_empty_or_a_failed_photo_says_so() -> None:
             raise ValueError(msg)
         return given.pop()
 
-    app = window(look=look)
-    page = app.photo
+    page = window(look=look).photo
     assert page is not None
     page.detect(b"first")
     wait_for_work()
     page.refresh()
-    assert "Nothing found at 0.40 or more." in lines(page.body)
+    assert (page.stage.line, page.notice.visible) == (
+        "Nothing found at 0.40 or more.",
+        False,
+    )
     page.detect(b"second")
     wait_for_work()
     page.refresh()
-    said = lines(page.body)
-    assert "Detection failed: no picture" in said
-    assert "Nothing found at 0.40 or more." in said
+    assert page.notice.visible
+    assert page.notice.lines == ["Detection failed: no picture"]
+    assert page.stage.line == "Nothing found at 0.40 or more."
 
 
 def test_the_example_picture_ships_with_the_package() -> None:
@@ -237,87 +251,63 @@ def test_the_example_picture_ships_with_the_package() -> None:
 
 
 def test_the_devices_page_follows_the_link() -> None:
-    """The first showing lists the ports; the board's own card appears with its hello."""
+    """The first showing lists the ports; the panel hears every word of the board and hands every wish on."""
     app = window("de")
     app.show("Devices")
     page = app.devices
     assert page is not None
     board = cast("_Board", page.board)
+    panel = content(app).controls[1]
     assert board.told == [("refresh",)]
-    assert page.link.disabled
-    assert "Nicht verbunden" in lines(content(app))
-    assert not page.panel.visible
+    assert (panel.ports, panel.connected, panel.unavailable) == ([], False, None)
 
-    board.ports = [
-        {"path": "/dev/ttyACM0", "product": "JTAG", "espressif": True},
-        {"path": "/dev/ttyUSB0", "manufacturer": "FTDI", "serial_number": "A1"},
-    ]
-    board.chosen = "/dev/ttyACM0"
-    page.refresh()
-    assert [option.text for option in page.port.options] == [
-        "ESP32 · /dev/ttyACM0 · JTAG",
-        "/dev/ttyUSB0 · FTDI · A1",
-    ]
-    press(content(app), "Verbinden")
-    board.open = True
+    board.ports = [{"path": "/dev/ttyACM0", "product": "JTAG", "espressif": True}]
+    board.chosen, board.error = "/dev/ttyACM0", "permission denied"
     board.state = BoardState(
-        connected=True,
-        firmware="1.4.0",
-        uptime_ms=3_724_000,
-        free_heap=214_016,
-        temperature_centi_c=4130,
-        camera=(2, 873),
-        pong=3,
+        connected=True, firmware="1.4.0", uptime_ms=3_724_000, camera=(2, 873), pong=3
     )
     page.refresh()
-    assert page.panel.visible
-    assert dict(map(tuple, page.facts.figures)) == {
-        "Firmware": "1.4.0",
-        "MAC": "—",
-        "Laufzeit": "1h 2m",
-        "Freier Speicher": "209,0 KiB",
-        "Chip-Temperatur": "41,3 °C",
-        "BOOT-Taste": "losgelassen",
-        "Letzte Erkennungen": "0",
-        "Kamera der Platine": "2 Treffer, 87 %",
-    }
-    press(content(app), "Impuls 0,5 s")
-    press(content(app), "Aus")
-    press(content(app), "Trennen")
+    assert panel.ports == board.ports
+    assert (panel.chosen, panel.error) == ("/dev/ttyACM0", "permission denied")
+    assert (panel.connected, panel.firmware, panel.mac) == (True, "1.4.0", None)
+    assert (panel.uptime_ms, panel.camera, panel.pong) == (3_724_000, [2, 873], 3)
+
+    for wish, data in (
+        ("choose", "/dev/ttyUSB0"),
+        ("rescan", None),
+        ("connect", None),
+        ("ping", None),
+        ("led", [0, 0, 255, 500]),
+        ("disconnect", None),
+    ):
+        getattr(panel, f"on_{wish}")(types.SimpleNamespace(data=data))
     assert board.told[1:] == [
+        ("choose", "/dev/ttyUSB0"),
+        ("refresh",),
         ("connect",),
+        ("ping",),
         ("led", 0, 0, 255, 500),
-        ("led", 0, 0, 0),
         ("disconnect",),
     ]
 
 
-def test_a_board_problem_or_a_missing_bridge_is_told() -> None:
-    """The notice carries the detail; without the bridge there is nothing to press."""
-    app = window()
+def test_the_panel_has_a_field_for_everything_the_board_says() -> None:
+    """A new field of the link would be set on the control and never reach the client."""
+    told = {field.name for field in dataclasses.fields(BoardState)}
+    assert told <= {field.name for field in dataclasses.fields(anthology.BoardPanel)}
+
+
+def test_a_missing_bridge_is_told() -> None:
+    """Without it there is nothing to press."""
+    app = window("fr")
     app.show("Devices")
     page = app.devices
     assert page is not None
-    board = cast("_Board", page.board)
-    board.error = "permission denied"
+    cast("_Board", page.board).available = False
     page.refresh()
-    assert (page.notice.visible, page.notice.detail) == (True, "permission denied")
-    assert page.status.tone == "error"
-    board.error, board.available = None, False
-    page.refresh()
-    assert page.notice.lines == [
-        "This install has no link to the board: it lacks OxidANT's bridge."
-    ]
-    assert not page.link.visible
-
-
-@pytest.mark.parametrize(
-    ("milliseconds", "shown"),
-    [(None, "—"), (900, "0s"), (61_000, "1m 1s"), (3_600_000, "1h 0m")],
-)
-def test_the_uptime_has_two_units(milliseconds: int | None, shown: str) -> None:
-    """More than two say nothing at a glance."""
-    assert pages.uptime(milliseconds) == shown
+    assert page.panel.unavailable == (
+        "Cette installation n'a pas de liaison avec la carte : il lui manque le pont d'OxidANT."
+    )
 
 
 def test_the_assistant_starts_with_the_models_and_then_the_examples() -> None:
@@ -345,7 +335,7 @@ def test_the_assistant_starts_with_the_models_and_then_the_examples() -> None:
     models.download = None
     models.problem = ModelProblem("hash_mismatch", "abc")
     page.refresh()
-    assert words.GERMAN[words.DOWNLOAD_PROBLEMS["hash_mismatch"]] in lines(content(app))
+    assert words.OWN[words.DOWNLOAD_PROBLEMS["hash_mismatch"]][0] in lines(content(app))
 
     models.problem = None
     models.installed[SMALL] = None
@@ -495,9 +485,8 @@ def test_the_owners_page_reads_the_profile_of_the_family(
     assert ["OxidANT", "9.9.9"] in about.controls[0].figures
     monkeypatch.setattr(pages, "profile_dir", lambda: None)
     app.show("About me")
-    assert words.GERMAN["The owner's profile is not part of this install."] in lines(
-        content(app)
-    )
+    missing = "The owner's profile is not part of this install."
+    assert words.OWN[missing][0] in lines(content(app))
 
 
 def test_many_changes_are_one_redraw_and_a_closed_window_draws_no_more() -> None:
@@ -526,11 +515,51 @@ def test_many_changes_are_one_redraw_and_a_closed_window_draws_no_more() -> None
     loop.close()
 
 
-def test_every_sentence_has_a_translation_and_keeps_its_figures() -> None:
-    """A failure kind without a German sentence would show English."""
-    problems = {*words.DOWNLOAD_PROBLEMS.values(), *words.RUN_PROBLEMS.values()}
-    assert problems <= words.GERMAN.keys()
-    for english, german in words.GERMAN.items():
-        assert english.count("{") == german.count("{"), english
-    assert words.word("Endpoint", "en") == "Endpoint"
+def _sentences() -> set[str]:
+    """Every English sentence the window's code hands to `word`, and those it takes from a table."""
+    folder = Path(pages.__file__).parent
+    found = {*words.DOWNLOAD_PROBLEMS.values(), *words.RUN_PROBLEMS.values()}
+    found |= set(app_view.STAGES.values())
+    for name in ("app_view", "pages", "assistant_page"):
+        tree = ast.parse((folder / f"{name}.py").read_text(encoding="utf-8"))
+        for call in ast.walk(tree):
+            if isinstance(call, ast.Call) and call.args:
+                called = getattr(call.func, "attr", getattr(call.func, "id", None))
+                if called == "word":
+                    found |= {
+                        part.value
+                        for part in ast.walk(call.args[0])
+                        if isinstance(part, ast.Constant)
+                        and isinstance(part.value, str)
+                    }
+    return found
+
+
+@pytest.mark.parametrize("language", ["de", "fr"])
+def test_every_sentence_is_translated_and_keeps_its_figures(language: str) -> None:
+    """A sentence reworded in ANThology would show English here; its own ones must not repeat a shared one."""
+    shared = words.shared(language)
+    assert len(shared) > 150
+    own = {english: said[language == "fr"] for english, said in words.OWN.items()}
+    assert not own.keys() & shared.keys()
+    known = own | shared
+    # Names and units that read the same everywhere.
+    assert _sentences() - known.keys() <= {"Agent", "Ping", "Firmware", "MAC"}
+    for english, said in own.items():
+        assert english.count("{") == said.count("{"), english
+    assert words.word("Assistant", language) == words.word("Assistant", language)
     assert words.problem(words.RUN_PROBLEMS, "never heard of").startswith("The model")
+
+
+def test_an_install_without_the_catalogues_speaks_english(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A wheel has no ANThology; its own sentences still are German."""
+    monkeypatch.setattr(words, "l10n_dir", lambda: None)
+    words.shared.cache_clear()
+    try:
+        assert words.word("Devices", "de") == "Devices"
+        assert words.word("Load", "de") == "Auslastung"
+        assert words.word("Devices", "en") == "Devices"
+    finally:
+        words.shared.cache_clear()

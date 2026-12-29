@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.metadata
 import platform
 from dataclasses import dataclass
@@ -27,19 +28,22 @@ BLOG_URL = "https://jonasheinle.de/#/landingPage"
 # What OpenCV reads on every platform of the packages.
 PICTURES = ("jpg", "jpeg", "png", "webp", "bmp")
 EXAMPLE = "two-cats.jpg"
-UNKNOWN = "—"
 
 
 class Photo(Protocol):
-    """A picture with its boxes drawn in, and what was found."""
+    """A picture and what was found in it."""
 
     @property
     def jpeg(self) -> bytes:
-        """The picture."""
+        """The picture, without its boxes."""
 
     @property
-    def found(self) -> tuple[tuple[str, float], ...]:
-        """Each detection's class and score."""
+    def size(self) -> tuple[int, int]:
+        """Its width and height."""
+
+    @property
+    def boxes(self) -> list[list[Any]]:
+        """Each detection as [left, top, right, bottom, class, score]."""
 
     @property
     def milliseconds(self) -> float:
@@ -114,115 +118,55 @@ class PhotoPage(Page):
         """No picture yet."""
         super().__init__(host, parts)
         self.photo: Photo | None = None
-        self.busy = False
+        self.pending: bytes | None = None
         self.failure: str | None = None
-        self.body = flet.Column(spacing=12)
+        self.notice = anthology.StatusNotice()
+        self.stage = anthology.DetectionStage()
+
+    @property
+    def busy(self) -> bool:
+        """Whether a picture is being looked at."""
+        return self.pending is not None
 
     def controls(self) -> list[flet.Control]:
-        """The notice, the picture and the buttons."""
-        self.body = flet.Column(spacing=12)
+        """The notice, and the card with the picture and the buttons."""
+        self.notice = anthology.StatusNotice(
+            tone="error", icon=flet.Icons.ERROR_OUTLINE
+        )
+        self.stage = anthology.DetectionStage(
+            on_pick=self._pick,
+            on_example=lambda _event: self.detect(example_picture()),
+            on_camera=lambda _event: self.host.show("Camera"),
+        )
         self.refresh()
-        return [self.body]
+        return [self.notice, self.stage]
 
     def refresh(self) -> None:
-        """Draw the start, or the picture with what was found in it."""
-        word = self.host.word
-        drawn: list[flet.Control] = []
-        if self.failure is not None:
-            drawn.append(
-                anthology.StatusNotice(
-                    lines=[word("Detection failed: {message}", message=self.failure)],
-                    tone="error",
-                    icon=flet.Icons.ERROR_OUTLINE,
-                )
-            )
-        if self.photo is None:
-            drawn.append(anthology.StageCard(content=self._start()))
-        else:
-            drawn += self._result(self.photo)
-        self.body.controls = drawn
+        """The start, or the picture with what was found in it."""
+        word, stage = self.host.word, self.stage
+        failed = word("Detection failed: {message}", message=self.failure)
+        self.notice.visible = self.failure is not None
+        self.notice.lines = [failed]
+        stage.hint = word(
+            "Choose an image file. It stays on this device: the monitor's own detector looks at it."
+        )
+        stage.pick_label = word("Detecting…" if self.busy else "Pick an image")
+        stage.busy = self.busy
+        stage.pending = self.pending
+        if self.photo is not None:
+            stage.image = self.photo.jpeg
+            stage.size = list(self.photo.size)
+            stage.boxes = self.photo.boxes
+            stage.line = self._line(self.photo)
 
-    def _start(self) -> flet.Control:
-        hint = "Choose an image file. It stays on this device: the monitor's own detector looks at it."
-        return flet.Column(
-            [
-                flet.Icon(
-                    flet.Icons.ADD_PHOTO_ALTERNATE_OUTLINED,
-                    size=56,
-                    color=flet.Colors.ON_SURFACE_VARIANT,
-                ),
-                flet.Text(self.host.word(hint), text_align=flet.TextAlign.CENTER),
-                self._buttons(flet.MainAxisAlignment.CENTER),
-            ],
-            alignment=flet.MainAxisAlignment.CENTER,
-            horizontal_alignment=flet.CrossAxisAlignment.CENTER,
-            spacing=16,
-            expand=True,
-        )
-
-    def _result(self, photo: Photo) -> list[flet.Control]:
-        word = self.host.word
-        milliseconds = photo.milliseconds
-        time = (
-            f"{milliseconds:.0f} ms"
-            if milliseconds < 1000
-            else self.host.figure(f"{milliseconds / 1000:.1f} s")
-        )
-        some = len(photo.found) > 0
-        line = (
-            word("{count} found in {time}", count=len(photo.found), time=time)
-            if some
-            else word(
-                "Nothing found at {threshold} or more.",
-                threshold=self.host.figure(f"{self.parts.conf:.2f}"),
-            )
-        )
-        return [
-            anthology.StageCard(
-                content=flet.Image(
-                    src=photo.jpeg, fit=flet.BoxFit.CONTAIN, gapless_playback=True
-                ),
-                status=anthology.StatusLine(
-                    text=word("Detecting…") if self.busy else line,
-                    tone="success" if some and not self.busy else "neutral",
-                    icon=flet.Icons.CHECK_CIRCLE if some else flet.Icons.SEARCH,
-                ),
-            ),
-            flet.Row(
-                [
-                    flet.Chip(label=flet.Text(f"{name} {score:.0%}"))
-                    for name, score in photo.found
-                ],
-                wrap=True,
-                visible=some,
-            ),
-            self._buttons(flet.MainAxisAlignment.START),
-        ]
-
-    def _buttons(self, along: flet.MainAxisAlignment) -> flet.Row:
-        word = self.host.word
-        return flet.Row(
-            [
-                flet.FilledButton(
-                    word("Detecting…") if self.busy else word("Pick an image"),
-                    icon=flet.Icons.IMAGE_OUTLINED,
-                    disabled=self.busy,
-                    on_click=self._pick,
-                ),
-                flet.OutlinedButton(
-                    word("Try an example"),
-                    disabled=self.busy,
-                    on_click=lambda _event: self.detect(example_picture()),
-                ),
-                flet.TextButton(
-                    word("Watch the camera"),
-                    icon=flet.Icons.VIDEOCAM_OUTLINED,
-                    on_click=lambda _event: self.host.show("Camera"),
-                ),
-            ],
-            alignment=along,
-            wrap=True,
-        )
+    def _line(self, photo: Photo) -> str:
+        word, figure = self.host.word, self.host.figure
+        if not photo.boxes:
+            threshold = figure(f"{self.parts.conf:.2f}")
+            return word("Nothing found at {threshold} or more.", threshold=threshold)
+        took = photo.milliseconds
+        time = f"{took:.0f} ms" if took < 1000 else figure(f"{took / 1000:.1f} s")
+        return word("{count} found in {time}", count=len(photo.boxes), time=time)
 
     async def _pick(self, _event: Any) -> None:  # noqa: ANN401 -- a flet.Event
         chosen = await flet.FilePicker().pick_files(
@@ -239,7 +183,7 @@ class PhotoPage(Page):
         """Look at `picture`; a failure keeps the last one and its boxes."""
         if self.busy:
             return
-        self.busy = True
+        self.pending = picture
         self.failure = None
         self.refresh()
 
@@ -249,7 +193,7 @@ class PhotoPage(Page):
             except (ValueError, RuntimeError) as exc:
                 self.failure = str(exc)
             finally:
-                self.busy = False
+                self.pending = None
 
         self.host.work(look)
 
@@ -259,27 +203,14 @@ def example_picture() -> bytes:
     return files("orchestrant.pipeline.ui").joinpath(EXAMPLE).read_bytes()
 
 
-def uptime(milliseconds: int | None) -> str:
-    """How long the board runs, in its two largest units."""
-    if milliseconds is None:
-        return UNKNOWN
-    minutes, seconds = divmod(milliseconds // 1000, 60)
-    hours, minutes = divmod(minutes, 60)
-    if hours:
-        return f"{hours}h {minutes}m"
-    return f"{minutes}m {seconds}s" if minutes else f"{seconds}s"
-
-
 class DevicesPage(Page):
-    """The ESP32-S3 board: its port, what it reports, its LED and a ping."""
-
-    COLOURS = (("R", "RED"), ("G", "GREEN"), ("B", "BLUE"))
+    """The ESP32-S3 board: ANThology's panel over the program's one link."""
 
     def __init__(self, host: Host, parts: Parts) -> None:
         """Listen to the link; the first showing lists the ports."""
         super().__init__(host, parts)
         self.board = parts.board
-        self.colour = [0, 0, 255]
+        self.panel = anthology.BoardPanel()
         self._leave = self.board.changes.listen(host.redraw)
         self._listed = False
 
@@ -288,225 +219,31 @@ class DevicesPage(Page):
         self._leave()
 
     def controls(self) -> list[flet.Control]:
-        """One card with the port, and below it what a connected board offers."""
-        word = self.host.word
-        if self.board.available and not self._listed:
+        """One card with the port, and in it what a connected board offers."""
+        board = self.board
+        if board.available and not self._listed:
             self._listed = True
-            self.board.refresh()
-        self.status = anthology.StatusLine()
-        self.notice = anthology.StatusNotice(
-            tone="error", icon=flet.Icons.ERROR_OUTLINE, visible=False
-        )
-        self.port = flet.Dropdown(
-            label=word("Serial port"),
-            expand=True,
-            on_select=lambda event: self.board.choose(event.control.value),
-        )
-        self.rescan = flet.IconButton(
-            flet.Icons.REFRESH,
-            tooltip=word("Rescan serial ports"),
-            on_click=lambda _event: self.board.refresh(),
-        )
-        self.hint = small("")
-        self.link = flet.FilledButton("", on_click=self._link)
-        self.facts = anthology.FigureTiles()
-        self.pong = flet.OutlinedButton(
-            "Ping",
-            icon=flet.Icons.NETWORK_PING,
-            on_click=lambda _event: self.board.ping(),
-        )
-        self.panel = flet.Column(
-            [
-                anthology.TitledCard(
-                    title=word("Board"),
-                    content=flet.Column([self.facts, self.pong], spacing=12),
-                ),
-                anthology.TitledCard(
-                    title=word("Status LED"),
-                    hint=word(
-                        "The board shows any colour as on and black as off. "
-                        "A detection flashes the LED for 120 to 300 ms."
-                    ),
-                    content=self._led(),
-                ),
-            ],
-            spacing=12,
-        )
-        intro = (
-            "A small board on a USB port. It reports its state here, and you can switch its LED. "
-            "Whenever the camera detects something, the LED flashes."
+            board.refresh()
+        self.panel = anthology.BoardPanel(
+            on_choose=lambda event: board.choose(event.data),
+            on_rescan=lambda _event: board.refresh(),
+            on_connect=lambda _event: board.connect(),
+            on_disconnect=lambda _event: board.disconnect(),
+            on_ping=lambda _event: board.ping(),
+            on_led=lambda event: board.led(*event.data),
         )
         self.refresh()
-        return [
-            anthology.TitledCard(
-                title=word("ESP32-S3 board"),
-                content=flet.Column(
-                    [
-                        self.status,
-                        flet.Text(word(intro)),
-                        self.notice,
-                        flet.Row([self.port, self.rescan], visible=self._here),
-                        self.hint,
-                        self.link,
-                    ],
-                    spacing=12,
-                ),
-            ),
-            self.panel,
-        ]
-
-    @property
-    def _here(self) -> bool:
-        return self.board.available
-
-    def _led(self) -> flet.Control:
-        word = self.host.word
-        self.swatch = flet.Container(
-            width=28,
-            height=28,
-            bgcolor=self._hex(),
-            border=flet.Border.all(1, flet.Colors.OUTLINE_VARIANT),
-        )
-
-        def slider(at: int, name: str, colour: str) -> flet.Control:
-            figure = flet.Text(str(self.colour[at]), width=36)
-
-            def moved(event: Any) -> None:  # noqa: ANN401 -- a flet.Event
-                self.colour[at] = round(event.control.value)
-                figure.value = str(self.colour[at])
-                self.swatch.bgcolor = self._hex()
-
-            return flet.Row(
-                [
-                    flet.Text(name, width=20),
-                    flet.Slider(
-                        min=0,
-                        max=255,
-                        divisions=255,
-                        value=self.colour[at],
-                        active_color=getattr(flet.Colors, colour),
-                        expand=True,
-                        on_change=moved,
-                    ),
-                    figure,
-                ]
-            )
-
-        return flet.Column(
-            [
-                self.swatch,
-                *(slider(i, *colour) for i, colour in enumerate(self.COLOURS)),
-                flet.Row(
-                    [
-                        flet.FilledButton(
-                            word("Apply"),
-                            on_click=lambda _event: self.board.led(*self.colour),
-                        ),
-                        flet.OutlinedButton(
-                            word("Pulse 0.5 s"),
-                            on_click=lambda _event: self.board.led(*self.colour, 500),
-                        ),
-                        flet.TextButton(
-                            word("Off"),
-                            on_click=lambda _event: self.board.led(0, 0, 0),
-                        ),
-                    ],
-                    wrap=True,
-                ),
-            ],
-            spacing=8,
-        )
-
-    def _hex(self) -> str:
-        return "#{:02x}{:02x}{:02x}".format(*self.colour)
-
-    def _link(self, _event: Any) -> None:  # noqa: ANN401 -- a flet.Event
-        if self.board.open:
-            self.board.disconnect()
-        else:
-            self.board.connect()
+        return [self.panel]
 
     def refresh(self) -> None:
-        """Everything but the sliders, which only the reader moves."""
-        board, word = self.board, self.host.word
-        state = board.state
-        self.status.tone, self.status.text = self._standing()
-        self.status.icon = flet.Icons.CIRCLE
+        """What the link knows now."""
+        board, panel = self.board, self.panel
+        for name, value in dataclasses.asdict(board.state).items():
+            setattr(panel, name, list(value) if name == "camera" and value else value)
+        panel.ports = [dict(port) for port in board.ports]
+        panel.chosen, panel.busy, panel.error = board.chosen, board.busy, board.error
         lacking = "This install has no link to the board: it lacks OxidANT's bridge."
-        self.notice.visible = board.error is not None or not self._here
-        self.notice.tone = "error" if self._here else "neutral"
-        self.notice.lines = [
-            word("There is a problem with the board." if self._here else lacking)
-        ]
-        self.notice.detail = board.error
-        self.port.options = [
-            flet.DropdownOption(key=port["path"], text=port_label(port))
-            for port in board.ports
-        ]
-        self.port.value = board.chosen
-        self.port.hint_text = word("No serial port found")
-        self.rescan.disabled = board.busy
-        self.hint.visible = self._here and not board.ports
-        self.hint.value = word(
-            "Attach the board with its USB port and rescan. It appears as a serial device from Espressif."
-        )
-        self.link.visible = self._here
-        self.link.disabled = board.busy or board.chosen is None
-        self.link.content = word("Disconnect" if board.open else "Connect")
-        self.link.icon = flet.Icons.LINK_OFF if board.open else flet.Icons.LINK
-        self.panel.visible = state.connected
-        self.facts.figures = self._figures()
-        self.pong.content = (
-            word("Ping (last id {id})", id=state.pong) if state.pong else "Ping"
-        )
-
-    def _standing(self) -> tuple[str, str]:
-        board = self.board
-        if board.state.connected:
-            return "success", self.host.word("Connected")
-        if board.error is not None:
-            return "error", self.host.word("Error")
-        waiting = board.busy or board.open
-        return "neutral", self.host.word("Connecting…" if waiting else "Disconnected")
-
-    def _figures(self) -> list[list[str]]:
-        state, word, figure = self.board.state, self.host.word, self.host.figure
-        heap, heat = state.free_heap, state.temperature_centi_c
-        rows = [
-            ["Firmware", state.firmware or UNKNOWN],
-            ["MAC", state.mac or UNKNOWN],
-            [word("Uptime"), uptime(state.uptime_ms)],
-            [
-                word("Free heap"),
-                figure(f"{heap / 1024:.1f} KiB") if heap else UNKNOWN,
-            ],
-            [
-                word("Chip temperature"),
-                figure(f"{heat / 100:.1f} °C") if heat else UNKNOWN,
-            ],
-            [
-                word("BOOT button"),
-                word("held down" if state.button_down else "released"),
-            ],
-            [word("Latest detections"), str(state.detections)],
-        ]
-        if state.camera is not None:
-            hits, permille = state.camera
-            told = (
-                word("{count} hits, {percent} %", count=hits, percent=permille // 10)
-                if hits
-                else word("no hits yet")
-            )
-            rows.append([word("On-device camera"), told])
-        return rows
-
-
-def port_label(port: dict[str, Any]) -> str:
-    """A serial port as the list names it."""
-    product = port.get("product") or port.get("manufacturer")
-    named = [port["path"], product, port.get("serial_number")]
-    head = "ESP32 · " if port.get("espressif") else ""
-    return head + " · ".join(part for part in named if part)
+        panel.unavailable = None if board.available else self.host.word(lacking)
 
 
 def versions() -> list[list[str]]:

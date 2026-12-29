@@ -28,6 +28,8 @@ CAT = 15
 class FakeViewer:
     """A viewer with its own event loop, as Flet's: run() holds the main thread until the loop closes it."""
 
+    draws_boxes = False
+
     def __init__(self) -> None:
         """Nothing rendered, still open."""
         self.renders: list[int] = []

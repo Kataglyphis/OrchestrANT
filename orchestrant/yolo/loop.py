@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field, fields
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import cv2
 import numpy as np
@@ -37,7 +37,7 @@ from orchestrant.yolo.describe import (
     NoDescriber,
 )
 from orchestrant.yolo.resource_log import log_resources
-from orchestrant.yolo.ui.draw import draw_detections
+from orchestrant.yolo.ui.draw import draw_detections, told_boxes
 
 
 if TYPE_CHECKING:
@@ -64,6 +64,9 @@ if TYPE_CHECKING:
 class ViewerProtocol(Protocol):
     """Runtime viewer contract used by the monitor."""
 
+    # Whether it takes the boxes beside the picture instead of in it.
+    draws_boxes: bool
+
     def is_open(self) -> bool:  # noqa: D102
         ...
 
@@ -76,6 +79,8 @@ class ViewerProtocol(Protocol):
         proc_stats: dict | None = None,
         camera_info: dict | None = None,
         detections_count: int | None = None,
+        boxes: list[list[Any]] | None = None,
+        stages: dict[str, tuple[float, float]] | None = None,
         classification: dict | None = None,
         log_lines: list[str] | None = None,
         hardware_info: dict | None = None,
@@ -153,6 +158,8 @@ class RuntimeState:
     last_log_time: float
     last_debug_log_time: float
     last_resource_log_time: float
+    # Each step's median and 95th percentile in milliseconds.
+    stages: dict[str, tuple[float, float]] = field(default_factory=dict)
 
 
 def _init_runtime_state() -> RuntimeState:
@@ -204,6 +211,7 @@ def _update_stats_if_needed(
     state.sys_stats = ctx.sys_monitor.get_stats()
     state.proc_stats = ctx.sys_monitor.get_process_stats()
     state.perf_metrics = ctx.perf_tracker.get_metrics()
+    state.stages = ctx.perf_tracker.stage_summary()
     now_power = time.perf_counter()
     dt = max(0.0, now_power - state.power_last_time)
     state.power_last_time = now_power
@@ -250,6 +258,7 @@ def _draw_frame_if_needed(
         debug_boxes=ctx.flags.debug_boxes,
         show_stats_panel=ctx.flags.ui != "flet",
         show_detection_panel=ctx.flags.ui != "flet",
+        show_boxes=ctx.viewer is None or not ctx.viewer.draws_boxes,
     )
 
 
@@ -306,6 +315,8 @@ def _render_output(
             proc_stats=state.proc_stats,
             camera_info=ctx.camera_info,
             detections_count=len(detections),
+            boxes=told_boxes(detections) if ctx.viewer.draws_boxes else None,
+            stages=state.stages,
             classification=classification,
             log_lines=log_buffer_lines(ctx.log_buffer),
             hardware_info=ctx.hardware_info,

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 import types
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import pytest
@@ -14,6 +15,7 @@ pytest.importorskip("flet", reason="the frontend extra")
 
 import flet
 
+from orchestrant.pipeline.metrics.performance import STAGES
 from orchestrant.pipeline.ui import anthology, app_view, flet_viewer as fv
 from orchestrant.pipeline.ui.viewmodel import ViewLabels
 
@@ -40,6 +42,8 @@ def snapshot(**changed: str) -> fv.Snapshot:
         "line 1",
         {name: [0.0, 42.5] for name in names},
         [100.0, 101.0],
+        [[0.0, 1.0, 2.0, 3.0, "cat", 0.9]],
+        {"capture_wait": (30.0, 33.0), "inference": (10.0, 12.5)},
     )
 
 
@@ -53,7 +57,7 @@ def test_the_camera_page_says_what_was_found_in_the_readers_language() -> None:
     german, english = view("de"), view("en")
     for each in (german, english):
         each.fill(snapshot())
-    assert german.found.text == "2 erkannt · 42,5 ms · 30,0 FPS"
+    assert german.found.text == "2 gefunden · 42,5 ms · 30,0 FPS"
     assert english.found.text == "2 found · 42.5 ms · 30.0 FPS"
     assert german.found.tone == "success"
     page = german.shell.content
@@ -65,7 +69,7 @@ def test_a_picture_with_nothing_on_it_says_so() -> None:
     """Zero is no success, and a label the machine cannot fill leaves no gap."""
     app = view()
     app.fill(snapshot(detections="Detections: 0", camera_fps=""))
-    assert (app.found.text, app.found.tone) == ("Nichts erkannt · 42,5 ms", "neutral")
+    assert (app.found.text, app.found.tone) == ("Nichts gefunden · 42,5 ms", "neutral")
 
 
 def test_the_tiles_leave_out_what_this_machine_does_not_measure() -> None:
@@ -92,6 +96,46 @@ def test_a_chart_starts_at_its_first_reading_and_skips_the_missing_rate() -> Non
         "System RAM",
         "GPU Load",
     ]
+
+
+def test_each_step_of_a_picture_has_its_bar() -> None:
+    """The median as a share of all steps, the 95th percentile behind it."""
+    app = view("fr")
+    app.fill(snapshot())
+    assert app.steps.bars == [
+        [
+            "Attendre l'image suivante",
+            30.0,
+            "75 %",
+            "Médiane: 30,00 ms\n95 %: 33,00 ms",
+        ],
+        ["Calcul du modèle", 10.0, "25 %", "Médiane: 10,00 ms\n95 %: 12,50 ms"],
+    ]
+
+
+def test_every_step_the_monitor_measures_has_a_name() -> None:
+    """A new step without one would break the page."""
+    assert tuple(app_view.STAGES) == STAGES
+
+
+def test_the_boxes_go_over_the_live_picture_and_only_there(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The client draws them; a page that does not show the picture is sent nothing."""
+    sent: list[list] = []
+    monkeypatch.setattr(
+        anthology.DetectionFrame, "update", lambda frame: sent.append(frame.boxes)
+    )
+    app = view()
+    app.attach(cast("Any", object()), lambda: None)
+    app.mark(snapshot())
+    app.mark(snapshot())
+    boxes = [[0.0, 1.0, 2.0, 3.0, "cat", 0.9]]
+    assert (app.picture.size, app.picture.boxes, sent) == ([4.0, 4.0], boxes, [boxes])
+    app.shell.selected_index = 1
+    app.open()
+    app.mark(dataclasses.replace(snapshot(), boxes=[]))
+    assert (app.picture.boxes, sent) == ([], [boxes])
 
 
 def test_a_new_language_keeps_the_open_page_and_its_figures() -> None:
@@ -131,7 +175,14 @@ def test_the_brightness_button_sets_the_pages_theme(data: Any, mode: str) -> Non
 
 @pytest.mark.parametrize(
     ("name", "language"),
-    [("de_DE", "de"), ("German_Germany", "de"), ("en_US", "en"), (None, "en")],
+    [
+        ("de_DE", "de"),
+        ("German_Germany", "de"),
+        ("fr_CA", "fr"),
+        ("French_France", "fr"),
+        ("en_US", "en"),
+        (None, "en"),
+    ],
 )
 def test_the_window_starts_in_the_systems_language(
     monkeypatch: pytest.MonkeyPatch, name: str | None, language: str
@@ -147,7 +198,7 @@ def test_the_window_starts_in_the_systems_language(
 )
 def test_a_tile_shows_the_headline_of_a_label(value: str, shown: str) -> None:
     """A label carries more than a tile has room for."""
-    assert app_view.figure(value, "de") == shown
+    assert app_view.figure(value, "de") == app_view.figure(value, "fr") == shown
 
 
 @pytest.mark.parametrize(

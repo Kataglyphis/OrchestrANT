@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (2026-12-29, French, and more shared with OmniAccelerANT)
+
+- The window and the benchmark viewer speak French beside German and English, and the viewer has a language button. The
+  legal texts stay German and English ([the languages](docs/source/window.md#its-languages)).
+- The profiling page shows how long each step of a picture takes.
+- ANThology draws the live picture's boxes, the photo page and the board's panel, and holds the sentences OmniAccelerANT
+  says too. The boxes stay sharp at any window size, and their names follow the language.
+
 ### Changed (2026-12-29, the app is called OrchestrANT)
 
 - Every window and tab is called OrchestrANT and shows the repository's own icon, the conducting ant: the app, its web

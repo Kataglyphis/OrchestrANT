@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import cv2
 import numpy as np
@@ -14,6 +14,7 @@ from orchestrant.yolo.core.constants import CLASS_NAMES, COLORS
 
 if TYPE_CHECKING:
     from collections import deque
+    from collections.abc import Sequence
 
     from orchestrant.pipeline.types import (
         PerformanceMetrics,
@@ -191,6 +192,23 @@ def get_color_by_percent(
     if percent < 90:
         return (0, 165, 255)
     return (0, 0, 255)
+
+
+def told_boxes(detections: Sequence[Detection]) -> list[list[Any]]:
+    """Each detection as [left, top, right, bottom, class, score], for a window that draws the boxes itself."""
+
+    def name(class_id: int) -> str:
+        known = 0 <= class_id < len(CLASS_NAMES)
+        return CLASS_NAMES[class_id] if known else f"class {class_id}"
+
+    return [
+        [
+            *(round(float(edge), 1) for edge in d["bbox"][:4]),
+            name(int(d["class_id"])),
+            round(float(d["score"]), 3),
+        ]
+        for d in detections
+    ]
 
 
 def draw_detection_boxes(
@@ -448,9 +466,11 @@ def draw_detections(
     debug_boxes: bool = False,
     show_stats_panel: bool = True,
     show_detection_panel: bool = True,
+    show_boxes: bool = True,
 ) -> np.ndarray:
     """Draw bounding boxes, labels, FPS, and system stats on frame."""
-    draw_detection_boxes(frame, detections, debug_boxes=debug_boxes)
+    if show_boxes:
+        draw_detection_boxes(frame, detections, debug_boxes=debug_boxes)
 
     budget_color = (0, 0, 0)
     bar_y = 0

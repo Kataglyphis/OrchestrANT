@@ -113,6 +113,17 @@ class LineChart(flet.LayoutControl):
     cut: bool = False
 
 
+@flet.control("AnthologyValueBars")
+class ValueBars(flet.LayoutControl):
+    """Named values as bars from [name, value, note, detail]; with `sequence` each starts where the last one ended."""
+
+    bars: list[list] = field(default_factory=list)
+    unit: str = ""
+    sequence: bool = False
+    # The value of a full bar; 0 takes the largest.
+    full_at: float = 0.0
+
+
 @flet.control("AnthologyStatusLine")
 class StatusLine(flet.LayoutControl):
     """An icon in the colour of its `tone` (neutral, success, warning, error) beside a line."""
@@ -192,3 +203,62 @@ class AboutMe(flet.LayoutControl):
     photo: bytes | None = None
     links: list[flet.Control] = field(default_factory=list)
     controls: list[flet.Control] = field(default_factory=list)
+
+
+@flet.control("AnthologyDetectionFrame")
+class DetectionFrame(flet.LayoutControl):
+    """A picture with its `boxes` over it, [left, top, right, bottom, class, score] in a picture of `size`."""
+
+    content: flet.Control | None = None
+    size: list[float] = field(default_factory=list)
+    boxes: list[list] = field(default_factory=list)
+
+
+@flet.control("AnthologyDetectionStage")
+class DetectionStage(flet.LayoutControl):
+    """A photo page's card: how to hand a picture over, then `image` with its boxes and `line` below it.
+
+    `pending` is the picture being looked at now; it covers the last result.
+    """
+
+    hint: str = ""
+    pick_label: str = ""
+    busy: bool = False
+    pending: bytes | None = None
+    image: bytes | None = None
+    size: list[float] = field(default_factory=list)
+    boxes: list[list] = field(default_factory=list)
+    line: str = ""
+    on_pick: flet.ControlEventHandler["DetectionStage"] | None = None
+    on_example: flet.ControlEventHandler["DetectionStage"] | None = None
+    on_camera: flet.ControlEventHandler["DetectionStage"] | None = None
+
+
+@flet.control("AnthologyBoardPanel")
+class BoardPanel(flet.LayoutControl):
+    """The ESP32-S3 board: its ports, what it reports, its LED and a ping; `unavailable` says why there is no link."""
+
+    ports: list[dict[str, Any]] = field(default_factory=list)
+    chosen: str | None = None
+    busy: bool = False
+    connected: bool = False
+    error: str | None = None
+    firmware: str | None = None
+    mac: str | None = None
+    uptime_ms: int | None = None
+    free_heap: int | None = None
+    temperature_centi_c: int | None = None
+    button_down: bool = False
+    detections: int = 0
+    # Hits and the best score in permille.
+    camera: list[int] | None = None
+    pong: int = 0
+    unavailable: str | None = None
+    # `data` is the port's path.
+    on_choose: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_rescan: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_connect: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_disconnect: flet.ControlEventHandler["BoardPanel"] | None = None
+    on_ping: flet.ControlEventHandler["BoardPanel"] | None = None
+    # `data` is [red, green, blue, blink_ms].
+    on_led: flet.ControlEventHandler["BoardPanel"] | None = None

@@ -117,3 +117,12 @@ def profile_dir() -> Path | None:
         Path(__file__).resolve().parents[1] / "third_party" / "Kataglyphis" / "profile"
     )
     return next((p for p in places if (p / "profile.json").is_file()), None)
+
+
+def l10n_dir() -> Path | None:
+    """ANThology's catalogues of the sentences its apps share: a package's own, else the checkout's submodule's."""
+    data = bundle_data_dir()
+    places = [data / "l10n"] if data is not None else []
+    checkout = Path(__file__).resolve().parents[1]
+    places.append(checkout / "third_party" / "ANThology" / "lib" / "l10n")
+    return next((p for p in places if (p / "anthology_en.arb").is_file()), None)

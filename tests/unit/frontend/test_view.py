@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import types
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,6 +20,7 @@ import pytest
 ft = pytest.importorskip("flet")
 
 from frontend.frontend import __main__ as entry  # noqa: E402
+from frontend.frontend import benchmark_data, lab_cards, lab_data, words  # noqa: E402
 from frontend.frontend import benchmarks as page  # noqa: E402
 
 
@@ -246,14 +249,185 @@ def test_the_command_line_picks_window_or_browser(monkeypatch, argv, view, port)
     assert (page.ASSETS / "favicon.png").is_file()
 
 
+class FakePage(types.SimpleNamespace):
+    """What `main` touches of a page, without a client."""
+
+    def __init__(self, *, web: bool = True) -> None:
+        """No control yet."""
+        super().__init__(web=web, window=types.SimpleNamespace(), controls=[], drawn=0)
+
+    def update(self) -> None:
+        self.drawn += 1
+
+
 @pytest.mark.parametrize("web", [False, True])
 def test_the_viewer_carries_the_repositorys_name(monkeypatch, web):
     """The window has the ant's icon too; a tab takes favicon.png from the assets."""
-    shown = []
-    window = types.SimpleNamespace()
-    fake = types.SimpleNamespace(web=web, window=window, add=lambda *c: shown.extend(c))
+    fake = FakePage(web=web)
     monkeypatch.setattr(page, "load_manifest", lambda _path: ({}, "no manifest"))
+    monkeypatch.setattr(page, "system_language", lambda: "en")
     page.main(fake)
     assert fake.title == "OrchestrANT – LLM benchmarks"
-    assert vars(window) == ({} if web else {"icon": "orchestrant.ico"})
-    assert texts(shown)[:2] == ["OrchestrANT", "LLM benchmarks"]
+    assert vars(fake.window) == ({} if web else {"icon": "orchestrant.ico"})
+    assert texts(fake.controls)[:2] == ["OrchestrANT", "LLM benchmarks"]
+
+
+def test_a_reader_picks_the_language_and_the_open_run_stays(monkeypatch):
+    fake = FakePage()
+    monkeypatch.setattr(page, "load_manifest", lambda _path: (full_manifest(), ""))
+    monkeypatch.setattr(page, "system_language", lambda: "de")
+    page.main(fake)
+    assert fake.title == "OrchestrANT – LLM-Benchmarks"
+    assert "Vergleich der Konfigurationen" in texts(fake.controls)
+    first = next(c for c in walk(fake.controls) if isinstance(c, ft.OutlinedButton))
+    first.on_click(None)
+    assert "Ergebnisse je Prompt" in texts(fake.controls)
+    choices = {
+        c.content: c for c in walk(fake.controls) if isinstance(c, ft.PopupMenuItem)
+    }
+    assert list(choices) == ["Deutsch", "English", "Français"]
+    choices["Français"].on_click(None)
+    assert fake.title == "OrchestrANT – Benchmarks de LLM"
+    assert {"Résultats par prompt", "GenieX lanes"} <= set(texts(fake.controls))
+    assert fake.drawn == 3
+
+
+def said(node):
+    """Every text and tooltip under `node`."""
+    tips = [getattr(c, "tooltip", None) for c in walk(node)]
+    return {str(value) for value in [*texts(node), *tips] if value}
+
+
+# Names, units and abbreviations that read the same in every language.
+SAME = {
+    "#", "PT", "CT", "T/s", "OK", "ok", "W", "J/tok", "J/tok net", "TTFT (s)", "RAM (GB)",
+    "CPU %", "CPU%", "GPU %", "GPU%", "CPU", "RAM", "OS", "num_ctx", "max_tokens", "Prefill",
+    "Prompt", "Hardware", "Benchmark", "Lane", "Score", "Decode", "Decode tok/s", "Total (s)",
+    "det.", "Architecture", "Container", "Net",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("language", ["de", "fr"])
+def test_nothing_of_the_page_stays_english(language):
+    """What is left unchanged comes from the manifest or reads the same everywhere."""
+    manifest = full_manifest()
+    manifest["configs"][0]["results"][0].update(
+        {"answered": False, "thinking_char_share": 0.0, "completion_tokens": 9}
+    )
+
+    def shown(code):
+        viewer = page.Viewer(manifest, code)
+        viewer.select(0)
+        with words.speaking(code):
+            return said([viewer.controls(), page.error_view("x: not found")])
+
+    kept = shown("en") & shown(language) - SAME
+    data = json.dumps(manifest, ensure_ascii=False)
+    # A figure, or a word the manifest holds.
+    left = {
+        text for text in kept if re.search(r"[A-Za-z]{2}", text) and text not in data
+    }
+    assert left <= {
+        "x: not found",
+        "#1: HTTP 500",
+        "ollama 0.12.3",
+        "? GB",
+        "4.0 GB",
+        *(f"{rate} tok/s" for rate in ("55.0", "20.0", "10.0")),
+    }
+
+
+def test_every_header_and_chart_has_a_translation():
+    """The constants stay English in the code; the table and the chart translate them."""
+    headers = [
+        value
+        for module in (page, lab_cards)
+        for name, value in vars(module).items()
+        if name.endswith("_HEADERS")
+    ]
+    assert len(headers) == 6
+    named = {part for table in headers for pair in table for part in pair if part}
+    named |= {title for title, *_ in page.CHARTS}
+    assert named - words.SAID.keys() <= SAME
+
+
+def test_each_translation_keeps_the_figures():
+    for table in (words.SAID, words.TOLD):
+        for english, (german, french) in table.items():
+            names = sorted(re.findall(r"{(\w+)}", english))
+            for text in (german, french):
+                assert sorted(re.findall(r"{(\w+)}", text)) == names, english
+
+
+def test_two_readers_do_not_share_a_language():
+    with words.speaking("de"):
+        with words.speaking("fr"):
+            assert words.word("Value") == "Valeur"
+        assert words.word("Value") == "Wert"
+    assert words.word("Value") == "Value"
+
+
+@pytest.mark.parametrize(
+    ("system", "language"),
+    [
+        ("de_AT", "de"),
+        ("German_Germany", "de"),
+        ("fr_FR", "fr"),
+        ("French_Canada", "fr"),
+        ("en_US", "en"),
+        (None, "en"),
+    ],
+)
+def test_the_viewer_starts_in_the_systems_language(monkeypatch, system, language):
+    monkeypatch.setattr(words.locale, "getlocale", lambda: (system, "UTF-8"))
+    assert words.system_language() == language
+
+
+def _data_sentences():
+    """What the data modules themselves say, from their own functions."""
+    drift = {"available": True, "idle_drift_w": 0.42}
+    energies = [
+        None,
+        {"available": False},
+        {"available": True},
+        drift | {"net_reliable": None},
+        drift | {"net_reliable": True},
+        drift | {"net_reliable": False},
+    ]
+    for energy in energies:
+        for netted in (True, False):
+            state = lab_data.net_reliability(energy, netted=netted)
+            yield from (state["net_text"], state["net_note"])
+    yield lab_data.runtime_label(None)
+    contract = {
+        "label": "c",
+        "kind": "bench_contract",
+        "unscored": [
+            {"label": "npu", "checks": [{"id": "a", "answer": "yes"}]},
+            {"label": "cpu", "checks": [{"id": "b", "answer": "no"}]},
+        ],
+    }
+    grid = lab_data.contract_table([contract])
+    yield from (text for col in grid["columns"] for text in (col["title"], col["tip"]))
+    yield from (cell["tip"] for row in grid["rows"] for cell in row[1:])
+    for verified in (True, False):
+        config = {"label": "r", "runtime": {"server": "x", "verified": verified}}
+        yield lab_data.runtime_rows([config])[0]["seen"]
+    for score in (2, 1, 0):
+        gate = {"score": score, "total": 2}
+        config = {"correctness": {"integrity": gate, "capability": gate, "items": []}}
+        summary = benchmark_data.correctness_summary([config])
+        yield from (summary["headline"], summary["capability"])
+    for row in benchmark_data.hardware_rows({"gpu": {"vendor": "amd"}}):
+        yield row["label"]
+        yield row["value"]
+    yield page.load_manifest(Path(__file__).parent / "none.json")[1]
+
+
+@pytest.mark.parametrize("language", ["de", "fr"])
+def test_the_data_modules_sentences_are_known(language):
+    """Reworded there, a sentence would show English here."""
+    with words.speaking(language):
+        english = {text for text in _data_sentences() if words.told(text) == text}
+    figures = {"-", "?", "AMD", "OS", "CPU", "RAM", "GPU", "? GB", "Correct"}
+    assert {t for t in english - figures - SAME if t and "none.json" not in t} == set()

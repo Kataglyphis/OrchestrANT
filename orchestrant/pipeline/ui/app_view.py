@@ -30,7 +30,15 @@ DOCS_URL = "https://orchestr-ant-ion.jonasheinle.de/"
 # A model tells dozens of pieces a second; each redraw sends the page's changes to the client.
 REDRAW_INTERVAL_S = 0.1
 LIVE, PHOTO = 0, 1
-LANGUAGES = ("de", "en")
+# The steps of a picture through the monitor, in their order.
+STAGES = {
+    "capture_wait": "Wait for the next picture",
+    "preprocess": "Prepare the input",
+    "inference": "Run the model",
+    "decode": "Decode the output",
+    "draw": "Draw into the picture",
+    "present": "Hand it over to the window",
+}
 # The owner's profile, as the footer of the family's other apps shows it.
 LINKS = {
     "GitHub": "https://www.github.com/Kataglyphis/",
@@ -67,9 +75,11 @@ FIGURE_LABELS = (
 
 
 def system_language() -> str:
-    """German on a German system, else English."""
+    """German or French on such a system, else English."""
     code = (locale.getlocale()[0] or "").lower()
-    return "de" if code.startswith(("de", "german")) else "en"
+    if code.startswith(("de", "german")):
+        return "de"
+    return "fr" if code.startswith(("fr", "french")) else "en"
 
 
 def pair(label: str) -> tuple[str, str]:
@@ -79,10 +89,10 @@ def pair(label: str) -> tuple[str, str]:
 
 
 def figure(value: str, language: str) -> str:
-    """The headline part of a value: ``42.5 ms/frame`` is ``42,5 ms`` in German."""
+    """The headline part of a value: ``42.5 ms/frame`` is ``42,5 ms`` in German and French."""
     head = value.replace("/frame", "").split(" | ")[0].split(" (")[0]
     head = re.sub(r"(?<=\d)(?=[%WC]$)", " ", head)
-    return re.sub(r"(?<=\d)\.(?=\d)", ",", head) if language == "de" else head
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", head) if language != "en" else head
 
 
 class _Place(NamedTuple):
@@ -113,11 +123,13 @@ class AppView:
         self.rate = anthology.LineChart(unit="FPS")
         self.time = anthology.LineChart(unit="ms", cut=True)
         self.load = anthology.LineChart(unit="%")
-        self.image = image
+        self.steps = anthology.ValueBars(unit="ms", sequence=True)
+        self.picture = anthology.DetectionFrame(content=image)
+        self._live_open = False
         self.shell = anthology.Shell(
             title=NAME,
             docs_url=DOCS_URL,
-            languages=list(LANGUAGES),
+            languages=list(words.LANGUAGES),
             links=dict(LINKS),
             expand=True,
             on_change=lambda _event: self.open(),
@@ -253,6 +265,7 @@ class AppView:
     def open(self, legal: str | None = None) -> None:
         """Show the page the rail marks, or a legal text of the footer."""
         self._shown = None
+        self._live_open = False
         if legal is None:
             place = self.places[self.shell.selected_index]
             self.shell.content = anthology.PageColumn(controls=place.build())
@@ -307,8 +320,9 @@ class AppView:
         return [header, *(self._live() if live else self._opened(self.photo))]
 
     def _live(self) -> list[flet.Control]:
+        self._live_open = True
         return [
-            anthology.StageCard(content=self.image, status=self.found),
+            anthology.StageCard(content=self.picture, status=self.found),
             anthology.DetailsTile(
                 title=self.word("Technical details"), controls=[self.details]
             ),
@@ -342,7 +356,7 @@ class AppView:
 
     def _profiling_page(self) -> list[flet.Control]:
         return [
-            anthology.ModeHeader(title="Profiling"),
+            anthology.ModeHeader(title=self.word("Profiling")),
             flet.Text(
                 self.word(
                     "Where the time and the machine's load go, since this window opened."
@@ -352,6 +366,13 @@ class AppView:
             anthology.TitledCard(title=self.word("Frame rate"), content=self.rate),
             anthology.TitledCard(
                 title=self.word("Time per picture"), content=self.time
+            ),
+            anthology.TitledCard(
+                title=self.word("Time per step"),
+                hint=self.word(
+                    "The median of the latest pictures. Each bar starts where the one above ended."
+                ),
+                content=self.steps,
             ),
             anthology.TitledCard(title=self.word("Load"), content=self.load),
         ]
@@ -363,6 +384,29 @@ class AppView:
     def _brightness(self, event: Any) -> None:  # noqa: ANN401 - a flet.Event
         light = event.data in (True, "true")
         event.page.theme_mode = flet.ThemeMode.LIGHT if light else flet.ThemeMode.DARK
+
+    def mark(self, snapshot: Snapshot) -> None:
+        """Lay the snapshot's boxes over the live picture; only that control is sent."""
+        height, width = snapshot.frame.shape[:2]
+        told = [float(width), float(height)], snapshot.boxes
+        if told == (self.picture.size, self.picture.boxes):
+            return
+        self.picture.size, self.picture.boxes = told
+        if self._live_open and self._loop is not None:
+            self.picture.update()
+
+    def _steps(self, stages: dict[str, tuple[float, float]]) -> list[list]:
+        whole = sum(median for median, _ in stages.values()) or 1.0
+        name = self.word("Median")
+        return [
+            [
+                self.word(STAGES[stage]),
+                round(median, 2),
+                f"{100 * median / whole:.0f} %",
+                f"{name}: {self.figure(f'{median:.2f} ms')}\n95 %: {self.figure(f'{high:.2f} ms')}",
+            ]
+            for stage, (median, high) in stages.items()
+        ]
 
     def fill(self, snapshot: Snapshot) -> None:
         """Set every figure and line from one snapshot."""
@@ -389,6 +433,7 @@ class AppView:
             [word(name), self.figure(value)]
             for name, value in map(pair, _present(labels, FIGURE_LABELS))
         ]
+        self.steps.bars = self._steps(snapshot.stages)
         self._chart(self.rate, snapshot, (("Camera", "camera_fps"),))
         self._chart(self.time, snapshot, (("Detection", "inference_ms"),))
         self._chart(
