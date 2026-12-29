@@ -172,6 +172,13 @@ platforms, and `tests/unit/test_package_window.py` holds them together. Windows 
 package opens OpenCV's window. `yolo-monitor --self-test` names the window as `window` and fails a package
 that carries only the client or only Flet.
 
+`yolo-monitor` looks like OmniAccelerANT where the client is built with ANThology's
+[`anthology_flet`](https://github.com/Kataglyphis/ANThology/tree/develop/packages/anthology_flet), as the image's client is.
+`orchestrant/pipeline/ui/anthology.py` declares those Flutter widgets as Flet controls, and `app_view.py` builds the camera
+and the profiling page from them, in German or English. Any other client, such as the one Flet downloads, would show a red
+box for each, so `client_draws_anthology` looks for ANThology's files in the client and keeps the plain window without them.
+A default value there must be the one in Dart, because Flet does not send defaults.
+
 Both Flet viewers wear the family's kataglyphis-theme. Their colours are one data file,
 `orchestrant/pipeline/ui/kataglyphis-theme.json`, because the benchmark viewer runs without the package's
 dependencies and cannot import it. `tests/unit/frontend/test_kataglyphis_theme.py` holds the file to the hub's `brand.css`.

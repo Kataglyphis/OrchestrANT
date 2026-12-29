@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (2026-12-29, the window looks like OmniAccelerANT)
+
+- `yolo-monitor`'s Flet window has OmniAccelerANT's frame, camera page and profiling page, drawn by ANThology's own
+  Flutter widgets: search with `Ctrl K`, German and English, light and dark, the legal texts and the open source licences.
+- It needs a client built with ANThology, which the family's image has from its next build on. With any other client the
+  plain window opens as before.
+
 ### Changed (2026-12-29, a release is built once)
 
 - `release.yml` with `candidate=true` builds a release on `develop` and keeps its files. `main` then publishes them for
