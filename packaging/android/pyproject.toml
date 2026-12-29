@@ -18,6 +18,8 @@ path = "src"
 # OxidANT reads ONNX Runtime's file before it loads it, so the libraries lie unpacked on the phone, as in OmniAccelerANT.
 [tool.flet.android]
 legacy_packaging = true
+# Android 14: the image builds ONNX Runtime and GenAI for it (the hub's ANDROID_API_LEVEL); stage_app.py compares the two.
+min_sdk_version = 34
 
 # Flet's template pins older ones than ANThology needs; these are the desktop client's (the hub's flet-client.pubspec.lock).
 [tool.flet.flutter.pubspec.dependency_overrides]

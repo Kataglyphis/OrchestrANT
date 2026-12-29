@@ -79,6 +79,24 @@ def anthology() -> dict[str, bytes]:
     }
 
 
+def android_level(library: bytes) -> int:
+    """The Android API level a library was built for, from the note the NDK leaves in it; 0 without one."""
+    note = b"\x01\x00\x00\x00Android\x00"
+    at = library.find(note)
+    start = at + len(note)
+    return int.from_bytes(library[start : start + 4], "little") if at >= 0 else 0
+
+
+def check_levels(files: list[Path], lowest: int) -> None:
+    """End here if a library may not load on the oldest Android the app installs on."""
+    for file in files:
+        level = android_level(file.read_bytes())
+        if level > lowest:
+            sys.exit(
+                f"{file} is built for Android API {level}, but the app installs from API {lowest} on"
+            )
+
+
 def data(target: Path) -> None:
     """What the packages keep in share/orchestrant: the model, the texts and the owner's profile."""
     rows = json.loads((REPO / "packaging" / "app.json").read_text(encoding="utf-8"))[
@@ -131,6 +149,14 @@ def main() -> None:
         if need.startswith("flet[desktop]==")
     ]
     flet = "flet==" + wanted[0].split("==")[1].split(";")[0].strip()
+    here = REPO / "packaging" / "android"
+    pyproject = (here / "pyproject.toml").read_text(encoding="utf-8")
+    libraries = [pair.split("=", 1) for pair in args.library]
+    modules = [pair.split("=", 1) for pair in args.module]
+    check_levels(
+        [Path(file) for _, file in [*modules, *libraries]],
+        tomllib.loads(pyproject)["tool"]["flet"]["android"]["min_sdk_version"],
+    )
     wheels = args.out / "wheels"
     wheels.mkdir(parents=True)
     code = tree(REPO / "orchestrant", "orchestrant", CODE)
@@ -139,8 +165,7 @@ def main() -> None:
     code["orchestrant/_hub/usable_cpus.py"] = (
         REPO / "third_party/ANTfrastructure/shared/python/usable_cpus.py"
     ).read_bytes()
-    libraries = [pair.split("=", 1) for pair in args.library]
-    for abi, module in (pair.split("=", 1) for pair in args.module):
+    for abi, module in modules:
         native = {
             f"orchestrant/_oxidant.cpython-315-{ABIS[abi]}-linux-android.so": Path(
                 module
@@ -161,13 +186,11 @@ def main() -> None:
             code | native,
         )
     wheel(wheels, "anthology_flet", version, "py3-none-any", [], anthology())
-    here = REPO / "packaging" / "android"
     source = args.out / "src"
     (source / "assets").mkdir(parents=True)
     shutil.copyfile(here / "main.py", source / "main.py")
     shutil.copyfile(REPO / "images" / "logo.png", source / "assets" / "icon.png")
     data(source / "data")
-    pyproject = (here / "pyproject.toml").read_text(encoding="utf-8")
     (args.out / "pyproject.toml").write_text(
         pyproject.replace("0.0.0", version), encoding="utf-8"
     )

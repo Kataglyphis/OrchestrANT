@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **An Android app.** The window's photo page, the assistant and the owner's page run on a phone, on Python 3.15 and OxidANT
-  alone. It builds by hand so far, and no release holds it yet ([how](docs/source/android.md)).
+  alone. It needs Android 14. It builds by hand so far, and no release holds it yet ([how](docs/source/android.md)).
 
 ### Changed
 
