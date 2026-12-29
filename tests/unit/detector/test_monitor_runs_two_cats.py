@@ -69,14 +69,13 @@ def run_monitor(
     if viewer is not None:
         monkeypatch.setattr(startup, "_init_viewer", lambda *_args: (viewer, None))
     found: list[list[dict[str, Any]]] = []
-    decode = detector_module.postprocess
+    last_step = detector_module.one_box_per_object
 
-    def recording(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
-        detections, classification = decode(*args, **kwargs)
-        found.append(detections)
-        return detections, classification
+    def recording(detections: list[Any]) -> list[Any]:
+        found.append(last_step(detections))
+        return found[-1]
 
-    monkeypatch.setattr(detector_module, "postprocess", recording)
+    monkeypatch.setattr(detector_module, "one_box_per_object", recording)
     argv = [
         "--engine",
         "python",

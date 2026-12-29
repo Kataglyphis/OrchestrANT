@@ -10,6 +10,7 @@ import numpy as np
 
 from orchestrant.yolo.core.postprocess import (
     DecodeConfig,
+    one_box_per_object,
     output_layout,
     postprocess,
 )
@@ -66,7 +67,7 @@ class Detector:
         debug_boxes: bool = False,
         debug_output: bool = False,
     ) -> Detected:
-        """Preprocess `frame`, run the model once and decode its outputs back onto the frame."""
+        """Preprocess `frame`, run the model once and decode its outputs back onto the frame, each object with one box."""
         started = time.perf_counter()
         blob, scale, pad_x, pad_y = preprocess(
             frame, input_size=self.input_size, stretch=self.stretch
@@ -88,6 +89,7 @@ class Detector:
         detections, classification = postprocess(
             outputs, config, debug_output=debug_output
         )
+        detections = one_box_per_object(detections)
         finished = time.perf_counter()
         return Detected(
             detections,
