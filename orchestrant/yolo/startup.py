@@ -34,6 +34,7 @@ from orchestrant.pipeline.ui.flet_viewer import FletViewer
 from orchestrant.yolo.core.detector import Detector
 from orchestrant.yolo.loop import LoopFlags, MonitorContext
 from orchestrant.yolo.memory import Memory
+from orchestrant.yolo.photo import looks_with
 from orchestrant.yolo.providers import create_session
 
 
@@ -123,7 +124,7 @@ def _init_viewer(
     width, height = _extract_camera_dimensions(camera_info)
     try:
         board = BoardLink()
-        memory = Memory(detector, args.conf, board)
+        memory = Memory(detector, args.conf, board, looks_with(detector))
         viewer = FletViewer(
             width,
             height,

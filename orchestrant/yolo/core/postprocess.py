@@ -17,6 +17,10 @@ from orchestrant.yolo.core.layout import (
 )
 
 
+# OxidANT's SAME_OBJECT_IOU: two real cats share up to 0.47 of their boxes, a second box on one cat at least 0.53.
+SAME_OBJECT_IOU = 0.5
+
+
 class Detection(TypedDict):
     """One box in frame pixels; the type checker holds every reader to these three fields."""
 
@@ -620,6 +624,31 @@ def _cut_to_frame(
             min(max(y2, 0), height),
         ]
     return detections
+
+
+def _overlap(one: list[int], other: list[int]) -> float:
+    """Intersection over union of two x1, y1, x2, y2 boxes; 0 where neither has an area."""
+    width = min(one[2], other[2]) - max(one[0], other[0])
+    height = min(one[3], other[3]) - max(one[1], other[1])
+    shared = max(width, 0) * max(height, 0)
+    areas = [max(b[2] - b[0], 0) * max(b[3] - b[1], 0) for b in (one, other)]
+    union = sum(areas) - shared
+    return shared / union if union > 0 else 0.0
+
+
+def one_box_per_object(detections: list[Detection]) -> list[Detection]:
+    """Drop each box that lies on a better one of its class, as OxidANT's detector does; the rest keeps its order."""
+    kept: list[int] = []
+    for row in sorted(range(len(detections)), key=lambda i: -detections[i]["score"]):
+        box = detections[row]
+        extra = any(
+            detections[better]["class_id"] == box["class_id"]
+            and _overlap(detections[better]["bbox"], box["bbox"]) > SAME_OBJECT_IOU
+            for better in kept
+        )
+        if not extra:
+            kept.append(row)
+    return [detections[row] for row in sorted(kept)]
 
 
 def postprocess(

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from orchestrant.yolo.core.postprocess import (
@@ -14,8 +16,13 @@ from orchestrant.yolo.core.postprocess import (
     _squeeze_to_2d,
     _unscale_and_collect,
     _xywh_to_xyxy,
+    one_box_per_object,
     postprocess,
 )
+
+
+if TYPE_CHECKING:
+    from orchestrant.yolo.core.postprocess import Detection
 
 
 class TestMathHelpers:
@@ -304,3 +311,49 @@ class TestPostprocessEntry:
         assert detections == []
         assert classification is not None
         assert classification["class_id"] == 1
+
+
+class TestOneBoxPerObject:
+    """OxidANT's rule for a second box on the same object, here in the Python engine."""
+
+    @staticmethod
+    def _found(*rows: tuple[list[int], float, int]) -> list[Detection]:
+        return [
+            {"bbox": box, "score": score, "class_id": of} for box, score, of in rows
+        ]
+
+    def test_a_box_on_a_better_one_of_its_class_goes(self) -> None:
+        """The two-cats picture: the third cat box is the upper half of the second cat."""
+        first, second = [0, 234, 472, 643], [0, 1, 311, 654]
+        found = self._found(
+            (first, 0.889, 15), (second, 0.564, 15), ([10, 1, 311, 385], 0.285, 15)
+        )
+        assert [d["bbox"] for d in one_box_per_object(found)] == [first, second]
+
+    def test_another_class_keeps_its_box_there(self) -> None:
+        """A cat on a sofa fills the sofa's box."""
+        found = self._found(([0, 0, 10, 10], 0.9, 15), ([0, 0, 10, 10], 0.8, 57))
+        assert one_box_per_object(found) == found
+
+    def test_the_better_box_stays_and_the_order_too(self) -> None:
+        """The surer box wins from any row, and exactly half is not more than half."""
+        found = self._found(
+            ([0, 0, 10, 10], 0.4, 1),
+            ([20, 0, 30, 10], 0.5, 1),
+            ([0, 0, 10, 9], 0.9, 1),
+            ([20, 0, 30, 5], 0.8, 1),
+        )
+        assert one_box_per_object(found) == found[1:]
+
+    def test_a_dropped_box_drops_no_other(self) -> None:
+        """The third overlaps only the second, which is gone itself."""
+        found = self._found(
+            ([0, 0, 10, 10], 0.9, 1), ([0, 3, 10, 13], 0.8, 1), ([0, 6, 10, 16], 0.7, 1)
+        )
+        assert one_box_per_object(found) == [found[0], found[2]]
+
+    def test_boxes_without_an_area_stay(self) -> None:
+        """Two points share nothing, and nothing is divided by zero."""
+        found = self._found(([5, 5, 5, 5], 0.9, 1), ([5, 5, 5, 5], 0.8, 1))
+        assert one_box_per_object(found) == found
+        assert one_box_per_object([]) == []

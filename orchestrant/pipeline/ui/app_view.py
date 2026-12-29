@@ -113,8 +113,13 @@ class AppView:
         *,
         language: str | None = None,
         parts: Parts | None = None,
+        live: bool = True,
     ) -> None:
-        """Lay the pages out around `image`, the live picture; without `parts` only those that need nothing else."""
+        """Lay the pages out around `image`, the live picture; without `parts` only those that need nothing else.
+
+        Without `live`, as on a phone, the camera page looks at photos and no page tells of a running camera.
+        """
+        self.live = live
         self.language = language or system_language()
         self.found = anthology.StatusLine(icon=flet.Icons.HOURGLASS_EMPTY)
         self.details = flet.Column(spacing=4)
@@ -141,7 +146,7 @@ class AppView:
         self.assistant = AssistantPage(self, parts) if parts else None
         self.devices = DevicesPage(self, parts) if parts else None
         self.about = AboutPage(self)
-        self.camera_mode = LIVE
+        self.camera_mode = LIVE if live else PHOTO
         self._shown: Page | None = None
         self._last: Snapshot | None = None
         self._lock = threading.Lock()
@@ -166,18 +171,16 @@ class AppView:
         about = _Place("About me", icons.PERSON_OUTLINE, icons.PERSON, self._about_page)
         if self.assistant is None:
             return camera, profiling, about
-        return (
-            camera,
-            _Place(
-                "Assistant",
-                icons.SMART_TOY_OUTLINED,
-                icons.SMART_TOY,
-                self._assistant_page,
-            ),
-            _Place("Devices", icons.USB_OUTLINED, icons.USB, self._devices_page),
-            profiling,
-            about,
+        assistant = _Place(
+            "Assistant",
+            icons.SMART_TOY_OUTLINED,
+            icons.SMART_TOY,
+            self._assistant_page,
         )
+        if not self.live:
+            return camera, assistant, about
+        devices = _Place("Devices", icons.USB_OUTLINED, icons.USB, self._devices_page)
+        return camera, assistant, devices, profiling, about
 
     def attach(
         self, loop: asyncio.AbstractEventLoop, update: Callable[[], None]
@@ -233,8 +236,8 @@ class AppView:
         threading.Thread(target=run, name="page-work", daemon=True).start()
 
     def show(self, page: str) -> None:
-        """Open a page by its English name; the camera shows its live picture."""
-        self.camera_mode = LIVE
+        """Open a page by its English name; the camera shows its live picture where there is one."""
+        self.camera_mode = LIVE if self.live else PHOTO
         names = [place.name for place in self.places]
         self.shell.selected_index = names.index(page)
         self.open()
@@ -305,8 +308,11 @@ class AppView:
         self.camera_mode = mode
 
     def _camera_page(self) -> list[flet.Control]:
+        title = anthology.ModeHeader(title=self.word("Camera"))
         if self.photo is None:
-            return [anthology.ModeHeader(title=self.word("Camera")), *self._live()]
+            return [title, *self._live()]
+        if not self.live:
+            return [title, *self._opened(self.photo)]
         header = self._header(
             "Camera",
             (

@@ -19,6 +19,7 @@ from orchestrant import oxidant
 from orchestrant.pipeline.board import BoardState
 from orchestrant.yolo import memory as memory_module
 from orchestrant.yolo.memory import Memory
+from orchestrant.yolo.photo import looks_with
 
 
 if TYPE_CHECKING:
@@ -82,7 +83,7 @@ def build(
             frames.append((frame, conf_threshold))
             return SimpleNamespace(detections=list(detections))
 
-        detector = SimpleNamespace(
+        detector: Any = SimpleNamespace(
             session=SimpleNamespace(get_providers=lambda: ["CUDAExecutionProvider"]),
             detect=detect,
         )
@@ -92,7 +93,8 @@ def build(
         monkeypatch.setattr(oxidant, "available", lambda: bridge)
         monkeypatch.setattr(oxidant, "load", lambda: native)
         board = _Board()
-        return Memory(cast("Any", detector), 0.4, cast("Any", board)), board, frames
+        memory = Memory(detector, 0.4, cast("Any", board), looks_with(detector))
+        return memory, board, frames
 
     return built
 

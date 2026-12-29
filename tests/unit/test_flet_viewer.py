@@ -22,7 +22,7 @@ pytest.importorskip("flet", reason="the frontend extra")
 import cv2
 
 from orchestrant.pipeline.types import PerformanceMetrics, SystemStats
-from orchestrant.pipeline.ui import flet_viewer as fv
+from orchestrant.pipeline.ui import flet_viewer as fv, theme as kataglyphis
 
 
 if TYPE_CHECKING:
@@ -97,7 +97,7 @@ def test_the_page_is_dark_in_the_themes_own_colours(
     loop: asyncio.AbstractEventLoop,
 ) -> None:
     """The colours are read from the package's own data file, so a wheel must ship it."""
-    theme = fv._theme("dark")
+    theme = kataglyphis.theme("dark")
     assert theme.scaffold_bgcolor == theme.color_scheme.surface
     assert theme.text_theme.body_medium.color == theme.color_scheme.on_surface
     drawn = session(loop)

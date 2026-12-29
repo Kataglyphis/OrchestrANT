@@ -36,8 +36,9 @@ from orchestrant.pipeline.ui.viewmodel import NAME
 from orchestrant.yolo.describe import (
     NoDescriber,
 )
+from orchestrant.yolo.names import told_boxes
 from orchestrant.yolo.resource_log import log_resources
-from orchestrant.yolo.ui.draw import draw_detections, told_boxes
+from orchestrant.yolo.ui.draw import draw_detections
 
 
 if TYPE_CHECKING:

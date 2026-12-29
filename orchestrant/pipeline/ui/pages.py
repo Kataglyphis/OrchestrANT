@@ -70,6 +70,8 @@ class Host(Protocol):
     """The window around a page."""
 
     language: str
+    # Whether a live camera page is there to open.
+    live: bool
 
     def word(self, english: str, **values: object) -> str:
         """The sentence in the window's language."""
@@ -136,7 +138,7 @@ class PhotoPage(Page):
         self.stage = anthology.DetectionStage(
             on_pick=self._pick,
             on_example=lambda _event: self.detect(example_picture()),
-            on_camera=lambda _event: self.host.show("Camera"),
+            on_camera=self._camera if self.host.live else None,
         )
         self.refresh()
         return [self.notice, self.stage]
@@ -167,6 +169,9 @@ class PhotoPage(Page):
         took = photo.milliseconds
         time = f"{took:.0f} ms" if took < 1000 else figure(f"{took / 1000:.1f} s")
         return word("{count} found in {time}", count=len(photo.boxes), time=time)
+
+    def _camera(self, _event: Any) -> None:  # noqa: ANN401 -- a flet.Event
+        self.host.show("Camera")
 
     async def _pick(self, _event: Any) -> None:  # noqa: ANN401 -- a flet.Event
         chosen = await flet.FilePicker().pick_files(
