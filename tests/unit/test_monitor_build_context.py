@@ -227,7 +227,8 @@ def test_the_self_test_fails_a_package_that_lacks_a_part(
     wired: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
-    packaged: bool,  # noqa: FBT001
+    *,
+    packaged: bool,
     reason: str | None,
     window_fault: str | None,
     genai_fault: str | None,

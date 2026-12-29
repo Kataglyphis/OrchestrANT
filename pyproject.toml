@@ -298,8 +298,8 @@ exclude = [
 min_confidence = 100  # vulture's pyproject keys use underscores, not dashes
 
 [tool.codespell]
-# `*.c` (Cython output) and `benchmark_results` (recorded model output) are bare: skip matches file names only.
-skip = "./.venv/*,./logs/*,./docs/test_results/*,./docs/test_results/**,./resources/models/*.onnx,./resources/models/**/*.onnx,benchmark_results,*.c"
+# `*.c` (Cython output), `benchmark_results` (recorded model output) and `words.py` (German and French) are bare: skip matches file names only.
+skip = "./.venv/*,./logs/*,./docs/test_results/*,./docs/test_results/**,./resources/models/*.onnx,./resources/models/**/*.onnx,benchmark_results,words.py,*.c"
 # Real words here: tvm.nd, DocumANTation, a prompt's `froms`, "unparseable"; German lines are excused inline.
 ignore-words-list = "nd,documantation,froms,unparseable"
 # Excused here, not inline: openai_api.py's bytes are part of tool_sha256.

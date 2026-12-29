@@ -161,7 +161,8 @@ def content(app: app_view.AppView) -> Any:  # noqa: ANN401 -- its controls are o
 def test_the_rail_has_omniaccelerants_pages_in_its_order() -> None:
     """A window without anything behind the pages offers only what works there."""
     names = [page.label for page in window("de").shell.destinations]
-    assert names == ["Kamera", "Assistent", "Geräte", "Profiling", "Über mich"]
+    german = "Kamera Assistent Geräte Profiling Über mich"  # codespell:ignore
+    assert " ".join(names) == german
     alone = app_view.AppView(flet.Text("live"), language="en")
     assert [page.label for page in alone.shell.destinations] == [
         "Camera",
@@ -306,7 +307,8 @@ def test_a_missing_bridge_is_told() -> None:
     cast("_Board", page.board).available = False
     page.refresh()
     assert page.panel.unavailable == (
-        "Cette installation n'a pas de liaison avec la carte : il lui manque le pont d'OxidANT."
+        "Cette installation n'a pas de liaison avec la carte : "
+        "il lui manque le pont d'OxidANT."  # codespell:ignore
     )
 
 
@@ -317,7 +319,7 @@ def test_the_assistant_starts_with_the_models_and_then_the_examples() -> None:
     app.show("Assistant")
     page = app.assistant
     assert page is not None
-    assert page.panel.closed == "Erst ein Modell herunterladen"
+    assert page.panel.closed == "Erst ein Modell herunterladen"  # codespell:ignore
     said = lines(content(app))
     assert f"{SMALL}: 70 MB" in said
     assert f"{TOOLS}: Größe noch unbekannt" in said

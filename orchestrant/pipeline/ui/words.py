@@ -25,7 +25,7 @@ OWN = {
     "found": ("gefunden", "trouvés"),
     "Profiling": ("Profiling", "Profilage"),
     "Where the time and the machine's load go, since this window opened.": (
-        "Wohin die Zeit geht und was der Rechner leistet, seit dieses Fenster offen ist.",  # codespell:ignore ist,offen
+        "Wohin die Zeit geht und was der Rechner leistet, seit dieses Fenster offen ist.",
         "Où passent le temps et la charge de la machine depuis l'ouverture de cette fenêtre.",
     ),
     "Time per picture": ("Zeit je Bild", "Temps par image"),
