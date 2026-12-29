@@ -52,10 +52,9 @@ class Shell(flet.LayoutControl):
 
 @flet.control("AnthologyPageColumn")
 class PageColumn(flet.LayoutControl):
-    """One readable column that scrolls between the bar and the footer."""
+    """One readable column, 900 wide unless `max_width` says otherwise, that scrolls between bar and footer."""
 
     controls: list[flet.Control] = field(default_factory=list)
-    max_width: float = 900
 
 
 @flet.control("AnthologyModeHeader")

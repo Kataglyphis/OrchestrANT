@@ -40,7 +40,7 @@ GERMAN = {
     "Nothing found": "Nichts erkannt",
     "found": "erkannt",
     "Where the time and the machine's load go, since this window opened.": (
-        "Wohin die Zeit geht und was der Rechner leistet, seit dieses Fenster offen ist."
+        "Wohin die Zeit geht und was der Rechner leistet, seit dieses Fenster offen ist."  # codespell:ignore ist,offen
     ),
     "Frame rate": "Bildrate",
     "Time per picture": "Zeit je Bild",
