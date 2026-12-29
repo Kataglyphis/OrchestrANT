@@ -3,7 +3,7 @@ AGENTS.md | avg-sentence | 12.0
 AGENTS.md | long-share | 1.2
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 0.0
-README.md | avg-sentence | 14.4
+README.md | avg-sentence | 14.1
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
 README.md | bold-per-k | 5.0
@@ -67,10 +67,10 @@ docs/source/monitoring.md | avg-sentence | 13.0
 docs/source/monitoring.md | long-share | 2.8
 docs/source/monitoring.md | ids-per-k | 0.0
 docs/source/monitoring.md | bold-per-k | 6.0
-docs/source/overview.md | avg-sentence | 18.1
-docs/source/overview.md | long-share | 8.1
+docs/source/overview.md | avg-sentence | 17.5
+docs/source/overview.md | long-share | 7.7
 docs/source/overview.md | ids-per-k | 0.0
-docs/source/overview.md | bold-per-k | 10.5
+docs/source/overview.md | bold-per-k | 10.2
 resources/models/README.md | avg-sentence | 17.3
 resources/models/README.md | long-share | 10.0
 resources/models/README.md | ids-per-k | 2.0

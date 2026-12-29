@@ -12,7 +12,11 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-from orchestrant.engines import package_backend_fault, package_fault
+from orchestrant.engines import (
+    package_backend_fault,
+    package_fault,
+    package_window,
+)
 from orchestrant.genai.engine import GenaiError
 from orchestrant.paths import default_log_dir, missing_model_message, model_search_paths
 from orchestrant.yolo import plugin_ep
@@ -116,7 +120,8 @@ def run_self_test(args: argparse.Namespace) -> int:
         )
         return 1
     engine = engine_report(detector)
-    fault = package_backend_fault(engine.get("fallback_reason"))
+    window, window_fault = package_window()
+    fault = window_fault or package_backend_fault(engine.get("fallback_reason"))
     frame = self_test_frame(args)
     if fault or frame is None:
         failure = {"ok": False, "error": fault or f"Cannot read {args.self_test_image}"}
@@ -130,6 +135,7 @@ def run_self_test(args: argparse.Namespace) -> int:
         "python": platform.python_version(),
         "onnxruntime": ort.__version__,
         "opencv": cv2.__version__,
+        "window": window,
         **engine,
         # Why --engine auto ran Python here: the package gates see a build without the bridge by name.
         **({"engine_fallback": engine_fallback} if engine_fallback else {}),

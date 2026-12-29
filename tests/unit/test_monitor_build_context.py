@@ -207,16 +207,22 @@ def test_the_self_test_fails_when_the_rust_engine_does_not_load(
 
 
 @pytest.mark.parametrize(
-    ("packaged", "reason", "code"),
-    [(True, "no libonnxruntime", 1), (True, None, 0), (False, "no libonnxruntime", 0)],
-    ids=["package_on_tract", "package_on_ort", "checkout_on_tract"],
+    ("packaged", "reason", "window_fault", "code"),
+    [
+        (True, "no libonnxruntime", None, 1),
+        (True, None, None, 0),
+        (False, "no libonnxruntime", None, 0),
+        (True, None, "no Flet client", 1),
+    ],
+    ids=["package_on_tract", "package_on_ort", "checkout_on_tract", "half_of_flet"],
 )
-def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
+def test_the_self_test_fails_a_package_on_tract_or_with_half_of_flet(
     wired: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
     packaged: bool,  # noqa: FBT001
     reason: str | None,
+    window_fault: str | None,
     code: int,
 ) -> None:
     """Tract calls itself cpu as ONNX Runtime does, so only the reason of the fallback shows a broken package."""
@@ -234,6 +240,7 @@ def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
     )
     wired.setattr(self_test, "detector_for", lambda _args, _model: rust)
     wired.setattr(self_test, "package_fault", lambda: None)
+    wired.setattr(self_test, "package_window", lambda: ("flet", window_fault))
     wired.setattr(self_test.plugin_ep, "probe", lambda _ort: None)
     wired.setattr(engines, "packaged_data_dir", lambda: tmp_path if packaged else None)
     args = argparse.Namespace(
@@ -251,9 +258,10 @@ def test_the_self_test_fails_a_package_whose_rust_engine_runs_on_tract(
     report = json.loads(capsys.readouterr().out)
     assert report["ok"] is (code == 0)
     if code:
-        assert str(reason) in report["error"]
+        assert str(window_fault or reason) in report["error"]
     else:
         assert report["fallback_reason"] == reason
+        assert report["window"] == "flet"
 
 
 @pytest.mark.parametrize("fallback", [None, "no module"])

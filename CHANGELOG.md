@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (2026-12-28, the installed app opens its Flet window)
+
+- The packages for Linux and Windows x64 carry Flet 1.2.0 and its desktop client, so an installed `yolo-monitor` opens
+  the Flet viewer and downloads nothing. Windows arm64 keeps OpenCV's window: Flet's client does not exist there yet.
+- `yolo-monitor --self-test` reports the window as `window` and fails a package that carries only one half of Flet.
+- The `.deb` asks for `libegl1` and `libgles2`, which Flet's client opens by name. The tarball and the AppImage need both
+  from the system, as a desktop has them.
+- The notice names Flet's client, the Flutter engine and each GTK library that comes with it.
+- The README shows the installed app.
+
 ### 2026-12-28 — capability-driven quality reports
 
 - The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared

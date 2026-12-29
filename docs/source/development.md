@@ -166,9 +166,11 @@ coroutine function, which a compiled `async def` may not pass. The viewer theref
 `page.run_thread` pump that hands Flet's own coroutines to `page.loop`
 (`asyncio.run_coroutine_threadsafe`).
 
-The packages have no Flet. They ship the `app` extra, so `yolo-monitor --ui auto` falls back to OpenCV's
-window there until the hub bundles a Flet desktop client offline. `flet_desktop` would otherwise fetch
-one from GitHub on first start.
+The packages for Linux and Windows x64 open the Flet window. `flet_client` in `packaging/app.json` has the
+hub copy the image's desktop client into them, and the `app` extra brings Flet itself. Both name the same
+platforms, and `tests/unit/test_package_window.py` holds them together. Windows arm64 has no client, so its
+package opens OpenCV's window. `yolo-monitor --self-test` names the window as `window` and fails a package
+that carries only the client or only Flet.
 
 Both Flet viewers wear the family's kataglyphis-theme. Their colours are one data file,
 `orchestrant/pipeline/ui/kataglyphis-theme.json`, because the benchmark viewer runs without the package's

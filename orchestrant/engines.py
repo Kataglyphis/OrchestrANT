@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import sysconfig
 from pathlib import Path
@@ -28,6 +29,16 @@ NO_BRIDGE_IN_PACKAGE = (
 NO_NOTICES_IN_PACKAGE = (
     "this package has orchestrant._oxidant without all files of orchestrant/_oxidant_licenses, "
     "the notices of the Rust crates in it"
+)
+
+FLET_WITHOUT_CLIENT = (
+    "this package has flet and no desktop client in FLET_VIEW_PATH, "
+    "so its first window would download one"
+)
+
+CLIENT_WITHOUT_FLET = (
+    "this package has Flet's desktop client and no flet, "
+    "so yolo-monitor would open OpenCV's window instead"
 )
 
 
@@ -74,6 +85,21 @@ def package_backend_fault(fallback_reason: str | None) -> str | None:
     if fallback_reason is None or packaged_data_dir() is None:
         return None
     return f"this package's Rust engine cannot use ONNX Runtime and fell back to tract: {fallback_reason}"
+
+
+def package_window() -> tuple[str, str | None]:
+    """The window `--ui auto` opens here, and what is wrong with a package that carries one half of Flet."""
+    flet = importlib.util.find_spec("flet")
+    # A test run brings a flet of its own beside the package's interpreter.
+    carried = flet is not None and Path(flet.origin or "").is_relative_to(sys.prefix)
+    view = os.environ.get("FLET_VIEW_PATH")
+    client = view is not None and any(
+        (Path(view) / name).is_file() for name in ("flet", "flet.exe")
+    )
+    window = "flet" if flet else "opencv"
+    if carried == client or packaged_data_dir() is None:
+        return window, None
+    return window, FLET_WITHOUT_CLIENT if carried else CLIENT_WITHOUT_FLET
 
 
 def add_text_engine_option(parser: argparse.ArgumentParser) -> None:

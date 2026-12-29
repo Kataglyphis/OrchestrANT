@@ -409,7 +409,8 @@ class FletViewer:
                 if not opened:
                     logger.error(
                         "The Flet window never opened: its client exited first (its "
-                        "error is above; on Linux it needs libsecret-1-0). "
+                        "error is above; on Linux it needs libsecret-1-0, "
+                        "libegl1 and libgles2). "
                         "--ui opencv uses OpenCV's window instead."
                     )
         finally:

@@ -156,7 +156,7 @@ files = ["runtime/Scripts/*.exe"]
 [[component]]
 id = "glibc"
 platforms = ["linux"]
-files = ["runtime/bin/ld-linux-*", "runtime/libexec/gstreamer/ld-linux-*", "runtime/lib/glibc/*"]
+files = ["runtime/bin/ld-linux-*", "runtime/libexec/gstreamer/ld-linux-*", "runtime/lib/glibc/*", "flet-client/linux/ld-linux-*"]
 notice = "The family image's Ubuntu glibc."
 
 [[component]]
@@ -338,7 +338,315 @@ files = ["runtime/lib/libGLdispatch*", "runtime/lib/libGLESv2*", "runtime/lib/li
 [[component]]
 id = "msvc-runtime"
 platforms = ["windows", "windows-python"]
-files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll", "runtime/Lib/site-packages/*.libs/msvcp140-*.dll"]
+files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packages/cv2/bin/*140*.dll", "runtime/Lib/site-packages/*.libs/msvcp140-*.dll", "flet-client/windows/*140*.dll"]
+
+# What the Flet window brings on Linux: its client, GTK 3 and the Ubuntu libraries below it. The build ships their texts (third_party/ANTfrastructure/docs/python-app-bundles.md in the hub).
+[[component]]
+name = "Flet's desktop client, with the Flutter engine and its plugins"
+version = "1.1.4"
+license = "Apache-2.0 AND BSD-3-Clause AND MIT"
+source = "https://github.com/flet-dev/flet/tree/v1.1.4/client"
+files = ["flet-client/linux/flet.bin", "flet-client/linux/lib/*.so", "flet-client/windows/*.exe", "flet-client/windows/*.dll", "flet-client/windows/data/app.so"]
+text = ["licenses/flet-LICENSE", "flet-client/*/data/flutter_assets/NOTICES.Z"]
+notice = "NOTICES.Z is gzip: every package in the client, with its text."
+
+[[component]]
+name = "AT-SPI and ATK, from Ubuntu"
+version = "2.60.4-0ubuntu0.1"
+license = "LGPL-2.1-or-later AND LGPL-2.0-or-later"
+source = "https://launchpad.net/ubuntu/+source/at-spi2-core/2.60.4-0ubuntu0.1"
+files = ["runtime/lib/libatk-1.0.so.0", "runtime/lib/libatk-bridge-2.0.so.0", "runtime/lib/libatspi.so.0"]
+text = ["licenses/gtk-runtime/copyright/libatk1.0-0t64", "licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64", "licenses/gtk-runtime/copyright/libatspi2.0-0t64"]
+
+[[component]]
+name = "Brotli, from Ubuntu"
+version = "1.2.0-3ubuntu0.1"
+license = "MIT"
+source = "https://launchpad.net/ubuntu/+source/brotli/1.2.0-3ubuntu0.1"
+files = ["runtime/lib/libbrotlicommon.so.1", "runtime/lib/libbrotlidec.so.1"]
+text = ["licenses/gtk-runtime/copyright/libbrotli1"]
+
+[[component]]
+name = "Cairo, from Ubuntu"
+version = "1.18.4-3"
+license = "LGPL-2.1-only OR MPL-1.1"
+source = "https://launchpad.net/ubuntu/+source/cairo/1.18.4-3"
+files = ["runtime/lib/libcairo-gobject.so.2", "runtime/lib/libcairo.so.2"]
+text = ["licenses/gtk-runtime/copyright/libcairo-gobject2", "licenses/gtk-runtime/copyright/libcairo2"]
+
+[[component]]
+name = "D-Bus, from Ubuntu"
+version = "1.16.2-2ubuntu4.1"
+license = "AFL-2.1 OR GPL-2.0-or-later"
+source = "https://launchpad.net/ubuntu/+source/dbus/1.16.2-2ubuntu4.1"
+files = ["runtime/lib/libdbus-1.so.3"]
+text = ["licenses/gtk-runtime/copyright/libdbus-1-3"]
+
+[[component]]
+id = "expat"
+platforms = ["linux"]
+files = ["runtime/lib/libexpat.so.1"]
+
+[[component]]
+name = "Fontconfig, from Ubuntu"
+version = "2.17.1-3ubuntu1"
+license = "HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/fontconfig/2.17.1-3ubuntu1"
+files = ["runtime/lib/libfontconfig.so.1"]
+text = ["licenses/gtk-runtime/copyright/libfontconfig1"]
+
+[[component]]
+name = "FreeType, from Ubuntu"
+version = "2.14.2+dfsg-1ubuntu0.2"
+license = "FTL OR GPL-2.0-or-later"
+source = "https://launchpad.net/ubuntu/+source/freetype/2.14.2+dfsg-1ubuntu0.2"
+files = ["runtime/lib/libfreetype.so.6"]
+text = ["licenses/gtk-runtime/copyright/libfreetype6"]
+
+[[component]]
+name = "FriBidi, from Ubuntu"
+version = "1.0.16-5"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/fribidi/1.0.16-5"
+files = ["runtime/lib/libfribidi.so.0"]
+text = ["licenses/gtk-runtime/copyright/libfribidi0"]
+
+[[component]]
+name = "GdkPixbuf, from Ubuntu"
+version = "2.44.5+dfsg-4ubuntu1"
+license = "LGPL-2.1-or-later AND LGPL-2.0-or-later AND CC0-1.0"
+source = "https://launchpad.net/ubuntu/+source/gdk-pixbuf/2.44.5+dfsg-4ubuntu1"
+files = ["runtime/lib/libgdk_pixbuf-2.0.so.0"]
+text = ["licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0"]
+
+[[component]]
+name = "Glycin, from Ubuntu"
+version = "2.1.5+ds-0ubuntu0.2"
+license = "LGPL-2.1-or-later OR MPL-2.0"
+source = "https://launchpad.net/ubuntu/+source/glycin/2.1.5+ds-0ubuntu0.2"
+files = ["runtime/lib/libglycin-2.so.0"]
+text = ["licenses/gtk-runtime/copyright/libglycin-2-0"]
+
+[[component]]
+name = "Graphite2, from Ubuntu"
+version = "1.3.14-11ubuntu1.1"
+license = "LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later"
+source = "https://launchpad.net/ubuntu/+source/graphite2/1.3.14-11ubuntu1.1"
+files = ["runtime/lib/libgraphite2.so.3"]
+text = ["licenses/gtk-runtime/copyright/libgraphite2-3"]
+
+[[component]]
+name = "GTK 3, from Ubuntu"
+version = "3.24.52-0ubuntu1"
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT"
+source = "https://launchpad.net/ubuntu/+source/gtk+3.0/3.24.52-0ubuntu1"
+files = ["runtime/lib/libgdk-3.so.0", "runtime/lib/libgtk-3.so.0"]
+text = ["licenses/gtk-runtime/copyright/libgtk-3-0t64"]
+
+[[component]]
+name = "HarfBuzz, from Ubuntu"
+version = "12.3.2-2"
+license = "MIT-Modern-Variant"
+source = "https://launchpad.net/ubuntu/+source/harfbuzz/12.3.2-2"
+files = ["runtime/lib/libharfbuzz.so.0"]
+text = ["licenses/gtk-runtime/copyright/libharfbuzz0b"]
+
+[[component]]
+name = "Little CMS, from Ubuntu"
+version = "2.17-1ubuntu0.2"
+license = "MIT"
+source = "https://launchpad.net/ubuntu/+source/lcms2/2.17-1ubuntu0.2"
+files = ["runtime/lib/liblcms2.so.2"]
+text = ["licenses/gtk-runtime/copyright/liblcms2-2"]
+
+[[component]]
+name = "libdatrie, from Ubuntu"
+version = "0.2.14-1"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/libdatrie/0.2.14-1"
+files = ["runtime/lib/libdatrie.so.1"]
+text = ["licenses/gtk-runtime/copyright/libdatrie1"]
+
+[[component]]
+name = "libepoxy, from Ubuntu"
+version = "1.5.10-2build1"
+license = "MIT"
+source = "https://launchpad.net/ubuntu/+source/libepoxy/1.5.10-2build1"
+files = ["runtime/lib/libepoxy.so.0"]
+text = ["licenses/gtk-runtime/copyright/libepoxy0"]
+
+[[component]]
+name = "Libgcrypt, from Ubuntu"
+version = "1.12.0-2ubuntu1.1"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/libgcrypt20/1.12.0-2ubuntu1.1"
+files = ["runtime/lib/libgcrypt.so.20"]
+text = ["licenses/gtk-runtime/copyright/libgcrypt20"]
+
+[[component]]
+name = "libgpg-error, from Ubuntu"
+version = "1.58-2"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/libgpg-error/1.58-2"
+files = ["runtime/lib/libgpg-error.so.0"]
+text = ["licenses/gtk-runtime/copyright/libgpg-error0"]
+
+[[component]]
+name = "libpng, from Ubuntu"
+version = "1.6.57-1ubuntu0.1"
+license = "libpng-2.0"
+source = "https://launchpad.net/ubuntu/+source/libpng1.6/1.6.57-1ubuntu0.1"
+files = ["runtime/lib/libpng16.so.16"]
+text = ["licenses/gtk-runtime/copyright/libpng16-16t64"]
+
+[[component]]
+name = "libseccomp, from Ubuntu"
+version = "2.6.0-2ubuntu5"
+license = "LGPL-2.1-only"
+source = "https://launchpad.net/ubuntu/+source/libseccomp/2.6.0-2ubuntu5"
+files = ["runtime/lib/libseccomp.so.2"]
+text = ["licenses/gtk-runtime/copyright/libseccomp2"]
+
+[[component]]
+name = "libsecret, from Ubuntu"
+version = "0.21.7-2build1"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/libsecret/0.21.7-2build1"
+files = ["runtime/lib/libsecret-1.so.0"]
+text = ["licenses/gtk-runtime/copyright/libsecret-1-0"]
+
+[[component]]
+name = "libselinux, from Ubuntu"
+version = "3.9-4build1"
+license = "LicenseRef-Public-Domain"
+source = "https://launchpad.net/ubuntu/+source/libselinux/3.9-4build1"
+files = ["runtime/lib/libselinux.so.1"]
+text = ["licenses/gtk-runtime/copyright/libselinux1"]
+
+[[component]]
+name = "libthai, from Ubuntu"
+version = "0.1.30-1"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/libthai/0.1.30-1"
+files = ["runtime/lib/libthai.so.0"]
+text = ["licenses/gtk-runtime/copyright/libthai0"]
+
+[[component]]
+name = "libXcomposite, from Ubuntu"
+version = "1:0.4.6-1build1"
+license = "MIT AND HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxcomposite/1:0.4.6-1build1"
+files = ["runtime/lib/libXcomposite.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxcomposite1"]
+
+[[component]]
+name = "libXcursor, from Ubuntu"
+version = "1:1.2.3-1build1"
+license = "HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxcursor/1:1.2.3-1build1"
+files = ["runtime/lib/libXcursor.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxcursor1"]
+
+[[component]]
+name = "libXdamage, from Ubuntu"
+version = "1:1.1.7-1"
+license = "HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxdamage/1:1.1.7-1"
+files = ["runtime/lib/libXdamage.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxdamage1"]
+
+[[component]]
+name = "libXfixes, from Ubuntu"
+version = "1:6.0.0-2build2"
+license = "MIT AND HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxfixes/1:6.0.0-2build2"
+files = ["runtime/lib/libXfixes.so.3"]
+text = ["licenses/gtk-runtime/copyright/libxfixes3"]
+
+[[component]]
+name = "libXi, from Ubuntu"
+version = "2:1.8.2-2ubuntu0.26.04.2"
+license = "MIT AND MIT-open-group AND HPND"
+source = "https://launchpad.net/ubuntu/+source/libxi/2:1.8.2-2ubuntu0.26.04.2"
+files = ["runtime/lib/libXi.so.6"]
+text = ["licenses/gtk-runtime/copyright/libxi6"]
+
+[[component]]
+name = "libXinerama, from Ubuntu"
+version = "2:1.1.4-3build2"
+license = "MIT AND MIT-open-group"
+source = "https://launchpad.net/ubuntu/+source/libxinerama/2:1.1.4-3build2"
+files = ["runtime/lib/libXinerama.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxinerama1"]
+
+[[component]]
+name = "libxkbcommon, from Ubuntu"
+version = "1.13.1-1"
+license = "MIT AND HPND AND HPND-sell-variant AND X11"
+source = "https://launchpad.net/ubuntu/+source/libxkbcommon/1.13.1-1"
+files = ["runtime/lib/libxkbcommon.so.0"]
+text = ["licenses/gtk-runtime/copyright/libxkbcommon0"]
+
+[[component]]
+name = "libXrandr, from Ubuntu"
+version = "2:1.5.4-1build1"
+license = "HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxrandr/2:1.5.4-1build1"
+files = ["runtime/lib/libXrandr.so.2"]
+text = ["licenses/gtk-runtime/copyright/libxrandr2"]
+
+[[component]]
+name = "libXrender, from Ubuntu"
+version = "1:0.9.12-1ubuntu0.26.04.1"
+license = "HPND-sell-variant"
+source = "https://launchpad.net/ubuntu/+source/libxrender/1:0.9.12-1ubuntu0.26.04.1"
+files = ["runtime/lib/libXrender.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxrender1"]
+
+[[component]]
+name = "libXRes, from Ubuntu"
+version = "2:1.2.1-1build2"
+license = "X11"
+source = "https://launchpad.net/ubuntu/+source/libxres/2:1.2.1-1build2"
+files = ["runtime/lib/libXRes.so.1"]
+text = ["licenses/gtk-runtime/copyright/libxres1"]
+
+[[component]]
+name = "Pango, from Ubuntu"
+version = "1.57.0-1ubuntu0.1"
+license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND ICU AND TCL"
+source = "https://launchpad.net/ubuntu/+source/pango1.0/1.57.0-1ubuntu0.1"
+files = ["runtime/lib/libpango-1.0.so.0", "runtime/lib/libpangocairo-1.0.so.0", "runtime/lib/libpangoft2-1.0.so.0"]
+text = ["licenses/gtk-runtime/copyright/libpango-1.0-0", "licenses/gtk-runtime/copyright/libpangocairo-1.0-0", "licenses/gtk-runtime/copyright/libpangoft2-1.0-0"]
+
+[[component]]
+name = "Pixman, from Ubuntu"
+version = "0.46.4-1"
+license = "MIT"
+source = "https://launchpad.net/ubuntu/+source/pixman/0.46.4-1"
+files = ["runtime/lib/libpixman-1.so.0"]
+text = ["licenses/gtk-runtime/copyright/libpixman-1-0"]
+
+[[component]]
+name = "libsystemd, from Ubuntu"
+version = "259.9-0ubuntu0.1"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/systemd/259.9-0ubuntu0.1"
+files = ["runtime/lib/libsystemd.so.0"]
+text = ["licenses/gtk-runtime/copyright/libsystemd0"]
+
+[[component]]
+name = "libblkid and libmount, from Ubuntu"
+version = "2.41.3-3ubuntu2.4"
+license = "LGPL-2.1-or-later"
+source = "https://launchpad.net/ubuntu/+source/util-linux/2.41.3-3ubuntu2.4"
+files = ["runtime/lib/libblkid.so.1", "runtime/lib/libmount.so.1"]
+text = ["licenses/gtk-runtime/copyright/libblkid1", "licenses/gtk-runtime/copyright/libmount1"]
+
+[[component]]
+id = "wayland"
+platforms = ["linux"]
+files = ["runtime/lib/libwayland-client.so.0", "runtime/lib/libwayland-cursor.so.0", "runtime/lib/libwayland-egl.so.1"]
 
 # Libraries inside a wheel's own *.libs folder. A GNU library is named with the hash of its build, so a new wheel needs its source looked up again.
 [[component]]
@@ -420,6 +728,14 @@ name = "Cython"
 files = ["licenses/cython-LICENSE.txt", "licenses/cython-COPYING.txt"]
 
 [[python_text]]
+name = "flet"
+files = ["licenses/flet-LICENSE"]
+
+[[python_text]]
+name = "flet-desktop"
+files = ["licenses/flet-LICENSE"]
+
+[[python_text]]
 name = "flatbuffers"
 files = ["licenses/flatbuffers-LICENSE"]
 
@@ -432,6 +748,10 @@ name = "antlr4-python3-runtime"
 files = ["licenses/antlr4-python3-runtime-LICENSE.txt"]
 
 # Where the source of a distribution under a GNU or Mozilla license lies; {version} is the shipped one.
+[[python_source]]
+name = "certifi"
+source = "https://files.pythonhosted.org/packages/source/c/certifi/certifi-{version}.tar.gz"
+
 [[python_source]]
 name = "tqdm"
 source = "https://files.pythonhosted.org/packages/source/t/tqdm/tqdm-{version}.tar.gz"
