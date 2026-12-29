@@ -1,5 +1,11 @@
 # Backlog
 
+- [ ] **The Python detector still boxes one animal twice** (S, ★★). DEIM-D-FINE-N often gives two rows for one animal. OxidANT
+  drops a box since 2026-12-29 when it overlaps a better one of its class by more than half
+  ([how it was chosen](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/running.md#one-box-per-object)), and the Rust
+  engine here gets that with the next OxidANT pin. The Python path draws every row. Do it after the decode, since ModelANT's
+  contract keeps all rows. Done when both paths draw two boxes on ModelANT's `two_cats.png` at score 0.25.
+
 - [ ] **LAI-P3: the rest of the NAS document AI** (L, ★★). Hub language-AI milestone 2. `orchestrant-docs` indexes, searches
   and answers from a tree's text with no network (`docs/source/language-models.md` § The NAS document AI).
   - Open:
