@@ -122,7 +122,8 @@
     `dnnl` skip in both images (hub CON319 for Windows, CON191's `libdnnl.so.3` for Linux).
   - Android: the app runs on the emulator ([docs](docs/source/android.md)). Left: a CI lane that builds the APK, once
     `:latest-android` has Python 3.15; ONNX Runtime and a language model on a real phone; a release key; the live camera; and
-    the button "Detect on my camera", which ANThology always shows and which does nothing there.
+    the button "Detect on my camera", which does nothing there. The page gives it no action any more; ANThology's Flet
+    control has to leave the button out when `on_camera` is unset.
   - `orchestrant-text`, `orchestrant-docs ask` and `yolo-monitor --describe` still run the Python engine. They call
     `prompt_tokens(messages)`, and `--describe` caps the threads; OxidANT's `crates/py_bridge` and `native/` offer
     neither. Done when both do and the three open their engine through `engines.open_text_engine`.

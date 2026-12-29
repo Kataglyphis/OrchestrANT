@@ -112,3 +112,4 @@ def test_the_phones_pages_need_no_running_camera(bridge: _Bridge) -> None:
     assert [place.name for place in view.places] == ["Camera", "Assistant", "About me"]
     view.show("Camera")
     assert view._shown is view.photo  # noqa: SLF001 -- which page is up is private
+    assert view.photo.stage.on_camera is None
