@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 
 sources = sys.modules["third_party_notices_source"]
 core = sys.modules["third_party_notices_core"]
+WINDOWS = "runtime/Lib/site-packages"
 CODEC = f"{SITE}/alpha.libs/libcodec-0a1b2c3d.so.62"
 CODEC_ROW = """
 [[component]]
@@ -167,3 +168,21 @@ def test_a_gnu_library_inside_a_wheel_is_named_with_the_hash_of_its_build() -> N
     assert grafted
     loose = [p for p in grafted if not re.search(r"-[0-9a-f]{8,32}[^/*]*$", p)]
     assert loose == []
+
+
+@pytest.mark.parametrize(
+    ("path", "name"),
+    [
+        (f"{SITE}/onnxruntime_genai/libonnxruntime-genai.so", "ONNX Runtime GenAI"),
+        (f"{WINDOWS}/onnxruntime_genai/onnxruntime-genai.dll", "ONNX Runtime GenAI"),
+        (f"{WINDOWS}/onnxruntime_genai/D3D12Core.dll", "Microsoft DirectX 12"),
+        (f"{WINDOWS}/onnxruntime/capi/DirectML.dll", "Microsoft DirectML"),
+    ],
+)
+def test_what_the_onnx_wheels_bring_along_has_a_row(path: str, name: str) -> None:
+    """Their own texts name neither llguidance nor Microsoft's runtimes."""
+    components, _ = notices.load_components(ROOT / "packaging/third-party-native.toml")
+    assert sources.GRAFTED.search(path)
+    (owner,) = notices.covering(path, components)
+    assert owner.name.startswith(name)
+    assert any(owner.shared.values())

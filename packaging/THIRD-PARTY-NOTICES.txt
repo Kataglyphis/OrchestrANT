@@ -187,6 +187,11 @@ Python distributions
     windows-x64-directml-nvidia: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
 - onnxruntime-dnnl==1.31.1 | MIT License | linux-x86_64
     linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt; runtime/lib/python3.15/site-packages/onnxruntime/licenses/oneDNN/LICENSE
+- onnxruntime-genai==0.19.0 | MIT License | linux-aarch64, linux-x86_64
+    linux-aarch64: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
+    linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
+- onnxruntime-genai-directml==0.19.0 | MIT License | windows-x64
+    windows-x64: runtime/Lib/site-packages/onnxruntime_genai/LICENSE; runtime/Lib/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
 - onnxruntime-gpu==1.31.1 | MIT License | linux-aarch64-nvidia, linux-x86_64-nvidia
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
@@ -607,6 +612,23 @@ Native components outside site-packages
     files: runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll
     notice: Part of the Windows OpenCV closure.
     windows-x64-directml-nvidia: licenses/cudnn/LICENSE
+- ONNX Runtime GenAI, with llguidance linked in | MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0) | linux-aarch64, linux-x86_64, windows-x64
+    source: linux: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime-genai; windows: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6
+    files: runtime/lib/python3.*/site-packages/onnxruntime_genai/*.so; runtime/Lib/site-packages/onnxruntime_genai/onnxruntime-genai*.dll; runtime/Lib/site-packages/onnxruntime_genai/*.pyd
+    notice: Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. UniLib's source is https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer. The ANTfrastructure chain build.
+    linux-aarch64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
+    linux-x86_64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
+    windows-x64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt
+- Microsoft DirectX 12 Agility SDK runtime (D3D12Core) | LicenseRef-Microsoft-DirectX | windows-x64
+    source: https://www.nuget.org/packages/Microsoft.Direct3D.D3D12
+    files: runtime/Lib/site-packages/onnxruntime_genai/D3D12Core.dll
+    notice: Microsoft's redistributable DirectX 12 runtime, which ONNX Runtime GenAI's DirectML build brings, not open source.
+    windows-x64: licenses/d3d12core/LICENSE.txt
+- Microsoft DirectML | LicenseRef-Microsoft-DirectML | windows-x64
+    source: https://www.nuget.org/packages/Microsoft.AI.DirectML
+    files: runtime/Lib/site-packages/onnxruntime/capi/DirectML.dll
+    notice: Microsoft's redistributable DirectML runtime, not open source.
+    windows-x64: licenses/directml/LICENSE.txt; licenses/directml/ThirdPartyNotices.txt
 - ANTfrastructure app launcher | MIT | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/Kataglyphis/ANTfrastructure
     files: *.exe

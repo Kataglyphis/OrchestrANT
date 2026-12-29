@@ -141,6 +141,27 @@ platforms = ["linux"]
 files = ["runtime/lib/python3.*/site-packages/onnxruntime/capi/libmigraphx-ep.so"]
 notice = "The ANTfrastructure chain build, at the hub's ORT_AMDGPU_EP_COMMIT, with the parts linked in at its ORT_AMDGPU_EP_* pins."
 
+# The wheel's own notices do not name llguidance, which is linked in.
+[[component]]
+id = "onnxruntime-genai"
+platforms = ["linux", "windows"]
+files = [
+  "runtime/lib/python3.*/site-packages/onnxruntime_genai/*.so",
+  "runtime/Lib/site-packages/onnxruntime_genai/onnxruntime-genai*.dll",
+  "runtime/Lib/site-packages/onnxruntime_genai/*.pyd",
+]
+notice = "The ANTfrastructure chain build."
+
+[[component]]
+id = "d3d12core"
+platforms = ["windows"]
+files = ["runtime/Lib/site-packages/onnxruntime_genai/D3D12Core.dll"]
+
+[[component]]
+id = "directml"
+platforms = ["windows"]
+files = ["runtime/Lib/site-packages/onnxruntime/capi/DirectML.dll"]
+
 [[component]]
 name = "ANTfrastructure app launcher"
 license = "MIT"

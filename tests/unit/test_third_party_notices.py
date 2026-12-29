@@ -453,6 +453,22 @@ def test_tracked_notice_ships_with_every_package() -> None:
     assert {"catalogue": NATIVE.relative_to(ROOT).as_posix(), "to": "licenses"} in data
 
 
+def test_the_tracked_notice_names_genai_for_every_package_that_carries_it() -> None:
+    """A pull request's x64 run checks no built package, so app.json tells which ones carry it."""
+    app = json.loads((ROOT / "packaging/app.json").read_text(encoding="utf-8"))
+    labels = {
+        "linux": {"linux-x86_64", "linux-aarch64"},
+        "windows-x64": {"windows-x64"},
+    }
+    text = (ROOT / "packaging/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+    dists, _ = notices.parse(text)
+    # The image's Windows wheel is the DirectML build, under a name of its own.
+    names = {"onnxruntime-genai", "onnxruntime-genai-directml"}
+    listed = {p for d in dists if d.name in names for p in d.texts}
+    for system in app["chain_genai"]:
+        assert labels[system] <= listed, system
+
+
 def test_the_lock_row_ships_the_model_and_both_of_its_texts() -> None:
     """The bundle builders copy what models.lock names, so the lock must name all three."""
     data = json.loads((ROOT / "packaging" / "app.json").read_text(encoding="utf-8"))[

@@ -88,6 +88,14 @@
     "why": "FFmpeg and Qt inside opencv-python's wheel would ship without an entry."
   },
   {
+    "id": "package-source.what-genai-links",
+    "target": "scripts/third_party_notices_source.py",
+    "find": "|onnxruntime_genai/|",
+    "replace": "|",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "llguidance and D3D12Core.dll inside GenAI's wheel would ship without an entry."
+  },
+  {
     "id": "package-source.own-row",
     "target": "scripts/third_party_notices.py",
     "find": "        sources.check_own_source(row)\n",

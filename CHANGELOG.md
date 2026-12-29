@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows the owner's page ([the window](docs/source/window.md)). OxidANT does the work behind the assistant and the board.
 - The assistant downloads its models itself and runs them on this device, or talks to a server with the OpenAI format.
   The packages carry the chain's ONNX Runtime GenAI for it and no model.
+- The third-party notice names GenAI with everything linked into it, and Microsoft's `D3D12Core.dll` and `DirectML.dll`
+  in the Windows package, each with its license text. The wheels' own texts leave these out.
 - The agent asks before a tool changes something.
 
 ### Added (2026-12-29, the window looks like OmniAccelerANT)
