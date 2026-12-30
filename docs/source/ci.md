@@ -34,6 +34,7 @@ lists them and keeps nothing.
 | --- | --- |
 | `linux-x64.yml`, `linux-arm64.yml` | Native x86-64 and arm64, one `arches` row each; coverage fails below 60 % (`coverage-min: '60'`). `linux-x64.yml` runs both legs with `full: true`, on a push to `main`, or off push and PR |
 | `nightly.yml` | The heavy lanes on `develop` when it moved, then `Nightly verdict` |
+| `release-rehearsal.yml` | Sundays at 05:29 UTC: starts `release.yml` as a dry run on `develop`. It builds and checks every package, the GPU ones too, and publishes nothing |
 | `codeql.yml` | The hub's CodeQL lane for Actions, C/C++, Python and Rust, weekly and on `main` |
 | `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |

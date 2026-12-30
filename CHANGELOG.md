@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **An Android app.** The window's photo page, the assistant and the owner's page run on a phone, on Python 3.15 and OxidANT
   alone. It needs Android 14. It builds by hand so far, and no release holds it yet ([how](docs/source/android.md)).
+- **A release rehearsal every Sunday.** It builds and checks every package of a release and publishes nothing. Until now some
+  faults showed only when a release was due: the GPU packages were built for a release or by hand.
 
 ## [0.1.0] - 2026-12-29
 

@@ -1,0 +1,28 @@
+# Starts release.yml as a dry run every Sunday, so a fault that only a release meets shows long before one.
+name: Release rehearsal · weekly dry run
+
+on:
+  schedule:
+    - cron: '29 5 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  start:
+    name: Start the dry run on develop
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # A dispatch needs it; the dry run itself tags and publishes nothing.
+      actions: write
+    steps:
+      - name: Dispatch release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run release.yml --ref develop -f dry-run=true
