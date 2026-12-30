@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A release rehearsal every Sunday.** It builds and checks every package of a release and publishes nothing. Until now some
   faults showed only when a release was due: the GPU packages were built for a release or by hand.
 
+### Security
+
+- **serde_json 1.0.157 in the native module.** 1.0.154, which 0.1.0 ships, has three known faults (RUSTSEC-2026-0649,
+  -0650 and -0659). Two need its `raw_value` feature, which no crate here turns on, and one needs maps with `bool` keys,
+  which our own code does not use.
+- **pyarrow 26.0.1 in the lock file** (GHSA-9v8h-qqgm-4m35, critical). Only the `ml-ai` extras bring it, through mlflow. The
+  app's packages are built without them.
+
 ## [0.1.0] - 2026-12-29
 
 ### What is new
