@@ -127,6 +127,11 @@ jobs:
       contents: read
       actions: read
     uses: Kataglyphis/ANTfrastructure/.github/workflows/gpu-promote.yml@develop
+    with:
+      # The owner's exception for this one version; the AMD packages still need their receipts.
+      untested-version: '0.1.0'
+      untested-packages: nvidia
+      version-file: VERSION.txt
 
   # needs: every lane, so one red or cancelled lane means no tag and no release; only a dry run goes on without the promotion.
   release:
