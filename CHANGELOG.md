@@ -31,7 +31,8 @@ OrchestrANT is an app now, with a window of its own.
   Windows on ARM still uses.
 - **Language models from the command line.** `orchestrant-chat`, `orchestrant-text`, `orchestrant-docs` and the
   OpenAI-compatible `orchestrant-serve` ([how](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/language-models.md)).
-- **A GPU package is published only after it ran on a real card.**
+- **The packages for AMD cards ran on a real card before this release.** Those for NVIDIA did not: they passed the check on a
+  clean computer without a card. If one gives you trouble, take the package without `nvidia` in its name.
 
 What you may have to change:
 
