@@ -56,6 +56,7 @@ def test_check_requires_the_notices_of_the_rust_crates(
         members.pop(path)
         if data is not None:
             members[path] = data
-    code = notices.main(["check", str(_shipped(tmp_path, native_toml, members))])
+    package = _shipped(tmp_path, native_toml, members)
+    code = notices.main(["check", str(package), "--native", str(native_toml)])
     errors = capsys.readouterr().err
     assert (code, errors) == (0, "") if expected is None else expected in errors

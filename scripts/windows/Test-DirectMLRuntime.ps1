@@ -1,5 +1,5 @@
 #requires -Version 7.0
-# Proves wheel-selected ORT files and the compiled monitor survive packaging byte for byte.
+# Proves that the files of the ORT and GenAI wheels and the compiled monitor survive packaging byte for byte.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Bundle,
@@ -40,7 +40,21 @@ foreach ($name in @('onnxruntime.dll', 'onnxruntime_pybind11_state.pyd', 'Direct
     if ($file.PSIsContainer -or $file.Length -le 0) { throw "Missing or empty runtime file: $name" }
     $payload["$relative/$name"] = $file.FullName
 }
-Assert-PackageOrtFamily -Path $Bundle -Directory $relative -Name @($payload.Keys -clike '*.dll' | Split-Path -Leaf)
+$genAi = 'runtime/Lib/site-packages/onnxruntime_genai'
+# The bundle's dist-info names the GenAI flavour and version, so another wheel of the store cannot stand in for it.
+function Get-GenAiWheel {
+    $info = @(Get-ChildItem -LiteralPath (Join-Path $Bundle 'runtime/Lib/site-packages') -Filter 'onnxruntime_genai*.dist-info' -Directory)
+    if ($info.Count -ne 1) { throw 'The bundle must hold exactly one ONNX Runtime GenAI distribution.' }
+    $name = $info[0].Name -replace '\.dist-info$', ''
+    $wheels = @(Get-ChildItem -LiteralPath $WheelDir -Filter "$name-*-win_amd64.whl" -File | Where-Object Name -CMatch '-cp\d+-cp\d+-win_amd64\.whl$')
+    if ($wheels.Count -ne 1) { throw "Expected one GenAI wheel for $name in $WheelDir, found $($wheels.Count)." }
+    return $wheels[0].FullName
+}
+$genAiFiles = @(Get-ChildItem -LiteralPath (Join-Path $Bundle $genAi) -File | Where-Object Extension -In '.dll', '.pyd')
+Assert-PackageBinary -Path (Get-GenAiWheel) -Member @($genAiFiles | ForEach-Object { "onnxruntime_genai/$($_.Name)" }) -SourcePath @($genAiFiles.FullName)
+foreach ($file in $genAiFiles) { $payload["$genAi/$($file.Name)"] = $file.FullName }
+$family = @($payload.Keys | Split-Path -Leaf | Where-Object { $_ -match '^(onnxruntime.*|DirectML)\.dll$' })
+Assert-PackageOrtFamily -Path $Bundle -Directory $relative -GenAiDirectory $genAi -Name $family
 function Get-CandidatePackage([string]$Extension, [int]$Count) {
     $packages = @(Get-ChildItem -LiteralPath $PackageDirectory -Filter "orchestrant-directml-*-windows-x64.$Extension" -File)
     if ($packages.Count -ne $Count) { throw 'Expected one DirectML ZIP and, outside inventory mode, one MSI and one MSIX.' }
@@ -79,4 +93,4 @@ if (-not $InventoryOnly) {
 }
 Assert-BundleOrtWheel
 Assert-LockedDetectorModel
-Write-Host 'Finished DirectML candidate runtime and compiled monitor match their wheels; packaged model files match the lock.'
+Write-Host 'Finished DirectML candidate: ONNX Runtime, GenAI and the compiled monitor match their wheels; packaged model files match the lock.'

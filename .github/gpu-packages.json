@@ -33,6 +33,6 @@
   "linux/scripts/lib/gpu-profile-env.sh": ["gpu_package_open()"],
   "linux/scripts/verify_package_binary.py": ["PACKAGE_BINARY_WHEEL_API=1"],
   "windows/scripts/modules/WindowsOrtLicense.Common.psm1": ["PYTHON_ORT_PROVIDER_WHEEL_API=1"],
-  "windows/scripts/modules/WindowsPackageBinary.Common.psm1": ["function Assert-PackagePayload"]
+  "windows/scripts/modules/WindowsPackageBinary.Common.psm1": ["function Assert-PackagePayload", "[string]$GenAiDirectory"]
  }
 }

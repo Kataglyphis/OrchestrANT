@@ -140,6 +140,14 @@ file = "orchestrant-gpu-amd-*-linux-x86_64/runtime/include/python3.*/patchlevel.
 states = '"3.15.2"'
 words = { "CPython 3.15.3" = "CPython 3.15.2", "cpython/tree/v3.15.3" = "cpython/tree/v3.15.2" }
 
+# The images of December 2026 hold GenAI 0.19.0, whose Unicode tables (UniLib, MPL-2.0) come from this onnxruntime-extensions.
+[[shipped]]
+name = "ONNX Runtime GenAI, with llguidance linked in"
+version = "0.19.0"
+source = "https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer"
+file = "orchestrant-*linux-x86_64/runtime/lib/python3.*/site-packages/onnxruntime_genai*.dist-info/METADATA"
+states = "Version: 0.19.0"
+
 [[component]]
 id = "cuda"
 platforms = ["windows"]
@@ -157,6 +165,18 @@ id = "onnxruntime-ep-amdgpu"
 platforms = ["linux"]
 files = ["runtime/lib/python3.*/site-packages/onnxruntime/capi/libmigraphx-ep.so"]
 notice = "The ANTfrastructure chain build, at the hub's ORT_AMDGPU_EP_COMMIT, with the parts linked in at its ORT_AMDGPU_EP_* pins."
+
+# AMD's plugin links this second core by its short name. It is the build of the wheel beside it, whose texts cover it.
+[[component]]
+name = "ONNX Runtime, the core of AMD's plugin"
+license = "MIT"
+source = "https://github.com/microsoft/onnxruntime"
+files = ["runtime/lib/python3.*/site-packages/onnxruntime/capi/libonnxruntime.so.1"]
+text = [
+  "runtime/lib/python3.*/site-packages/onnxruntime/LICENSE",
+  "runtime/lib/python3.*/site-packages/onnxruntime/ThirdPartyNotices.txt",
+]
+notice = "The ANTfrastructure chain build."
 
 # The wheel's own notices do not name llguidance, which is linked in.
 [[component]]

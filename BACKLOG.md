@@ -62,9 +62,6 @@
     the only option needed, and the N-th device offered is HIP device N.
   - The hub's `shared/python/verify_ort_profile.py` expects `MIGraphX` for `--device migraphx` since hub 366b8259,
     and the pin here is past it; no trace from a card has been checked with it.
-  - `packaging/THIRD-PARTY-NOTICES.txt` still lists `onnxruntime-migraphx==1.30.0` for `linux-x86_64-amd`; generate
-    it again from that round's packages. The hub catalogue's `onnxruntime-ep-amdgpu` texts come from the archives the hub
-    pins and were never compared with the image's `${ORT_AMDGPU_EP_ROOT}/licenses`; compare them once.
 
 - [ ] **CUDA still loads by provider name; check it on the hub's new NVIDIA image** (S, ★). Blocked on the hub
   publishing that image, the one whose CUDA provider is ONNX Runtime's plugin build. Owner, 2026-11-12: only AMD

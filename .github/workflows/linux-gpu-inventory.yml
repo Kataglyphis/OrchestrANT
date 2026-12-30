@@ -94,14 +94,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    # The licence check starts the AppImage to unpack it, so the runner has the package's architecture.
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - name: Download the build's packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unverified-gpu-${{ matrix.vendor }}-packages-linux-${{ matrix.arch }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
           path: build
+      # Only packages that passed the licence checks become a candidate.
+      - name: Verify package licences, third-party notice and logo
+        run: |
+          chmod +x build/packages/*.AppImage
+          bash scripts/linux/check-package-licenses.sh build/packages
       - name: Upload the unverified candidate
         uses: Kataglyphis/ANTfrastructure/.github/actions/upload-gpu-candidate@develop
         with:

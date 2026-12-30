@@ -37,6 +37,16 @@ What you may have to change:
 - `orchestrant-stream` is gone. `orchestrant --web` shows the camera in a browser.
 - The Python package needs Python 3.12 or newer.
 
+### Fixed (2026-12-30, the GPU packages)
+
+- The packages for NVIDIA and AMD build again. The NVIDIA package now says that the language models also need `libcurand`
+  and `libcufft` from your CUDA. The AMD package keeps the image's licence texts in a folder of their own.
+- On Windows the package check knows the files of ONNX Runtime GenAI and compares each one with its wheel. It had refused
+  the NVIDIA package because of them.
+- The notice names the source of ONNX Runtime GenAI 0.19.0, which the packages hold. It named 0.20's.
+- The notice lists what the GPU packages hold today, Flet and its window included. The Linux ones now pass the same licence
+  check as the CPU packages before they become a candidate; nothing had compared them with the notice.
+
 ### Fixed (2026-12-30, the sources of x265 and Berkeley DB)
 
 - The Windows packages name the source of the x265 they hold, 4.2. They named 4.4, which the hub's recipe has and today's

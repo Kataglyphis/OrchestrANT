@@ -8,6 +8,10 @@ $root = Join-Path $fixture 'repo'
 $bundle = Join-Path $fixture 'bundle'
 $ort = Join-Path $bundle 'runtime/Lib/site-packages/onnxruntime'
 $capi = Join-Path $ort 'capi'
+$genAiMembers = 'runtime/Lib/site-packages/onnxruntime_genai'
+$genAiDir = Join-Path $bundle $genAiMembers
+$genAiInfo = Join-Path $bundle 'runtime/Lib/site-packages/onnxruntime_genai_cuda-0.19.0.dist-info'
+$genAiNames = 'onnxruntime-genai.dll', 'onnxruntime-genai-cuda.dll', 'D3D12Core.dll', 'onnxruntime_genai.cp315-win_amd64.pyd'
 $monitorDir = Join-Path $bundle 'runtime/Lib/site-packages/orchestrant/yolo'
 $monitorName = 'monitor.cp315-win_amd64.pyd'
 $monitor = Join-Path $monitorDir $monitorName
@@ -17,7 +21,7 @@ $modelNames = @('deim_dfine_n_coco.onnx', 'deim_dfine_n_coco.LICENSE', 'deim_dfi
 $lockDir = New-FixtureDirectory -RelativePath 'repo/resources/models'
 $wheels = New-FixtureDirectory -RelativePath 'wheels'
 $packages = New-FixtureDirectory -RelativePath 'packages'
-$null = New-Item -ItemType Directory -Force -Path $capi, $monitorDir, $modelDir
+$null = New-Item -ItemType Directory -Force -Path $capi, $monitorDir, $modelDir, $genAiDir, $genAiInfo
 [IO.File]::WriteAllText($vendorMarker, 'nvidia')
 $hubModules = 'WindowsDataLock.Common', 'WindowsOrtLicense.Common', 'WindowsOrtProvenance.Common', 'WindowsMsiLicense.Common', 'WindowsPackageBinary.Common', 'WindowsPythonWheel.Common', 'WindowsScripts.Shared', 'WindowsTargetArch.Common'
 Copy-TestFile -From $hub -To (Join-Path $root 'third_party/ANTfrastructure') -RelativePath (@($hubModules | ForEach-Object { "windows/scripts/modules/$_.psm1" }) + 'linux/scripts/verify_package_binary.py', 'linux/scripts/verify_package_license.py', 'shared/python/verify_locked_files.py', 'linux/scripts/lib/fetch-data-lock.py')
@@ -36,6 +40,11 @@ $wheelMembers = [ordered]@{}
 foreach ($name in $names) { $wheelMembers["onnxruntime/capi/$name"] = Join-Path $capi $name }
 foreach ($name in 'LICENSE', 'ThirdPartyNotices.txt') { $wheelMembers["onnxruntime/$name"] = Join-Path $ort $name }
 New-TestZipFile -Path (Join-Path $wheels 'onnxruntime-1.31.0-cp315-cp315-win_amd64.whl') -Member $wheelMembers -FileValues
+foreach ($name in $genAiNames) { [IO.File]::WriteAllText((Join-Path $genAiDir $name), "original $name") }
+$genAiWheelMembers = [ordered]@{}
+foreach ($name in $genAiNames) { $genAiWheelMembers["onnxruntime_genai/$name"] = Join-Path $genAiDir $name }
+New-TestZipFile -Path (Join-Path $wheels 'onnxruntime_genai_cuda-0.19.0-cp315-cp315-win_amd64.whl') -Member $genAiWheelMembers -FileValues
+[IO.File]::WriteAllText((Join-Path $wheels 'onnxruntime_genai_cuda-0.19.0-cp315-cp315t-win_amd64.whl'), 'the free-threaded twin')
 [IO.File]::WriteAllText($monitor, 'original compiled monitor')
 $appWheel = Join-Path $fixture 'orchestrant-1.0-cp315-cp315-win_amd64.whl'
 New-TestZipFile -Path $appWheel -Member @{ "orchestrant/yolo/$monitorName" = $monitor } -FileValues
@@ -44,9 +53,11 @@ $zip = Join-Path $packages "$stem.zip"
 function Get-FixtureSource([bool]$Tampered, [string]$Source) { if ($Tampered) { Join-Path $ort 'LICENSE' } else { $Source } }
 $capiMembers = 'runtime/Lib/site-packages/onnxruntime/capi'
 $modelMembers = 'share/orchestrant/models'
-function Get-PackageMembers([string]$Wrong = '', [switch]$ExtraProvider, [switch]$WrongMonitor, [string]$WrongModel = '', [switch]$NestedRuntime, [switch]$WrongVendor) {
+function Get-PackageMembers([string]$Wrong = '', [switch]$ExtraProvider, [switch]$WrongMonitor, [string]$WrongModel = '', [switch]$NestedRuntime, [switch]$WrongVendor, [switch]$StrayGenAi) {
     $members = [ordered]@{}
     foreach ($name in $names) { $members["$capiMembers/$name"] = Get-FixtureSource ($name -eq $Wrong) (Join-Path $capi $name) }
+    foreach ($name in $genAiNames) { $members["$genAiMembers/$name"] = Get-FixtureSource ($name -eq $Wrong) (Join-Path $genAiDir $name) }
+    if ($StrayGenAi) { $members["$capiMembers/onnxruntime-genai.dll"] = Join-Path $genAiDir 'onnxruntime-genai.dll' }
     if ($ExtraProvider) { $members["$capiMembers/onnxruntime_providers_cuda.dll"] = Get-FixtureSource $true }
     $members["runtime/Lib/site-packages/orchestrant/yolo/$monitorName"] = Get-FixtureSource $WrongMonitor $monitor
     $members['share/orchestrant/directml-vendor.txt'] = Get-FixtureSource $WrongVendor $vendorMarker
@@ -68,7 +79,7 @@ function Write-Msix { Write-PackageArchive -Path (Join-Path $packages "$stem.msi
 function Write-Msi {
     $root = Join-Path $fixture 'msi-work'
     $null = New-Item -ItemType Directory -Force -Path $root
-    $directoryIds = @{ $capiMembers = 'capi'; 'runtime/Lib/site-packages/orchestrant/yolo' = 'yolo'; $modelMembers = 'models'; 'share/orchestrant' = 'orchshare' }
+    $directoryIds = @{ $capiMembers = 'capi'; $genAiMembers = 'genai'; 'runtime/Lib/site-packages/orchestrant/yolo' = 'yolo'; $modelMembers = 'models'; 'share/orchestrant' = 'orchshare' }
     $payload = Get-PackageMembers @args
     $items = @(); $index = 0
     foreach ($entry in $payload.GetEnumerator()) {
@@ -84,6 +95,7 @@ function Write-Msi {
             site          = 'lib', 'site-packages'
             ort           = 'site', 'onnxruntime'
             capi          = 'ort', 'capi'
+            genai         = 'site', 'onnxruntime_genai'
             orch          = 'site', 'orchestrant'
             yolo          = 'orch', 'yolo'
             share         = 'INSTALLFOLDER', 'share'
@@ -92,7 +104,7 @@ function Write-Msi {
         })
 }
 function Invoke-FullChecker { & $checker -Bundle $bundle -WheelDir $wheels -AppWheel $appWheel -PackageDirectory $packages }
-Invoke-TestSuite -ExpectedCount 24 -Body {
+Invoke-TestSuite -ExpectedCount 28 -Body {
     Describe 'DirectML finished runtime provenance' {
         It 'accepts a ZIP whose core, DirectML, bridge and Python extension match one wheel' {
             Write-Package
@@ -113,6 +125,32 @@ Invoke-TestSuite -ExpectedCount 24 -Body {
         It 'rejects a modified runtime in the finished ZIP' {
             Write-Package -Wrong 'onnxruntime_providers_shared.dll'
             Assert-Throws { Invoke-Checker }
+        }
+        It 'rejects a changed GenAI file in the finished ZIP' {
+            foreach ($name in $genAiNames) {
+                Write-Package -Wrong $name
+                Assert-Throws { Invoke-Checker } -MessagePattern 'package binary verification failed'
+            }
+            Write-Package
+        }
+        It 'rejects a second GenAI library beside ONNX Runtime' {
+            Write-Package -StrayGenAi
+            Assert-Throws { Invoke-Checker } -MessagePattern 'unexpected.*ORT family'
+            Write-Package
+        }
+        It 'rejects a GenAI file of the bundle that is not the one of its wheel' {
+            $file = Join-Path $genAiDir 'onnxruntime-genai-cuda.dll'
+            [IO.File]::WriteAllText($file, 'another build')
+            try { Assert-Throws { Invoke-Checker } -MessagePattern 'package binary verification failed' }
+            finally { [IO.File]::WriteAllText($file, 'original onnxruntime-genai-cuda.dll') }
+        }
+        It 'wants the wheel of exactly the GenAI flavour in the bundle' {
+            $wanted = @{ 'onnxruntime_genai_directml-0.19.0.dist-info' = 'Expected one GenAI wheel for onnxruntime_genai_directml-0.19.0'; 'unnamed' = 'exactly one ONNX Runtime GenAI distribution' }
+            foreach ($name in $wanted.Keys) {
+                Rename-Item -LiteralPath $genAiInfo -NewName $name
+                try { Assert-Throws { Invoke-Checker } -MessagePattern $wanted[$name] }
+                finally { Rename-Item -LiteralPath (Join-Path (Split-Path -Parent $genAiInfo) $name) -NewName (Split-Path -Leaf $genAiInfo) }
+            }
         }
         It 'rejects a missing, wrong or differently packaged vendor marker' {
             Write-Package -WrongVendor

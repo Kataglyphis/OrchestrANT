@@ -298,7 +298,7 @@ def test_a_package_without_the_stating_file_is_reported(tmp_path: Path) -> None:
 
 
 def test_the_tracked_notice_names_what_todays_images_hold() -> None:
-    """Their FFmpeg states x265 4.2 and their Python 3.15.2; the recipe is ahead in both."""
+    """Their FFmpeg states x265 4.2, their Python 3.15.2 and their GenAI 0.19.0; the recipe is ahead in all."""
     text = notices.NOTICE.read_text(encoding="utf-8")
     assert (
         "    source: https://github.com/Multicorewareinc/x265/releases/download/4.2/"
@@ -306,3 +306,5 @@ def test_the_tracked_notice_names_what_todays_images_hold() -> None:
     )
     assert "CPython 3.15.2, whose module _dbm uses it" in text
     assert "3.15.3" not in text
+    genai = "    source: https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from "
+    assert genai in text
