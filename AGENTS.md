@@ -133,7 +133,7 @@ Console scripts: `orchestrant` (older name `yolo-monitor`), `orchestrant-smoke`,
 `quality-ratchet-mutations.yml`, `submodule-pins.yml`, `code-quality-report.yml`,
 `security-audit.yml`, `python-static.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
 `on-request.yml`, `release.yml`, `retry-disk-refusal.yml`, `linux-gpu-inventory.yml`,
-`windows-directml.yml`. Also `gpu-receipt.yml`, `nightly.yml`, `codeql.yml`.
+`windows-directml.yml`. Also `gpu-receipt.yml`, `nightly.yml`, `release-rehearsal.yml`, `codeql.yml`.
 
 ## 6. Docs owned by this repo
 
