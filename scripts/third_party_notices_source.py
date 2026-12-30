@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import re
+import tarfile
 import tomllib
 import zipfile
 from dataclasses import replace
@@ -69,25 +70,57 @@ def as_shipped(
         if component.name in own:
             check_own_source({**own[component.name], "license": component.license})
     return [
-        replace(c, source=own[c.name]["source"]) if c.name in own else c
+        replace(
+            c,
+            source=own[c.name]["source"],
+            notice=_older(c.notice, own[c.name].get("words", {}), c.name),
+        )
+        if c.name in own
+        else c
         for c in components
     ]
+
+
+def _older(notice: str, words: dict[str, str], name: str) -> str:
+    """The catalogue's notice with the shipped version's words in place of the recipe's."""
+    for recipe, shipped in words.items():
+        if recipe not in notice:
+            msg = f"{name}: the notice no longer says {recipe}: correct or remove its shipped row"
+            raise NoticeError(msg)
+        notice = notice.replace(recipe, shipped)
+    return notice
+
+
+def _stating(package: Path, pattern: str) -> dict[str, bytes]:
+    """The package's files that match, with their bytes; a tar is read only as far as the first."""
+    if package.suffix == ".zip":
+        with zipfile.ZipFile(package) as archive:
+            names = [n for n in archive.namelist() if fnmatch.fnmatch(n, pattern)]
+            return {name: archive.read(name) for name in names}
+    with tarfile.open(package, "r|*") as archive:
+        for member in archive:
+            stream = archive.extractfile(member) if member.isfile() else None
+            if stream and fnmatch.fnmatch(member.name, pattern):
+                return {member.name: stream.read()}
+    return {}
 
 
 def outdated(package: Path, table: Path) -> list[str]:
     """Each ``shipped`` row whose version the package's file does not state, because the image has moved on."""
     with table.open("rb") as handle:
         rows = tomllib.load(handle).get("shipped", [])
-    if not rows or package.suffix != ".zip":
-        return []
-    with zipfile.ZipFile(package) as archive:
-        return [
-            f"{name} does not state {row['states']}: correct or remove {row['name']}'s shipped row"
-            for name in archive.namelist()
-            for row in rows
-            if fnmatch.fnmatch(name, row["file"])
-            and row["states"].encode() not in archive.read(name)
+    found = []
+    for row in rows:
+        root = row["file"].split("/", 1)[0]
+        if not fnmatch.fnmatch(package.name, f"{root}.*"):
+            continue
+        files = _stating(package, row["file"]) or {f"no file {row['file']}": b""}
+        found += [
+            f"{package.name}: {name} does not state {row['states']}: correct or remove {row['name']}'s shipped row"
+            for name, data in files.items()
+            if row["states"].encode() not in data
         ]
+    return found
 
 
 def with_sources(notice: str, table: Path) -> str:

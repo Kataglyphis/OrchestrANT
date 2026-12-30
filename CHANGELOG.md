@@ -37,10 +37,11 @@ What you may have to change:
 - `orchestrant-stream` is gone. `orchestrant --web` shows the camera in a browser.
 - The Python package needs Python 3.12 or newer.
 
-### Fixed (2026-12-30, the source of x265)
+### Fixed (2026-12-30, the sources of x265 and Berkeley DB)
 
 - The Windows packages name the source of the x265 they hold, 4.2. They named 4.4, which the hub's recipe has and today's
-  images do not. The package check now reads the version from FFmpeg's DLL.
+  images do not. The Linux AMD package names CPython 3.15.2 beside Berkeley DB instead of 3.15.3 for the same reason.
+- The package check reads both versions from the package itself, so a new image makes it fail until the rows are removed.
 
 ### Changed (2026-12-29, one box per object)
 

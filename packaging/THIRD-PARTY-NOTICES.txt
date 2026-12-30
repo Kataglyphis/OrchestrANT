@@ -552,7 +552,7 @@ Native components outside site-packages
 - Berkeley DB | Sleepycat AND BSD-3-Clause | linux-x86_64-amd
     source: https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz
     files: runtime/lib/python3.*/lib-dynload/_dbm.*.so; runtime/lib/python3.*/config-*/_dbm.*.so
-    notice: The standalone Python for Linux links it into its module _dbm. The complete source is free to download: Berkeley DB 6.0.19 at https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz, CPython 3.15.3, whose module _dbm uses it, at https://github.com/python/cpython/tree/v3.15.3, and the scripts that build both at https://github.com/astral-sh/python-build-standalone/tree/20261201.
+    notice: The standalone Python for Linux links it into its module _dbm. The complete source is free to download: Berkeley DB 6.0.19 at https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz, CPython 3.15.2, whose module _dbm uses it, at https://github.com/python/cpython/tree/v3.15.2, and the scripts that build both at https://github.com/astral-sh/python-build-standalone/tree/20261201.
     linux-x86_64-amd: licenses/berkeley-db/LICENSE.bdb.txt
 - OpenCV and opencv_contrib | Apache-2.0 AND BSD-3-Clause AND SunPro AND LicenseRef-Turkowski AND Zlib AND MIT AND BSD-2-Clause AND BSL-1.0 AND LicenseRef-ORourke AND OFL-1.1 AND LicenseRef-videoInput AND LicenseRef-BRISQUE AND IJG AND libpng-2.0 AND libtiff AND MIT-Modern-Variant AND BSD-3-Clause-Open-MPI AND LicenseRef-Intel-Simplified-Software-License | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/opencv/opencv and https://github.com/opencv/opencv_contrib

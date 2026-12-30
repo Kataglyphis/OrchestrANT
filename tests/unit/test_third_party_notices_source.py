@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import io
 import re
 import sys
+import tarfile
 import zipfile
 from typing import TYPE_CHECKING
 
@@ -248,10 +250,59 @@ def test_the_package_check_says_when_a_shipped_row_has_to_go(
     assert (words in capsys.readouterr().err) is old
 
 
-def test_the_tracked_notice_names_the_x265_of_todays_images() -> None:
-    """Their FFmpeg states 4.2, and the recipe is at a later version."""
+NOTED = CODEC_ROW + 'notice = "Built with tool 3.1."\n'
+WORDS = 'words = { "tool 3.1" = "tool 3.0" }\n'
+
+
+def test_a_shipped_row_corrects_the_notice_s_words(tmp_path: Path) -> None:
+    """Words that the notice no longer says stop it, because the catalogue has moved on."""
+    components, _ = notices.load_components(_table(tmp_path, NOTED + SHIPPED + WORDS))
+    (codec,) = [c for c in components if c.name.startswith("Codec")]
+    assert codec.notice == "Built with tool 3.0."
+    stale = _table(tmp_path, NOTED.replace("3.1", "3.2") + SHIPPED + WORDS)
+    with pytest.raises(notices.NoticeError, match=r"no longer says tool 3\.1"):
+        notices.load_components(stale)
+
+
+@pytest.mark.parametrize(
+    ("name", "stated", "old"),
+    [
+        ("app-1-linux-x86_64", b"8.0.2+1-0a1b2c3", False),
+        ("app-1-linux-x86_64", b"8.1.1", True),
+        ("app-1-linux-aarch64", b"8.1.1", False),
+    ],
+)
+def test_a_shipped_row_is_checked_in_the_tar_that_it_names(
+    tmp_path: Path, name: str, stated: bytes, *, old: bool
+) -> None:
+    """Another package is not opened for it."""
+    package = tmp_path / f"{name}.tar.gz"
+    with tarfile.open(package, "w:gz") as archive:
+        for path, data in (("bin/app", b"none"), ("lib/codec.h", stated)):
+            member = tarfile.TarInfo(f"{name}/{path}")
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+    row = SHIPPED.replace(
+        "*-windows-x64/*/codec-*.dll", "app-*-linux-x86_64/lib/codec.h"
+    )
+    assert bool(sources.outdated(package, _table(tmp_path, CODEC_ROW + row))) is old
+
+
+def test_a_package_without_the_stating_file_is_reported(tmp_path: Path) -> None:
+    """A renamed file would otherwise end the check without a word."""
+    package = tmp_path / "app-1-windows-x64.zip"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr("app-1-windows-x64/bin/other.dll", "MZ")
+    (problem,) = sources.outdated(package, _table(tmp_path, CODEC_ROW + SHIPPED))
+    assert "no file *-windows-x64/*/codec-*.dll" in problem
+
+
+def test_the_tracked_notice_names_what_todays_images_hold() -> None:
+    """Their FFmpeg states x265 4.2 and their Python 3.15.2; the recipe is ahead in both."""
     text = notices.NOTICE.read_text(encoding="utf-8")
     assert (
         "    source: https://github.com/Multicorewareinc/x265/releases/download/4.2/"
         in text
     )
+    assert "CPython 3.15.2, whose module _dbm uses it" in text
+    assert "3.15.3" not in text
