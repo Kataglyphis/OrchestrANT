@@ -16,14 +16,20 @@ Python distributions
     windows-x64: licenses/antlr4-python3-runtime-LICENSE.txt
     windows-x64-directml-amd: licenses/antlr4-python3-runtime-LICENSE.txt
     windows-x64-directml-nvidia: licenses/antlr4-python3-runtime-LICENSE.txt
-- anyio==4.15.1 | MIT | linux-aarch64, linux-x86_64, windows-x64
+- anyio==4.15.1 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
-- certifi==2026.10.23 | MPL-2.0 | linux-aarch64, linux-x86_64, windows-x64
+- certifi==2026.10.23 | MPL-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     source: https://files.pythonhosted.org/packages/source/c/certifi/certifi-2026.10.23.tar.gz
     linux-aarch64: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
 - colorama==0.4.6 | BSD License | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     windows-arm64: runtime/Lib/site-packages/colorama-0.4.6.dist-info/licenses/LICENSE.txt
@@ -34,7 +40,7 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/contourpy-1.4.0.dist-info/licenses/LICENSE
@@ -44,7 +50,7 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/cycler-0.12.1.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/cycler-0.12.1.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/cycler-0.12.1.dist-info/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/cycler-0.12.1.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/cycler-0.12.1.dist-info/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/cycler-0.12.1.dist-info/LICENSE
     windows-arm64: runtime/Lib/site-packages/cycler-0.12.1.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/cycler-0.12.1.dist-info/LICENSE
@@ -70,55 +76,73 @@ Python distributions
     windows-x64: licenses/flatbuffers-LICENSE
     windows-x64-directml-amd: licenses/flatbuffers-LICENSE
     windows-x64-directml-nvidia: licenses/flatbuffers-LICENSE
-- flet==1.2.0 | Apache-2.0 | linux-aarch64, linux-x86_64, windows-x64
+- flet==1.2.0 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: licenses/flet-LICENSE
+    linux-aarch64-nvidia: licenses/flet-LICENSE
     linux-x86_64: licenses/flet-LICENSE
+    linux-x86_64-amd: licenses/flet-LICENSE
+    linux-x86_64-nvidia: licenses/flet-LICENSE
     windows-x64: licenses/flet-LICENSE
-- flet-desktop==1.2.0 | Apache-2.0 | linux-aarch64, linux-x86_64, windows-x64
+- flet-desktop==1.2.0 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: licenses/flet-LICENSE
+    linux-aarch64-nvidia: licenses/flet-LICENSE
     linux-x86_64: licenses/flet-LICENSE
+    linux-x86_64-amd: licenses/flet-LICENSE
+    linux-x86_64-nvidia: licenses/flet-LICENSE
     windows-x64: licenses/flet-LICENSE
 - fonttools==4.66.1 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/fonttools-4.66.1.dist-info/licenses/LICENSE
-- h11==0.16.0 | MIT | linux-aarch64, linux-x86_64, windows-x64
+- h11==0.16.0 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
     windows-x64: runtime/Lib/site-packages/h11-0.16.0.dist-info/licenses/LICENSE.txt
-- httpcore==1.0.9 | BSD-3-Clause | linux-aarch64, linux-x86_64, windows-x64
+- httpcore==1.0.9 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
     linux-x86_64: runtime/lib/python3.15/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
     windows-x64: runtime/Lib/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
-- httpx==0.28.1 | BSD-3-Clause | linux-aarch64, linux-x86_64, windows-x64
+- httpx==0.28.1 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
     linux-x86_64: runtime/lib/python3.15/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
     windows-x64: runtime/Lib/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md
 - hydra-core==1.3.8 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/hydra_core-1.3.8.dist-info/licenses/LICENSE
-- idna==3.20 | BSD-3-Clause | linux-aarch64, linux-x86_64, windows-x64
+- idna==3.20 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
     linux-x86_64: runtime/lib/python3.15/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
     windows-x64: runtime/Lib/site-packages/idna-3.20.dist-info/licenses/LICENSE.md
 - kiwisolver==1.5.1 | BSD License | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/kiwisolver-1.5.1.dist-info/licenses/LICENSE
@@ -134,47 +158,59 @@ Python distributions
     windows-x64: licenses/loguru-LICENSE
     windows-x64-directml-amd: licenses/loguru-LICENSE
     windows-x64-directml-nvidia: licenses/loguru-LICENSE
-- markdown-it-py==4.4.0 | MIT License | linux-aarch64, linux-x86_64, windows-x64
+- markdown-it-py==4.4.0 | MIT License | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/markdown_it_py-4.4.0.dist-info/licenses/LICENSE
 - matplotlib==3.11.2 | Python Software Foundation License | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     linux-x86_64: runtime/lib/python3.15/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.14/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.14/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/lib/python3.15/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     windows-arm64: runtime/Lib/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     windows-x64: runtime/Lib/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     windows-x64-directml-amd: runtime/Lib/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
     windows-x64-directml-nvidia: runtime/Lib/site-packages/matplotlib-3.11.2.dist-info/LICENSE; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU; runtime/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/LICENSE_STIX
-- mdurl==0.1.2 | MIT License | linux-aarch64, linux-x86_64, windows-x64
+- mdurl==0.1.2 | MIT License | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/mdurl-0.1.2.dist-info/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/mdurl-0.1.2.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/mdurl-0.1.2.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/mdurl-0.1.2.dist-info/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/mdurl-0.1.2.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/mdurl-0.1.2.dist-info/LICENSE
-- msgpack==1.2.4 | Apache-2.0 | linux-aarch64, linux-x86_64, windows-x64
+- msgpack==1.2.4 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
     linux-x86_64: runtime/lib/python3.15/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
     windows-x64: runtime/Lib/site-packages/msgpack-1.2.4.dist-info/licenses/COPYING
 - numpy==2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy/random/LICENSE.md
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy/random/LICENSE.md
     linux-x86_64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy/random/LICENSE.md
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.14/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.14/site-packages/numpy/ma/LICENSE; runtime/lib/python3.14/site-packages/numpy/random/LICENSE.md
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy/random/LICENSE.md
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/lib/python3.15/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/lib/python3.15/site-packages/numpy/ma/LICENSE; runtime/lib/python3.15/site-packages/numpy/random/LICENSE.md
     windows-arm64: runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/Lib/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/Lib/site-packages/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy/random/LICENSE.md
     windows-x64: runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/Lib/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/Lib/site-packages/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy/random/LICENSE.md
     windows-x64-directml-amd: runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/Lib/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/Lib/site-packages/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy/random/LICENSE.md
     windows-x64-directml-nvidia: runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/highway/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/distributions/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/philox/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md; runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md; runtime/Lib/site-packages/numpy/_core/include/numpy/random/LICENSE.txt; runtime/Lib/site-packages/numpy/ma/LICENSE; runtime/Lib/site-packages/numpy/random/LICENSE.md
-- oauthlib==4.0.1 | BSD-3-Clause | linux-aarch64, linux-x86_64, windows-x64
+- oauthlib==4.0.1 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE
 - omegaconf==2.3.1 | BSD License | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/omegaconf-2.3.1.dist-info/licenses/LICENSE
@@ -185,31 +221,34 @@ Python distributions
     windows-x64: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
     windows-x64-directml-amd: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
     windows-x64-directml-nvidia: runtime/Lib/site-packages/onnxruntime/LICENSE; runtime/Lib/site-packages/onnxruntime/ThirdPartyNotices.txt
-- onnxruntime-dnnl==1.31.1 | MIT License | linux-x86_64
+- onnxruntime-dnnl==1.31.1 | MIT License | linux-x86_64, linux-x86_64-amd
     linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt; runtime/lib/python3.15/site-packages/onnxruntime/licenses/oneDNN/LICENSE
-- onnxruntime-genai==0.19.0 | MIT License | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt; runtime/lib/python3.15/site-packages/onnxruntime/licenses/oneDNN/LICENSE
+- onnxruntime-genai==0.19.0 | MIT License | linux-aarch64, linux-x86_64, linux-x86_64-amd
     linux-aarch64: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
+- onnxruntime-genai-cuda==0.19.0 | MIT License | linux-aarch64-nvidia, linux-x86_64-nvidia
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime_genai/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
 - onnxruntime-genai-directml==0.19.0 | MIT License | windows-x64
     windows-x64: runtime/Lib/site-packages/onnxruntime_genai/LICENSE; runtime/Lib/site-packages/onnxruntime_genai/ThirdPartyNotices.txt
 - onnxruntime-gpu==1.31.1 | MIT License | linux-aarch64-nvidia, linux-x86_64-nvidia
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
-- onnxruntime-migraphx==1.30.0 | MIT License | linux-x86_64-amd
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/onnxruntime/LICENSE; runtime/lib/python3.14/site-packages/onnxruntime/ThirdPartyNotices.txt
 - onnxruntime-webgpu==1.31.1 | MIT License | linux-aarch64
     linux-aarch64: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
 - opencv-python==5.0.0.93 | Apache 2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/cv2/LICENSE.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/cv2/LICENSE.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/cv2/LICENSE.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.14/site-packages/cv2/LICENSE.txt; runtime/lib/python3.14/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.14/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/cv2/LICENSE.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/cv2/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/cv2/LICENSE.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt; runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE.txt
 - packaging==26.3 | Apache-2.0 OR BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/packaging-26.3.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/packaging-26.3.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/packaging-26.3.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/packaging-26.3.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/packaging-26.3.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/packaging-26.3.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/packaging-26.3.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/packaging-26.3.dist-info/licenses/LICENSE
@@ -219,31 +258,30 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
-- pip==26.0.1 | MIT | linux-x86_64-amd
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/AUTHORS.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/dependency_groups/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE; runtime/lib/python3.14/site-packages/pip-26.0.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/certifi/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/dependency_groups/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.14/site-packages/pip/_vendor/distro/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.14/site-packages/pip/_vendor/msgpack/COPYING; runtime/lib/python3.14/site-packages/pip/_vendor/packaging/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pygments/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/requests/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/rich/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/tomli/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/truststore/LICENSE; runtime/lib/python3.14/site-packages/pip/_vendor/urllib3/LICENSE.txt
-- protobuf==6.33.6 | 3-Clause BSD License | linux-x86_64-amd
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/protobuf-6.33.6.dist-info/LICENSE
-- protobuf==7.37.0 | BSD-3-Clause | linux-aarch64-nvidia, linux-x86_64-nvidia, windows-x64-directml-amd, windows-x64-directml-nvidia
-    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/protobuf-7.37.0.dist-info/LICENSE
-    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/protobuf-7.37.0.dist-info/LICENSE
+- pip==26.3 | MIT | linux-x86_64-amd
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/AUTHORS.txt; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/LICENSE.txt; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/certifi/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/distro/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/msgpack/COPYING; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/pygments/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/requests/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/rich/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/tomli/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/truststore/LICENSE; runtime/lib/python3.15/site-packages/pip-26.3.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt; runtime/lib/python3.15/site-packages/pip/_vendor/cachecontrol/LICENSE.txt; runtime/lib/python3.15/site-packages/pip/_vendor/certifi/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/distlib/LICENSE.txt; runtime/lib/python3.15/site-packages/pip/_vendor/distro/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/idna/LICENSE.md; runtime/lib/python3.15/site-packages/pip/_vendor/msgpack/COPYING; runtime/lib/python3.15/site-packages/pip/_vendor/packaging/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/pkg_resources/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/platformdirs/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/pygments/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/pyproject_hooks/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/requests/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/resolvelib/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/rich/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/tomli/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/tomli_w/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/truststore/LICENSE; runtime/lib/python3.15/site-packages/pip/_vendor/urllib3/LICENSE.txt
+- protobuf==7.37.0 | BSD-3-Clause | windows-x64-directml-amd, windows-x64-directml-nvidia
     windows-x64-directml-amd: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/protobuf-7.37.0.dist-info/LICENSE
-- protobuf==7.37.1 | BSD-3-Clause | linux-aarch64, linux-x86_64, windows-arm64, windows-x64
+- protobuf==7.37.1 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/protobuf-7.37.1.dist-info/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/protobuf-7.37.1.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/protobuf-7.37.1.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/protobuf-7.37.1.dist-info/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/protobuf-7.37.1.dist-info/LICENSE
     windows-arm64: runtime/Lib/site-packages/protobuf-7.37.1.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/protobuf-7.37.1.dist-info/LICENSE
 - psutil==7.2.2 | BSD-3-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/psutil-7.2.2.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/psutil-7.2.2.dist-info/LICENSE
     windows-arm64: runtime/Lib/site-packages/psutil-7.2.2.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/psutil-7.2.2.dist-info/LICENSE
@@ -253,21 +291,24 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/py_cpuinfo2-10.1.1.dist-info/licenses/LICENSE
-- Pygments==2.21.0 | BSD-2-Clause | linux-aarch64, linux-x86_64, windows-x64
+- Pygments==2.21.0 | BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/lib/python3.15/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/pygments-2.21.0.dist-info/licenses/AUTHORS; runtime/Lib/site-packages/pygments-2.21.0.dist-info/licenses/LICENSE
 - pyparsing==3.3.3 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/pyparsing-3.3.3.dist-info/licenses/LICENSE
@@ -277,7 +318,7 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
     windows-arm64: runtime/Lib/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/python_dateutil-2.9.0.post0.dist-info/LICENSE
@@ -287,25 +328,31 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     windows-arm64: runtime/Lib/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/pyyaml-6.0.3.dist-info/licenses/LICENSE
-- repath==0.9.0 | MIT | linux-aarch64, linux-x86_64, windows-x64
+- repath==0.9.0 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/repath-0.9.0.dist-info/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/repath-0.9.0.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/repath-0.9.0.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/repath-0.9.0.dist-info/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/repath-0.9.0.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/repath-0.9.0.dist-info/LICENSE
-- rich==15.0.0 | MIT | linux-aarch64, linux-x86_64, windows-x64
+- rich==15.0.0 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     linux-aarch64: runtime/lib/python3.15/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
     windows-x64: runtime/Lib/site-packages/rich-15.0.0.dist-info/licenses/LICENSE
 - six==1.17.0 | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: runtime/lib/python3.15/site-packages/six-1.17.0.dist-info/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/six-1.17.0.dist-info/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/six-1.17.0.dist-info/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/six-1.17.0.dist-info/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/six-1.17.0.dist-info/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/six-1.17.0.dist-info/LICENSE
     windows-arm64: runtime/Lib/site-packages/six-1.17.0.dist-info/LICENSE
     windows-x64: runtime/Lib/site-packages/six-1.17.0.dist-info/LICENSE
@@ -316,7 +363,7 @@ Python distributions
     linux-aarch64: runtime/lib/python3.15/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
     linux-x86_64: runtime/lib/python3.15/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
     windows-arm64: runtime/Lib/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
     windows-x64: runtime/Lib/site-packages/tqdm-4.70.1.dist-info/licenses/LICENCE
@@ -380,37 +427,41 @@ Native components outside site-packages
     linux-x86_64: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
     linux-x86_64-amd: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
     linux-x86_64-nvidia: licenses/pcre2/10.46/LICENCE.txt; licenses/pcre2/10.46/copyright
-- libICE | MIT-open-group AND HPND AND HPND-sell-variant AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- libICE | MIT-open-group AND HPND AND HPND-sell-variant AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/xorg/lib/libice
     files: runtime/lib/libICE.so.6
     notice: Parts: MIT-open-group (the library); HPND-sell-variant (icetrans.c); MIT-open-group AND HPND AND MIT (xtrans, compiled in). Ubuntu's libice6_1.1.1-1build1.
     linux-aarch64: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
     linux-aarch64-nvidia: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
     linux-x86_64: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
+    linux-x86_64-amd: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
     linux-x86_64-nvidia: licenses/libice/copyright; licenses/libice/icetrans.c.txt; licenses/libice/xtrans/COPYING
-- libSM | MIT AND MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- libSM | MIT AND MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/xorg/lib/libsm
     files: runtime/lib/libSM.so.6
     notice: Ubuntu's libsm6_1.2.6-1build1.
     linux-aarch64: licenses/libsm/COPYING; licenses/libsm/copyright
     linux-aarch64-nvidia: licenses/libsm/COPYING; licenses/libsm/copyright
     linux-x86_64: licenses/libsm/COPYING; licenses/libsm/copyright
+    linux-x86_64-amd: licenses/libsm/COPYING; licenses/libsm/copyright
     linux-x86_64-nvidia: licenses/libsm/COPYING; licenses/libsm/copyright
-- libX11 | MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause AND ICU | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- libX11 | MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause AND ICU | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/xorg/lib/libx11
     files: runtime/lib/libX11.so.6
     notice: Parts: MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND TekHVC AND BSD-1-Clause (the library); ICU (the list of allowed hosts); MIT-open-group AND HPND AND MIT (xtrans, compiled in). Ubuntu's libx11-6_1.8.13-1ubuntu0.1.
     linux-aarch64: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
     linux-aarch64-nvidia: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
     linux-x86_64: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
+    linux-x86_64-amd: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
     linux-x86_64-nvidia: licenses/libx11/Host.c.txt; licenses/libx11/copyright; licenses/libx11/xtrans/COPYING
-- libXext | MIT AND MIT-open-group AND X11 AND X11-no-permit-persons AND HPND AND HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- libXext | MIT AND MIT-open-group AND X11 AND X11-no-permit-persons AND HPND AND HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/xorg/lib/libxext
     files: runtime/lib/libXext.so.6
     notice: Ubuntu's libxext6_1.3.4-1build3.
     linux-aarch64: licenses/libxext/copyright
     linux-aarch64-nvidia: licenses/libxext/copyright
     linux-x86_64: licenses/libxext/copyright
+    linux-x86_64-amd: licenses/libxext/copyright
     linux-x86_64-nvidia: licenses/libxext/copyright
 - CPython | Python-2.0.1 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND HPND AND HPND-SMC AND MIT-CMU AND dtoa AND Apache-2.0 AND ISC AND Unicode-3.0 AND Zlib AND LicenseRef-Gottner-getopt AND LicenseRef-Loewis-localemodule AND LicenseRef-Ellinghouse-cursesmodule AND LicenseRef-Dickenson-winsound AND LicenseRef-pyrepl AND LicenseRef-eGenix-platform AND LicenseRef-PyUnit | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://www.python.org/downloads/source/
@@ -419,7 +470,7 @@ Native components outside site-packages
     linux-aarch64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt
     linux-aarch64-nvidia: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt
     linux-x86_64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.15/LICENSE.txt
-    linux-x86_64-amd: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.14/LICENSE.txt
+    linux-x86_64-amd: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.15/LICENSE.txt
     linux-x86_64-nvidia: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/cursesmodule.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/syslogmodule.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/lib/python3.15/LICENSE.txt
     windows-arm64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
     windows-x64: licenses/cpython/LICENSE; licenses/cpython/Objects-unicodeobject.c.txt; licenses/cpython/PC-winsound.c.txt; licenses/cpython/Python-getopt.c.txt; licenses/cpython/expat/COPYING; licenses/cpython/hacl-Hacl_Hash_SHA2.c.txt; licenses/cpython/license.rst; licenses/cpython/localemodule.c.txt; licenses/cpython/logging.py.txt; licenses/cpython/optparse.py.txt; licenses/cpython/platform.py.txt; licenses/cpython/pyrepl-reader.py.txt; licenses/cpython/sqlite-connection.c.txt; licenses/cpython/sqlite-microprotocols.c.txt; licenses/cpython/tarfile.py.txt; licenses/cpython/turtle.py.txt; licenses/cpython/unittest.py.txt; licenses/cpython/windows-processes.c.txt; licenses/cpython/xml-etree-ElementTree.py.txt; runtime/LICENSE.txt
@@ -612,12 +663,25 @@ Native components outside site-packages
     files: runtime/Lib/site-packages/cv2/bin/cudnn64_9.dll
     notice: Part of the Windows OpenCV closure.
     windows-x64-directml-nvidia: licenses/cudnn/LICENSE
-- ONNX Runtime GenAI, with llguidance linked in | MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0) | linux-aarch64, linux-x86_64, windows-x64
+- ONNX Runtime plugin execution provider for AMD GPUs (MIGraphX) | MIT AND Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | linux-x86_64-amd
+    source: https://github.com/onnxruntime/onnxruntime-ep-amdgpu
+    files: runtime/lib/python3.*/site-packages/onnxruntime/capi/libmigraphx-ep.so
+    notice: Parts: MIT (the plugin); MIT (fmt, GSL and utf8_range, linked in); Apache-2.0 (Abseil, FlatBuffers and ONNX, linked in); BSD-3-Clause (Protocol Buffers, linked in); BSL-1.0 (range-v3, linked in). The ANTfrastructure chain build, at the hub's ORT_AMDGPU_EP_COMMIT, with the parts linked in at its ORT_AMDGPU_EP_* pins.
+    linux-x86_64-amd: licenses/onnxruntime-ep-amdgpu/Apache-2.0.txt; licenses/onnxruntime-ep-amdgpu/LICENSE; licenses/onnxruntime-ep-amdgpu/LICENSES/Apache-2.0.txt; licenses/onnxruntime-ep-amdgpu/LICENSES/BSD-3-Clause.txt; licenses/onnxruntime-ep-amdgpu/LICENSES/LLVM-exception.txt; licenses/onnxruntime-ep-amdgpu/LICENSES/MIT.txt; licenses/onnxruntime-ep-amdgpu/LICENSES/MPL-2.0.txt; licenses/onnxruntime-ep-amdgpu/absl/LICENSE; licenses/onnxruntime-ep-amdgpu/fmt/LICENSE; licenses/onnxruntime-ep-amdgpu/gsl/LICENSE; licenses/onnxruntime-ep-amdgpu/protobuf/LICENSE; licenses/onnxruntime-ep-amdgpu/protobuf/utf8_range/LICENSE; licenses/onnxruntime-ep-amdgpu/range-v3/LICENSE.txt
+- ONNX Runtime, the core of AMD's plugin | MIT | linux-x86_64-amd
+    source: https://github.com/microsoft/onnxruntime
+    files: runtime/lib/python3.*/site-packages/onnxruntime/capi/libonnxruntime.so.1
+    notice: The ANTfrastructure chain build.
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/onnxruntime/LICENSE; runtime/lib/python3.15/site-packages/onnxruntime/ThirdPartyNotices.txt
+- ONNX Runtime GenAI, with llguidance linked in | MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0) | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     source: https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer
     files: runtime/lib/python3.*/site-packages/onnxruntime_genai/*.so; runtime/Lib/site-packages/onnxruntime_genai/onnxruntime-genai*.dll; runtime/Lib/site-packages/onnxruntime_genai/*.pyd
     notice: Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. The ANTfrastructure chain build.
     linux-aarch64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
+    linux-aarch64-nvidia: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
     linux-x86_64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
+    linux-x86_64-amd: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
+    linux-x86_64-nvidia: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/libjpeg/README.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt; licenses/onnxruntime-genai/png.h.txt; licenses/onnxruntime-genai/zlib.h.txt
     windows-x64: licenses/onnxruntime-genai/LICENSE; licenses/onnxruntime-genai/MPL-2.0.txt; licenses/onnxruntime-genai/ThirdPartyNotices.txt; licenses/onnxruntime-genai/dlib/LICENSE.txt; licenses/onnxruntime-genai/image_resample.c.txt; licenses/onnxruntime-genai/minja.hpp.txt; licenses/onnxruntime-genai/minja/LICENSE; licenses/onnxruntime-genai/onnxruntime-extensions/ThirdPartyNotices.txt
 - Microsoft DirectX 12 Agility SDK runtime (D3D12Core) | LicenseRef-Microsoft-DirectX | windows-x64
     source: https://www.nuget.org/packages/Microsoft.Direct3D.D3D12
@@ -758,27 +822,30 @@ Native components outside site-packages
     linux-x86_64: licenses/zlib/1.3.1/LICENSE
     linux-x86_64-amd: licenses/zlib/1.3.1/LICENSE
     linux-x86_64-nvidia: licenses/zlib/1.3.1/LICENSE
-- bzip2 | bzip2-1.0.6 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- bzip2 | bzip2-1.0.6 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://sourceware.org/bzip2/
     files: runtime/lib/libbz2*
     linux-aarch64: licenses/bzip2/LICENSE
     linux-aarch64-nvidia: licenses/bzip2/LICENSE
     linux-x86_64: licenses/bzip2/LICENSE
+    linux-x86_64-amd: licenses/bzip2/LICENSE
     linux-x86_64-nvidia: licenses/bzip2/LICENSE
-- XZ Utils (liblzma) | 0BSD | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- XZ Utils (liblzma) | 0BSD | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://tukaani.org/xz/
     files: runtime/lib/liblzma*
     linux-aarch64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
     linux-aarch64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
     linux-x86_64: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
+    linux-x86_64-amd: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
     linux-x86_64-nvidia: licenses/xz/COPYING; licenses/xz/COPYING.0BSD
-- Zstandard | (BSD-3-Clause OR GPL-2.0-only) AND MIT AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia
+- Zstandard | (BSD-3-Clause OR GPL-2.0-only) AND MIT AND BSD-2-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libzstd/1.5.7+dfsg-3ubuntu0.1
     files: runtime/lib/libzstd*
     notice: Parts: BSD-3-Clause OR GPL-2.0-only (the library); MIT (the suffix sorting of the dictionary builder, from libdivsufsort-lite); BSD-2-Clause (the decoders of the formats before 0.8, in Ubuntu's library only).
     linux-aarch64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
     linux-aarch64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
     linux-x86_64: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
+    linux-x86_64-amd: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
     linux-x86_64-nvidia: licenses/zstd/GPL-2.0.txt; licenses/zstd/LICENSE; licenses/zstd/divsufsort.c.txt; licenses/zstd/zstd_v05.c.txt
 - OpenSSL | Apache-2.0 AND BSD-3-Clause AND BSD-Source-Code | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-nvidia, windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://github.com/openssl/openssl
@@ -845,76 +912,96 @@ Native components outside site-packages
     windows-x64: licenses/libtommath/LICENSE
     windows-x64-directml-amd: licenses/libtommath/LICENSE
     windows-x64-directml-nvidia: licenses/libtommath/LICENSE
-- libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+- libcamera | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/camera/libcamera/-/tree/v0.8.0
     files: runtime/lib/libcamera*
     linux-aarch64: licenses/libcamera/LGPL-2.1.txt
     linux-aarch64-nvidia: licenses/libcamera/LGPL-2.1.txt
     linux-x86_64: licenses/libcamera/LGPL-2.1.txt
+    linux-x86_64-amd: licenses/libcamera/LGPL-2.1.txt
+    linux-x86_64-nvidia: licenses/libcamera/LGPL-2.1.txt
 - libpisp (Raspberry Pi) | BSD-2-Clause AND MIT | linux-aarch64, linux-aarch64-nvidia
     source: https://github.com/raspberrypi/libpisp
     files: runtime/lib/libpisp*
     notice: Parts: BSD-2-Clause (the library); MIT (nlohmann/json, compiled in). Its four kernel uapi headers are GPL-2.0-only WITH Linux-syscall-note, which leaves userspace code that uses them under its own license.
     linux-aarch64: licenses/libpisp/BSD-2-Clause.txt; licenses/libpisp/nlohmann-json-LICENSE.MIT
     linux-aarch64-nvidia: licenses/libpisp/BSD-2-Clause.txt; licenses/libpisp/nlohmann-json-LICENSE.MIT
-- libyaml | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+- libyaml | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/yaml/libyaml
     files: runtime/lib/libyaml*
     linux-aarch64: licenses/libyaml/License
     linux-aarch64-nvidia: licenses/libyaml/License
     linux-x86_64: licenses/libyaml/License
-- elfutils (libdw, libelf) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/libyaml/License
+    linux-x86_64-nvidia: licenses/libyaml/License
+- elfutils (libdw, libelf) | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/elfutils/0.194-4
     files: runtime/lib/libdw*; runtime/lib/libelf*
     linux-aarch64: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
     linux-aarch64-nvidia: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
     linux-x86_64: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
-- GnuTLS | LGPL-2.1-or-later AND (GPL-2.0-or-later OR LGPL-3.0-or-later) AND BSD-3-Clause AND MIT AND BSD-2-Clause AND CC0-1.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
+    linux-x86_64-nvidia: licenses/elfutils/GPL-2.0.txt; licenses/elfutils/GPL-3.0.txt; licenses/elfutils/LGPL-3.0.txt
+- GnuTLS | LGPL-2.1-or-later AND (GPL-2.0-or-later OR LGPL-3.0-or-later) AND BSD-3-Clause AND MIT AND BSD-2-Clause AND CC0-1.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/gnutls28/3.8.12-2ubuntu1.1
     files: runtime/lib/libgnutls*
     notice: Parts: LGPL-2.1-or-later (the library); GPL-2.0-or-later OR LGPL-3.0-or-later (the GOST algorithms and the other code taken from Nettle); BSD-3-Clause (the assembler code for AES, SHA and GHASH); BSD-3-Clause (inih, which reads the configuration file); MIT (the GOST 28147-89 and Magma ciphers, with their key wrap and CMAC); BSD-2-Clause (the drawing of a key's fingerprint, from OpenBSD); CC0-1.0 (the hexadecimal conversion, from CCAN). Its AES code for processors with SSSE3 is Mike Hamburg's public domain code.
     linux-aarch64: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
     linux-aarch64-nvidia: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
     linux-x86_64: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
-- Nettle (libnettle, libhogweed) | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
+    linux-x86_64-nvidia: licenses/gnutls/CC0; licenses/gnutls/GPL-2.0.txt; licenses/gnutls/GPL-3.0.txt; licenses/gnutls/LGPL-2.1.txt; licenses/gnutls/LGPL-3.0.txt; licenses/gnutls/aesni-x86_64.s.txt; licenses/gnutls/gost28147.c.txt; licenses/gnutls/inih/LICENSE.txt; licenses/gnutls/randomart.c.txt
+- Nettle (libnettle, libhogweed) | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/nettle/3.10.2-1
     files: runtime/lib/libnettle*; runtime/lib/libhogweed*
     notice: Parts: GPL-2.0-or-later OR LGPL-3.0-or-later (the library); MIT (the Poly1305 and GOST code).
     linux-aarch64: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
     linux-aarch64-nvidia: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
     linux-x86_64: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
-- GMP | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
+    linux-x86_64-nvidia: licenses/nettle/GPL-2.0.txt; licenses/nettle/GPL-3.0.txt; licenses/nettle/LGPL-3.0.txt; licenses/nettle/gost28147.c.txt; licenses/nettle/poly1305-internal.c.txt
+- GMP | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/gmp/2:6.3.0+dfsg-5ubuntu2
     files: runtime/lib/libgmp*
     linux-aarch64: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
     linux-aarch64-nvidia: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
     linux-x86_64: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
-- libidn2 | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND Unicode-DFS-2016 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
+    linux-x86_64-nvidia: licenses/gmp/GPL-2.0.txt; licenses/gmp/GPL-3.0.txt; licenses/gmp/LGPL-3.0.txt
+- libidn2 | (GPL-2.0-or-later OR LGPL-3.0-or-later) AND Unicode-DFS-2016 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libidn2/2.3.8-4build1
     files: runtime/lib/libidn2*
     notice: Parts: GPL-2.0-or-later OR LGPL-3.0-or-later (the library); Unicode-DFS-2016 (the Unicode data tables, compiled in).
     linux-aarch64: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
     linux-aarch64-nvidia: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
     linux-x86_64: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
-- libunistring | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
+    linux-x86_64-nvidia: licenses/libidn2/COPYING.unicode; licenses/libidn2/GPL-2.0.txt; licenses/libidn2/GPL-3.0.txt; licenses/libidn2/LGPL-3.0.txt
+- libunistring | GPL-2.0-or-later OR LGPL-3.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libunistring/1.3-2build1
     files: runtime/lib/libunistring*
     linux-aarch64: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
     linux-aarch64-nvidia: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
     linux-x86_64: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
-- libtasn1 | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
+    linux-x86_64-nvidia: licenses/libunistring/GPL-2.0.txt; licenses/libunistring/GPL-3.0.txt; licenses/libunistring/LGPL-3.0.txt
+- libtasn1 | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libtasn1-6/4.21.0-2
     files: runtime/lib/libtasn1*
     linux-aarch64: licenses/libtasn1/LGPL-2.1.txt
     linux-aarch64-nvidia: licenses/libtasn1/LGPL-2.1.txt
     linux-x86_64: licenses/libtasn1/LGPL-2.1.txt
-- p11-kit | BSD-3-Clause AND ISC | linux-aarch64, linux-aarch64-nvidia, linux-x86_64
+    linux-x86_64-amd: licenses/libtasn1/LGPL-2.1.txt
+    linux-x86_64-nvidia: licenses/libtasn1/LGPL-2.1.txt
+- p11-kit | BSD-3-Clause AND ISC | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/p11-glue/p11-kit
     files: runtime/lib/libp11-kit*
     notice: Parts: BSD-3-Clause (the library); ISC (the SHA-1 code).
     linux-aarch64: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
     linux-aarch64-nvidia: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
     linux-x86_64: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
+    linux-x86_64-amd: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
+    linux-x86_64-nvidia: licenses/p11-kit/COPYING; licenses/p11-kit/hash.c.txt
 - libglvnd (libGLdispatch, libGLESv2) | MIT AND BSD-1-Clause | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/glvnd/libglvnd
     files: runtime/lib/libGLdispatch*; runtime/lib/libGLESv2*; runtime/lib/libGLX*; runtime/lib/libEGL*; runtime/lib/libOpenGL*
@@ -928,33 +1015,48 @@ Native components outside site-packages
     source: https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
     files: runtime/*140*.dll; runtime/DLLs/*140*.dll; runtime/Lib/site-packages/cv2/bin/*140*.dll; runtime/Lib/site-packages/*.libs/msvcp140-*.dll; flet-client/windows/*140*.dll
     notice: Distributable Code of Microsoft Visual Studio, not open source, redistributed under its license terms: https://visualstudio.microsoft.com/license-terms/.
-- Flet's desktop client, with the Flutter engine and its plugins | Apache-2.0 AND BSD-3-Clause AND MIT | linux-aarch64, linux-x86_64, windows-x64
+- Flet's desktop client, with the Flutter engine and its plugins | Apache-2.0 AND BSD-3-Clause AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64
     source: https://github.com/flet-dev/flet/tree/v1.2.0/client
     files: flet-client/linux/flet.bin; flet-client/linux/lib/*.so; flet-client/windows/*.exe; flet-client/windows/*.dll; flet-client/windows/data/app.so
     notice: NOTICES.Z is gzip: every package in the client, with its text.
     linux-aarch64: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
+    linux-aarch64-nvidia: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
     linux-x86_64: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
+    linux-x86_64-amd: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
+    linux-x86_64-nvidia: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
     windows-x64: flet-client/windows/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
-- AT-SPI and ATK, from Ubuntu | LGPL-2.1-or-later AND LGPL-2.0-or-later | linux-aarch64, linux-x86_64
+- AT-SPI and ATK, from Ubuntu | LGPL-2.1-or-later AND LGPL-2.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/at-spi2-core/2.60.4-0ubuntu0.1
     files: runtime/lib/libatk-1.0.so.0; runtime/lib/libatk-bridge-2.0.so.0; runtime/lib/libatspi.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64; licenses/gtk-runtime/copyright/libatk1.0-0t64; licenses/gtk-runtime/copyright/libatspi2.0-0t64
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64; licenses/gtk-runtime/copyright/libatk1.0-0t64; licenses/gtk-runtime/copyright/libatspi2.0-0t64
     linux-x86_64: licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64; licenses/gtk-runtime/copyright/libatk1.0-0t64; licenses/gtk-runtime/copyright/libatspi2.0-0t64
-- Brotli, from Ubuntu | MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64; licenses/gtk-runtime/copyright/libatk1.0-0t64; licenses/gtk-runtime/copyright/libatspi2.0-0t64
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libatk-bridge2.0-0t64; licenses/gtk-runtime/copyright/libatk1.0-0t64; licenses/gtk-runtime/copyright/libatspi2.0-0t64
+- Brotli, from Ubuntu | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/brotli/1.2.0-3ubuntu0.1
     files: runtime/lib/libbrotlicommon.so.1; runtime/lib/libbrotlidec.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libbrotli1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libbrotli1
     linux-x86_64: licenses/gtk-runtime/copyright/libbrotli1
-- Cairo, from Ubuntu | LGPL-2.1-only OR MPL-1.1 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libbrotli1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libbrotli1
+- Cairo, from Ubuntu | LGPL-2.1-only OR MPL-1.1 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/cairo/1.18.4-3
     files: runtime/lib/libcairo-gobject.so.2; runtime/lib/libcairo.so.2
     linux-aarch64: licenses/gtk-runtime/copyright/libcairo-gobject2; licenses/gtk-runtime/copyright/libcairo2
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libcairo-gobject2; licenses/gtk-runtime/copyright/libcairo2
     linux-x86_64: licenses/gtk-runtime/copyright/libcairo-gobject2; licenses/gtk-runtime/copyright/libcairo2
-- D-Bus, from Ubuntu | AFL-2.1 OR GPL-2.0-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libcairo-gobject2; licenses/gtk-runtime/copyright/libcairo2
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libcairo-gobject2; licenses/gtk-runtime/copyright/libcairo2
+- D-Bus, from Ubuntu | AFL-2.1 OR GPL-2.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/dbus/1.16.2-2ubuntu4.1
     files: runtime/lib/libdbus-1.so.3
     linux-aarch64: licenses/gtk-runtime/copyright/libdbus-1-3
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libdbus-1-3
     linux-x86_64: licenses/gtk-runtime/copyright/libdbus-1-3
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libdbus-1-3
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libdbus-1-3
 - Expat | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://libexpat.github.io/
     files: runtime/lib/libexpat.so.1
@@ -964,171 +1066,270 @@ Native components outside site-packages
     linux-x86_64: licenses/expat/COPYING
     linux-x86_64-amd: licenses/expat/COPYING
     linux-x86_64-nvidia: licenses/expat/COPYING
-- Fontconfig, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-x86_64
+- Fontconfig, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/fontconfig/2.17.1-3ubuntu1
     files: runtime/lib/libfontconfig.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libfontconfig1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libfontconfig1
     linux-x86_64: licenses/gtk-runtime/copyright/libfontconfig1
-- FreeType, from Ubuntu | FTL OR GPL-2.0-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libfontconfig1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libfontconfig1
+- FreeType, from Ubuntu | FTL OR GPL-2.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/freetype/2.14.2+dfsg-1ubuntu0.2
     files: runtime/lib/libfreetype.so.6
     linux-aarch64: licenses/gtk-runtime/copyright/libfreetype6
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libfreetype6
     linux-x86_64: licenses/gtk-runtime/copyright/libfreetype6
-- FriBidi, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libfreetype6
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libfreetype6
+- FriBidi, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/fribidi/1.0.16-5
     files: runtime/lib/libfribidi.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libfribidi0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libfribidi0
     linux-x86_64: licenses/gtk-runtime/copyright/libfribidi0
-- GdkPixbuf, from Ubuntu | LGPL-2.1-or-later AND LGPL-2.0-or-later AND CC0-1.0 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libfribidi0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libfribidi0
+- GdkPixbuf, from Ubuntu | LGPL-2.1-or-later AND LGPL-2.0-or-later AND CC0-1.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/gdk-pixbuf/2.44.5+dfsg-4ubuntu1
     files: runtime/lib/libgdk_pixbuf-2.0.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0
     linux-x86_64: licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0
-- Glycin, from Ubuntu | LGPL-2.1-or-later OR MPL-2.0 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libgdk-pixbuf-2.0-0
+- Glycin, from Ubuntu | LGPL-2.1-or-later OR MPL-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/glycin/2.1.5+ds-0ubuntu0.2
     files: runtime/lib/libglycin-2.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libglycin-2-0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libglycin-2-0
     linux-x86_64: licenses/gtk-runtime/copyright/libglycin-2-0
-- Graphite2, from Ubuntu | LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libglycin-2-0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libglycin-2-0
+- Graphite2, from Ubuntu | LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/graphite2/1.3.14-11ubuntu1.1
     files: runtime/lib/libgraphite2.so.3
     linux-aarch64: licenses/gtk-runtime/copyright/libgraphite2-3
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libgraphite2-3
     linux-x86_64: licenses/gtk-runtime/copyright/libgraphite2-3
-- GTK 3, from Ubuntu | LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libgraphite2-3
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libgraphite2-3
+- GTK 3, from Ubuntu | LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/gtk+3.0/3.24.52-0ubuntu1
     files: runtime/lib/libgdk-3.so.0; runtime/lib/libgtk-3.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libgtk-3-0t64
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libgtk-3-0t64
     linux-x86_64: licenses/gtk-runtime/copyright/libgtk-3-0t64
-- HarfBuzz, from Ubuntu | MIT-Modern-Variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libgtk-3-0t64
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libgtk-3-0t64
+- HarfBuzz, from Ubuntu | MIT-Modern-Variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/harfbuzz/12.3.2-2
     files: runtime/lib/libharfbuzz.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libharfbuzz0b
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libharfbuzz0b
     linux-x86_64: licenses/gtk-runtime/copyright/libharfbuzz0b
-- Little CMS, from Ubuntu | MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libharfbuzz0b
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libharfbuzz0b
+- Little CMS, from Ubuntu | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/lcms2/2.17-1ubuntu0.2
     files: runtime/lib/liblcms2.so.2
     linux-aarch64: licenses/gtk-runtime/copyright/liblcms2-2
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/liblcms2-2
     linux-x86_64: licenses/gtk-runtime/copyright/liblcms2-2
-- libdatrie, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/liblcms2-2
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/liblcms2-2
+- libdatrie, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libdatrie/0.2.14-1
     files: runtime/lib/libdatrie.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libdatrie1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libdatrie1
     linux-x86_64: licenses/gtk-runtime/copyright/libdatrie1
-- libepoxy, from Ubuntu | MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libdatrie1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libdatrie1
+- libepoxy, from Ubuntu | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libepoxy/1.5.10-2build1
     files: runtime/lib/libepoxy.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libepoxy0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libepoxy0
     linux-x86_64: licenses/gtk-runtime/copyright/libepoxy0
-- Libgcrypt, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libepoxy0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libepoxy0
+- Libgcrypt, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libgcrypt20/1.12.0-2ubuntu1.1
     files: runtime/lib/libgcrypt.so.20
     linux-aarch64: licenses/gtk-runtime/copyright/libgcrypt20
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libgcrypt20
     linux-x86_64: licenses/gtk-runtime/copyright/libgcrypt20
-- libgpg-error, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libgcrypt20
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libgcrypt20
+- libgpg-error, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libgpg-error/1.58-2
     files: runtime/lib/libgpg-error.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libgpg-error0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libgpg-error0
     linux-x86_64: licenses/gtk-runtime/copyright/libgpg-error0
-- libpng, from Ubuntu | libpng-2.0 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libgpg-error0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libgpg-error0
+- libpng, from Ubuntu | libpng-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libpng1.6/1.6.57-1ubuntu0.1
     files: runtime/lib/libpng16.so.16
     linux-aarch64: licenses/gtk-runtime/copyright/libpng16-16t64
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libpng16-16t64
     linux-x86_64: licenses/gtk-runtime/copyright/libpng16-16t64
-- libseccomp, from Ubuntu | LGPL-2.1-only | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libpng16-16t64
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libpng16-16t64
+- libseccomp, from Ubuntu | LGPL-2.1-only | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libseccomp/2.6.0-2ubuntu5
     files: runtime/lib/libseccomp.so.2
     linux-aarch64: licenses/gtk-runtime/copyright/libseccomp2
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libseccomp2
     linux-x86_64: licenses/gtk-runtime/copyright/libseccomp2
-- libsecret, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libseccomp2
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libseccomp2
+- libsecret, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libsecret/0.21.7-2build1
     files: runtime/lib/libsecret-1.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libsecret-1-0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libsecret-1-0
     linux-x86_64: licenses/gtk-runtime/copyright/libsecret-1-0
-- libselinux, from Ubuntu | LicenseRef-Public-Domain | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libsecret-1-0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libsecret-1-0
+- libselinux, from Ubuntu | LicenseRef-Public-Domain | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libselinux/3.9-4build1
     files: runtime/lib/libselinux.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libselinux1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libselinux1
     linux-x86_64: licenses/gtk-runtime/copyright/libselinux1
-- libthai, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libselinux1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libselinux1
+- libthai, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libthai/0.1.30-1
     files: runtime/lib/libthai.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libthai0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libthai0
     linux-x86_64: licenses/gtk-runtime/copyright/libthai0
-- libXcomposite, from Ubuntu | MIT AND HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libthai0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libthai0
+- libXcomposite, from Ubuntu | MIT AND HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxcomposite/1:0.4.6-1build1
     files: runtime/lib/libXcomposite.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxcomposite1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxcomposite1
     linux-x86_64: licenses/gtk-runtime/copyright/libxcomposite1
-- libXcursor, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxcomposite1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxcomposite1
+- libXcursor, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxcursor/1:1.2.3-1build1
     files: runtime/lib/libXcursor.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxcursor1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxcursor1
     linux-x86_64: licenses/gtk-runtime/copyright/libxcursor1
-- libXdamage, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxcursor1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxcursor1
+- libXdamage, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxdamage/1:1.1.7-1
     files: runtime/lib/libXdamage.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxdamage1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxdamage1
     linux-x86_64: licenses/gtk-runtime/copyright/libxdamage1
-- libXfixes, from Ubuntu | MIT AND HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxdamage1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxdamage1
+- libXfixes, from Ubuntu | MIT AND HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxfixes/1:6.0.0-2build2
     files: runtime/lib/libXfixes.so.3
     linux-aarch64: licenses/gtk-runtime/copyright/libxfixes3
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxfixes3
     linux-x86_64: licenses/gtk-runtime/copyright/libxfixes3
-- libXi, from Ubuntu | MIT AND MIT-open-group AND HPND | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxfixes3
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxfixes3
+- libXi, from Ubuntu | MIT AND MIT-open-group AND HPND | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxi/2:1.8.2-2ubuntu0.26.04.2
     files: runtime/lib/libXi.so.6
     linux-aarch64: licenses/gtk-runtime/copyright/libxi6
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxi6
     linux-x86_64: licenses/gtk-runtime/copyright/libxi6
-- libXinerama, from Ubuntu | MIT AND MIT-open-group | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxi6
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxi6
+- libXinerama, from Ubuntu | MIT AND MIT-open-group | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxinerama/2:1.1.4-3build2
     files: runtime/lib/libXinerama.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxinerama1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxinerama1
     linux-x86_64: licenses/gtk-runtime/copyright/libxinerama1
-- libxkbcommon, from Ubuntu | MIT AND HPND AND HPND-sell-variant AND X11 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxinerama1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxinerama1
+- libxkbcommon, from Ubuntu | MIT AND HPND AND HPND-sell-variant AND X11 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxkbcommon/1.13.1-1
     files: runtime/lib/libxkbcommon.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libxkbcommon0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxkbcommon0
     linux-x86_64: licenses/gtk-runtime/copyright/libxkbcommon0
-- libXrandr, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxkbcommon0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxkbcommon0
+- libXrandr, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxrandr/2:1.5.4-1build1
     files: runtime/lib/libXrandr.so.2
     linux-aarch64: licenses/gtk-runtime/copyright/libxrandr2
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxrandr2
     linux-x86_64: licenses/gtk-runtime/copyright/libxrandr2
-- libXrender, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxrandr2
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxrandr2
+- libXrender, from Ubuntu | HPND-sell-variant | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxrender/1:0.9.12-1ubuntu0.26.04.1
     files: runtime/lib/libXrender.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxrender1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxrender1
     linux-x86_64: licenses/gtk-runtime/copyright/libxrender1
-- libXRes, from Ubuntu | X11 | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxrender1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxrender1
+- libXRes, from Ubuntu | X11 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/libxres/2:1.2.1-1build2
     files: runtime/lib/libXRes.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libxres1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libxres1
     linux-x86_64: licenses/gtk-runtime/copyright/libxres1
-- Pango, from Ubuntu | LGPL-2.0-or-later AND LGPL-2.1-or-later AND ICU AND TCL | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libxres1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libxres1
+- Pango, from Ubuntu | LGPL-2.0-or-later AND LGPL-2.1-or-later AND ICU AND TCL | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/pango1.0/1.57.0-1ubuntu0.1
     files: runtime/lib/libpango-1.0.so.0; runtime/lib/libpangocairo-1.0.so.0; runtime/lib/libpangoft2-1.0.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libpango-1.0-0; licenses/gtk-runtime/copyright/libpangocairo-1.0-0; licenses/gtk-runtime/copyright/libpangoft2-1.0-0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libpango-1.0-0; licenses/gtk-runtime/copyright/libpangocairo-1.0-0; licenses/gtk-runtime/copyright/libpangoft2-1.0-0
     linux-x86_64: licenses/gtk-runtime/copyright/libpango-1.0-0; licenses/gtk-runtime/copyright/libpangocairo-1.0-0; licenses/gtk-runtime/copyright/libpangoft2-1.0-0
-- Pixman, from Ubuntu | MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libpango-1.0-0; licenses/gtk-runtime/copyright/libpangocairo-1.0-0; licenses/gtk-runtime/copyright/libpangoft2-1.0-0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libpango-1.0-0; licenses/gtk-runtime/copyright/libpangocairo-1.0-0; licenses/gtk-runtime/copyright/libpangoft2-1.0-0
+- Pixman, from Ubuntu | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/pixman/0.46.4-1
     files: runtime/lib/libpixman-1.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libpixman-1-0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libpixman-1-0
     linux-x86_64: licenses/gtk-runtime/copyright/libpixman-1-0
-- libsystemd, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libpixman-1-0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libpixman-1-0
+- libsystemd, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/systemd/259.9-0ubuntu0.1
     files: runtime/lib/libsystemd.so.0
     linux-aarch64: licenses/gtk-runtime/copyright/libsystemd0
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libsystemd0
     linux-x86_64: licenses/gtk-runtime/copyright/libsystemd0
-- libblkid and libmount, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libsystemd0
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libsystemd0
+- libblkid and libmount, from Ubuntu | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://launchpad.net/ubuntu/+source/util-linux/2.41.3-3ubuntu2.4
     files: runtime/lib/libblkid.so.1; runtime/lib/libmount.so.1
     linux-aarch64: licenses/gtk-runtime/copyright/libblkid1; licenses/gtk-runtime/copyright/libmount1
+    linux-aarch64-nvidia: licenses/gtk-runtime/copyright/libblkid1; licenses/gtk-runtime/copyright/libmount1
     linux-x86_64: licenses/gtk-runtime/copyright/libblkid1; licenses/gtk-runtime/copyright/libmount1
-- Wayland client libraries | MIT | linux-aarch64, linux-x86_64
+    linux-x86_64-amd: licenses/gtk-runtime/copyright/libblkid1; licenses/gtk-runtime/copyright/libmount1
+    linux-x86_64-nvidia: licenses/gtk-runtime/copyright/libblkid1; licenses/gtk-runtime/copyright/libmount1
+- Wayland client libraries | MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://gitlab.freedesktop.org/wayland/wayland
     files: runtime/lib/libwayland-client.so.0; runtime/lib/libwayland-cursor.so.0; runtime/lib/libwayland-egl.so.1
     linux-aarch64: licenses/wayland/COPYING
+    linux-aarch64-nvidia: licenses/wayland/COPYING
     linux-x86_64: licenses/wayland/COPYING
+    linux-x86_64-amd: licenses/wayland/COPYING
+    linux-x86_64-nvidia: licenses/wayland/COPYING
 - FFmpeg, in opencv-python's wheel | LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.gz
     files: runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-c4204469.so.62.28.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f388f22c.so.62.3.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-8d3f2f4f.so.11.14.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-4762a711.so.62.12.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-befbbc48.so.60.26.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-2dfded3b.so.6.3.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-fe215b0b.so.9.5.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavcodec-72930352.so.62.28.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavdevice-f3cfd3f5.so.62.3.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavfilter-e1324a1e.so.11.14.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavformat-3d8eec66.so.62.12.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libavutil-8f5e7298.so.60.26.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libswresample-4e764699.so.6.3.101; runtime/lib/python3.*/site-packages/opencv_python.libs/libswscale-9061c2fd.so.9.5.101
@@ -1136,7 +1337,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
 - Qt, in opencv-python's wheel | LGPL-3.0-only | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://download.qt.io/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz
@@ -1145,7 +1346,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
 - GCC's Fortran runtime, in the wheels of numpy and opencv-python | GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://vault.almalinux.org/8.10/BaseOS/Source/Packages/gcc-8.5.0-28.el8_10.alma.1.src.rpm
@@ -1154,7 +1355,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
 - OpenBLAS with GCC's Fortran runtime linked in, in numpy's Windows x64 wheel | BSD-3-Clause AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later | windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     source: https://ftp.gnu.org/gnu/gcc/gcc-10.3.0/gcc-10.3.0.tar.xz
@@ -1169,7 +1370,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
     windows-arm64: runtime/Lib/site-packages/numpy-2.5.4.dist-info/licenses/LICENSE.txt
 - Other libraries in opencv-python's wheel (AOM, libavif, OpenSSL, libdrm, OpenBLAS, PCRE2, libpng, libvpx, X11, XCB and xkbcommon) | BSD-2-Clause AND BSD-3-Clause AND MIT AND OpenSSL AND libpng-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
@@ -1178,7 +1379,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/opencv_python-5.0.0.93.dist-info/LICENSE-3RD-PARTY.txt
 - FreeType, in Pillow's wheel | FTL OR GPL-2.0-or-later | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.gz
@@ -1186,7 +1387,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
 - Zstandard, in Pillow's wheel | BSD-3-Clause OR GPL-2.0-only | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
@@ -1194,7 +1395,7 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
 - Other libraries in Pillow's wheel (libavif, Brotli, HarfBuzz, libjpeg-turbo, Little CMS, liblzma, OpenJPEG, libpng, LibTIFF, libwebp, Xau and XCB) | BSD-2-Clause AND BSD-3-Clause AND MIT AND MIT-Modern-Variant AND IJG AND 0BSD AND libpng-2.0 AND libtiff | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia
     source: https://github.com/python-pillow/Pillow/tree/13.0.0
@@ -1202,5 +1403,5 @@ Native components outside site-packages
     linux-aarch64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.14/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
     linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE
