@@ -123,6 +123,23 @@ platforms = ["windows"]
 files = ["runtime/Lib/site-packages/cv2/bin/av*.dll", "runtime/Lib/site-packages/cv2/bin/sw*.dll", "runtime/Lib/site-packages/cv2/bin/postproc*.dll"]
 notice = "The ANTfrastructure chain build, at the hub's FFMPEG_VERSION. Build recipe: windows/scripts/build/Build-FfmpegFromSource.ps1 in https://github.com/Kataglyphis/ANTfrastructure."
 
+# The Windows x64 images of December 2026 hold an older x265 than the hub's recipe, and arm64 has none; the package check says when this row has to go.
+[[shipped]]
+name = "x265"
+version = "4.2"
+source = "https://github.com/Multicorewareinc/x265/releases/download/4.2/x265_4.2.tar.gz"
+file = "*-windows-x64/*/avcodec-*.dll"
+states = "4.2+1-e444744"
+
+# The Linux images of December 2026 hold CPython 3.15.2, and Berkeley DB's terms ask for the source of what uses it.
+[[shipped]]
+name = "Berkeley DB"
+version = "6.0.19"
+source = "https://download.oracle.com/berkeley-db/db-6.0.19.tar.gz"
+file = "orchestrant-gpu-amd-*-linux-x86_64/runtime/include/python3.*/patchlevel.h"
+states = '"3.15.2"'
+words = { "CPython 3.15.3" = "CPython 3.15.2", "cpython/tree/v3.15.3" = "cpython/tree/v3.15.2" }
+
 [[component]]
 id = "cuda"
 platforms = ["windows"]

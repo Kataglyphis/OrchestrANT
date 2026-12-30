@@ -128,6 +128,22 @@
     "why": "A Mozilla-licensed distribution would ship without its source."
   },
   {
+    "id": "package-source.shipped-version",
+    "target": "scripts/third_party_notices.py",
+    "find": "    components = sources.as_shipped(components, config.get(\"shipped\", []))\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "The notice would name the source of the recipe's version, not of the shipped one."
+  },
+  {
+    "id": "package-source.shipped-outdated",
+    "target": "scripts/third_party_notices.py",
+    "find": "        problems += [e for p in args.packages for e in sources.outdated(p, args.native)]\n",
+    "replace": "",
+    "test": "bash third_party/ANTfrastructure/linux/scripts/02-toolchain/python/recipe-pytest.sh --extra test -- tests/unit/test_third_party_notices_source.py",
+    "why": "A new image would keep the source of the old version."
+  },
+  {
     "id": "package-source.shipped-notice",
     "target": "scripts/third_party_notices.py",
     "find": "        *(f\"{package.platform}: {entry}\" for entry in sources.silent(notice)),\n",
