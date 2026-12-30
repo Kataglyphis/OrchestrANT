@@ -56,7 +56,7 @@ docs/source/benchmark.rst | long-share | 0.0
 docs/source/benchmark.rst | ids-per-k | 0.0
 docs/source/benchmark.rst | bold-per-k | 0.0
 docs/source/getting-started.md | avg-sentence | 16.9
-docs/source/getting-started.md | long-share | 11.0
+docs/source/getting-started.md | long-share | 10.9
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 5.3
 docs/source/language-models.md | avg-sentence | 18.0
