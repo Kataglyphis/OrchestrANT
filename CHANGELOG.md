@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The NVIDIA extra is `pytorch-cu135`,** as in the hub's image. PyTorch serves torchvision's `+cu134` wheel on that index;
   it works with every CUDA 13 torch.
 - Flet 1.2.3, certifi 2026.11.20, filelock 4.7.0 and soupsieve 4.1.6.
-- OxidANT and ANThology move to their current `develop`, and the native module's lock with them.
+- OxidANT moves to its current `develop`, and the native module's lock with it.
 
 ### Security
 
