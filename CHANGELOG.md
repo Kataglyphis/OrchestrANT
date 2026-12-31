@@ -55,6 +55,11 @@ What you may have to change:
 - `orchestrant-stream` is gone. `orchestrant --web` shows the camera in a browser.
 - The Python package needs Python 3.12 or newer.
 
+### Fixed (2026-12-31, the notice)
+
+- The notice lists what the packages hold since the update of 31 December: certifi 2026.11.20, Flet and its window 1.2.3.
+  The clean-host check of Linux arm64 and the GPU packages for NVIDIA arm64 and Windows failed on the older versions.
+
 ### Fixed (2026-12-30, the GPU packages)
 
 - The packages for NVIDIA and AMD build again. The NVIDIA package now says that the language models also need `libcurand`
