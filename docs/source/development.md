@@ -118,7 +118,7 @@ and `BANDIT_EXCLUDES`. The last two stay equal to `ExtraPaths` and `BanditExclud
 
 ## Torch and the platforms
 
-The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--extra pytorch-cu134`
+The torch backend is an extra: `uv sync --extra pytorch-cpu` (the default), `--extra pytorch-cu135`
 (CUDA 13.4, Linux and Windows wheels only, hence the darwin exclusion), `--extra pytorch-rocm10`, or
 `--extra pytorch-custom` with `--find-links` at your own wheelhouse.
 

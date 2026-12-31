@@ -74,15 +74,15 @@ app = [
   "opencv-python>=5; platform_machine != 'riscv64'",
   "onnxruntime; platform_machine != 'riscv64'",
   # The packaged window, at the frontend extra's pin; the platforms are those of packaging/app.json's flet_client.
-  "flet[desktop]==1.2.0; (sys_platform == 'linux' and platform_machine != 'riscv64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+  "flet[desktop]==1.2.3; (sys_platform == 'linux' and platform_machine != 'riscv64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
 ]
 
 # Every UI: the YOLO viewer (--ui flet) and the benchmark viewer.
 frontend = [
   # Exact: the desktop client Flet fetches is this release's; none is published for riscv64.
-  "flet[desktop]==1.2.0; platform_machine != 'riscv64'",
+  "flet[desktop]==1.2.3; platform_machine != 'riscv64'",
   # flet-web forks Windows ARM64 out of the lock, where no CUDA or DirectML extra resolves.
-  "flet-web==1.2.0; sys_platform != 'win32' and platform_machine != 'riscv64'",
+  "flet-web==1.2.3; sys_platform != 'win32' and platform_machine != 'riscv64'",
 ]
 
 ml-ai = [
@@ -226,8 +226,8 @@ pytorch-cpu = [
   "torch @ git+https://github.com/pytorch/pytorch.git@v2.16.0 ; platform_machine == \"riscv64\"",
   "torchvision @ git+https://github.com/pytorch/vision.git@v0.29.2 ; platform_machine == \"riscv64\""
 ]
-# CUDA 13.4: the cu134 index ships Linux/Windows wheels only, hence the darwin exclusion.
-pytorch-cu134 = [
+# CUDA 13.5: the cu135 index ships Linux/Windows wheels only, hence the darwin exclusion.
+pytorch-cu135 = [
   "captum; platform_machine != 'riscv64'",
   "torch==2.16.0; platform_machine != 'riscv64' and sys_platform != 'darwin'",
   "torchvision==0.29.2; platform_machine != 'riscv64' and sys_platform != 'darwin'",
@@ -427,14 +427,14 @@ conflicts = [
   ],
   [
     { extra = "pytorch-cpu" },
-    { extra = "pytorch-cu134" },
+    { extra = "pytorch-cu135" },
   ],
   [
     { extra = "pytorch-cpu" },
     { extra = "pytorch-rocm10" },
   ],
   [
-    { extra = "pytorch-cu134" },
+    { extra = "pytorch-cu135" },
     { extra = "pytorch-rocm10" },
   ],
   [
@@ -442,7 +442,7 @@ conflicts = [
     { extra = "pytorch-custom" },
   ],
   [
-    { extra = "pytorch-cu134" },
+    { extra = "pytorch-cu135" },
     { extra = "pytorch-custom" },
   ],
   [
@@ -454,11 +454,11 @@ conflicts = [
 [tool.uv.sources]
 torch = [
   { index = "pytorch-cpu", extra = "pytorch-cpu", marker = "platform_machine != 'riscv64'" },
-  { index = "pytorch-cu134", extra = "pytorch-cu134", marker = "platform_machine != 'riscv64'" },
+  { index = "pytorch-cu135", extra = "pytorch-cu135", marker = "platform_machine != 'riscv64'" },
 ]
 torchvision = [
   { index = "pytorch-cpu", extra = "pytorch-cpu", marker = "platform_machine != 'riscv64'" },
-  { index = "pytorch-cu134", extra = "pytorch-cu134", marker = "platform_machine != 'riscv64'" },
+  { index = "pytorch-cu135", extra = "pytorch-cu135", marker = "platform_machine != 'riscv64'" },
 ]
 
 [[tool.uv.index]]
@@ -467,8 +467,8 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [[tool.uv.index]]
-name = "pytorch-cu134"
-url = "https://download.pytorch.org/whl/cu134"
+name = "pytorch-cu135"
+url = "https://download.pytorch.org/whl/cu135"
 explicit = true
 
 [tool.uv.extra-build-variables]

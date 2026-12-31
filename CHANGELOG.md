@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A release rehearsal every Sunday.** It builds and checks every package of a release and publishes nothing. Until now some
   faults showed only when a release was due: the GPU packages were built for a release or by hand.
 
+### Changed
+
+- **The NVIDIA extra is `pytorch-cu135`,** as in the hub's image. PyTorch serves torchvision's `+cu134` wheel on that index;
+  it works with every CUDA 13 torch.
+- Flet 1.2.3, certifi 2026.11.20, filelock 4.7.0 and soupsieve 4.1.6.
+- OxidANT and ANThology move to their current `develop`, and the native module's lock with them.
+
 ### Security
 
 - **serde_json 1.0.157 in the native module.** 1.0.154, which 0.1.0 ships, has three known faults (RUSTSEC-2026-0649,

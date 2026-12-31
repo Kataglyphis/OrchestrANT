@@ -784,14 +784,26 @@ version = "3.0.0"
 dependencies = [
  "anyhow",
  "kataglyphis_core",
+ "kataglyphis_ort",
  "kataglyphis_probes",
  "kataglyphis_vision_core",
- "libc",
  "libloading",
  "log",
  "ort",
  "tract-onnx",
  "windows",
+]
+
+[[package]]
+name = "kataglyphis_ort"
+version = "3.0.0"
+dependencies = [
+ "anyhow",
+ "kataglyphis_core",
+ "libc",
+ "libloading",
+ "log",
+ "ort",
 ]
 
 [[package]]
