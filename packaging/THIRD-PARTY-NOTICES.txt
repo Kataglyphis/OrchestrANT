@@ -25,16 +25,16 @@ Python distributions
     windows-x64: runtime/Lib/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
     windows-x64-directml-amd: runtime/Lib/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
     windows-x64-directml-nvidia: runtime/Lib/site-packages/anyio-4.15.1.dist-info/licenses/LICENSE
-- certifi==2026.10.23 | MPL-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://files.pythonhosted.org/packages/source/c/certifi/certifi-2026.10.23.tar.gz
-    linux-aarch64: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    linux-x86_64: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    linux-x86_64-amd: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    windows-x64: runtime/Lib/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    windows-x64-directml-amd: runtime/Lib/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
-    windows-x64-directml-nvidia: runtime/Lib/site-packages/certifi-2026.10.23.dist-info/licenses/LICENSE
+- certifi==2026.11.20 | MPL-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+    source: https://files.pythonhosted.org/packages/source/c/certifi/certifi-2026.11.20.tar.gz
+    linux-aarch64: runtime/lib/python3.15/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    linux-aarch64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    linux-x86_64: runtime/lib/python3.15/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    linux-x86_64-amd: runtime/lib/python3.15/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    linux-x86_64-nvidia: runtime/lib/python3.15/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    windows-x64: runtime/Lib/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    windows-x64-directml-amd: runtime/Lib/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
+    windows-x64-directml-nvidia: runtime/Lib/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE
 - colorama==0.4.6 | BSD License | windows-arm64, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     windows-arm64: runtime/Lib/site-packages/colorama-0.4.6.dist-info/licenses/LICENSE.txt
     windows-x64: runtime/Lib/site-packages/colorama-0.4.6.dist-info/licenses/LICENSE.txt
@@ -80,7 +80,7 @@ Python distributions
     windows-x64: licenses/flatbuffers-LICENSE
     windows-x64-directml-amd: licenses/flatbuffers-LICENSE
     windows-x64-directml-nvidia: licenses/flatbuffers-LICENSE
-- flet==1.2.0 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+- flet==1.2.3 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: licenses/flet-LICENSE
     linux-aarch64-nvidia: licenses/flet-LICENSE
     linux-x86_64: licenses/flet-LICENSE
@@ -89,7 +89,7 @@ Python distributions
     windows-x64: licenses/flet-LICENSE
     windows-x64-directml-amd: licenses/flet-LICENSE
     windows-x64-directml-nvidia: licenses/flet-LICENSE
-- flet-desktop==1.2.0 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
+- flet-desktop==1.2.3 | Apache-2.0 | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
     linux-aarch64: licenses/flet-LICENSE
     linux-aarch64-nvidia: licenses/flet-LICENSE
     linux-x86_64: licenses/flet-LICENSE
