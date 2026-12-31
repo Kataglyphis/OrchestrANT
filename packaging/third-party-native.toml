@@ -401,9 +401,9 @@ files = ["runtime/*140*.dll", "runtime/DLLs/*140*.dll", "runtime/Lib/site-packag
 # What the Flet window brings on Linux: its client, GTK 3 and the Ubuntu libraries below it. The build ships their texts (third_party/ANTfrastructure/docs/python-app-bundles.md in the hub).
 [[component]]
 name = "Flet's desktop client, with the Flutter engine and its plugins"
-version = "1.2.0"
+version = "1.2.3"
 license = "Apache-2.0 AND BSD-3-Clause AND MIT"
-source = "https://github.com/flet-dev/flet/tree/v1.2.0/client"
+source = "https://github.com/flet-dev/flet/tree/v1.2.3/client"
 files = ["flet-client/linux/flet.bin", "flet-client/linux/lib/*.so", "flet-client/windows/*.exe", "flet-client/windows/*.dll", "flet-client/windows/data/app.so"]
 text = ["licenses/flet-LICENSE", "flet-client/*/data/flutter_assets/NOTICES.Z"]
 notice = "NOTICES.Z is gzip: every package in the client, with its text."

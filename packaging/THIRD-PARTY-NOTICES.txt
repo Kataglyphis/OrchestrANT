@@ -1053,7 +1053,7 @@ Native components outside site-packages
     files: runtime/*140*.dll; runtime/DLLs/*140*.dll; runtime/Lib/site-packages/cv2/bin/*140*.dll; runtime/Lib/site-packages/*.libs/msvcp140-*.dll; flet-client/windows/*140*.dll
     notice: Distributable Code of Microsoft Visual Studio, not open source, redistributed under its license terms: https://visualstudio.microsoft.com/license-terms/.
 - Flet's desktop client, with the Flutter engine and its plugins | Apache-2.0 AND BSD-3-Clause AND MIT | linux-aarch64, linux-aarch64-nvidia, linux-x86_64, linux-x86_64-amd, linux-x86_64-nvidia, windows-x64, windows-x64-directml-amd, windows-x64-directml-nvidia
-    source: https://github.com/flet-dev/flet/tree/v1.2.0/client
+    source: https://github.com/flet-dev/flet/tree/v1.2.3/client
     files: flet-client/linux/flet.bin; flet-client/linux/lib/*.so; flet-client/windows/*.exe; flet-client/windows/*.dll; flet-client/windows/data/app.so
     notice: NOTICES.Z is gzip: every package in the client, with its text.
     linux-aarch64: flet-client/linux/data/flutter_assets/NOTICES.Z; licenses/flet-LICENSE
