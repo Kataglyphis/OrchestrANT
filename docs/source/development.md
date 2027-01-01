@@ -183,7 +183,8 @@ The app looks like OmniAccelerANT where the client is built with ANThology's
 [`anthology_flet`](https://github.com/Kataglyphis/ANThology/tree/develop/packages/anthology_flet). The packages' client is.
 Each package build makes it from the submodule `third_party/ANThology`, which `flet_anthology` in `packaging/app.json` names
 ([how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-app-flet.md)). To ship a newer ANThology, move
-the submodule; no image has to change.
+the submodule; no image has to change. The hub holds the client's `pubspec.lock`. If a package's version changed in
+ANThology, move `third_party/ANTfrastructure` in the same pull request.
 `orchestrant/pipeline/ui/anthology.py` declares those Flutter widgets as Flet controls, and [the window](window.md) is built from them. Any other client, such as the one Flet downloads, would show a red
 box for each, so `client_draws_anthology` looks for ANThology's files in the client and keeps the plain window without them.
 A default value there must be the one in Dart, because Flet does not send defaults.
