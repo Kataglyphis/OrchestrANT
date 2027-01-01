@@ -712,15 +712,6 @@ def _self_test_row(name, good, detail):
     return good
 
 
-def _process_gone(pid):
-    """No such process, or a zombie only: a reaper that has not come by yet still means it was killed."""
-    try:
-        with open(f"/proc/{pid}/stat", encoding="ascii") as f:
-            return f.read().rsplit(")", 1)[1].split()[0] == "Z"
-    except (OSError, IndexError):
-        return True
-
-
 def _self_test_verify_sandbox():
     """verify() passes on no variable of this process, kills a forked child at the timeout and cuts endless output."""
     ok = True
@@ -747,7 +738,7 @@ def _self_test_verify_sandbox():
                 child = int(f.read())
         ok &= _self_test_row(
             "verify: a forked child is gone after the timeout",
-            not passed and child is not None and _process_gone(child),
+            not passed and child is not None and sandbox.process_gone(child),
             f"{detail}; child {child}",
         )
         passed, detail = verify(

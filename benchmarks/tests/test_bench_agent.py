@@ -22,6 +22,7 @@ if sys.platform == "win32":
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import bench_agent as ba
+import sandbox
 
 RISCV64 = platform.machine() == "riscv64"
 RISCV64_LINK = "the riscv64 image's clang cannot link a CMake test (no -lgcc_s_asneeded); ANTfrastructure#276"
@@ -611,19 +612,6 @@ def fake_opencode(tmp_path, body):
     return str(script)
 
 
-def _gone(pid):
-    """Killed: no such process, or a zombie a container without an init never reaps; ORCHESTRANT_REQUIRE_REAPED=1 refuses it."""
-    try:
-        os.kill(pid, 0)
-        # The hub's in-image lane runs under tini, which reaps: there a zombie is a failure (hub CON274).
-        if os.environ.get("ORCHESTRANT_REQUIRE_REAPED") == "1":
-            return False
-        with open(f"/proc/{pid}/stat", encoding="ascii") as fh:
-            return fh.read().rsplit(")", 1)[1].split()[0] == "Z"
-    except (ProcessLookupError, FileNotFoundError):
-        return True
-
-
 class TestTimeoutKeepsEvidence:
     """A timed-out run still reports what it did, and its grandchildren die with it."""
 
@@ -654,8 +642,9 @@ class TestTimeoutKeepsEvidence:
         assert ba.summarise_events(events)["tool_events"] == 2
         assert "partial-stderr" in stderr
         pid = int(marker.read_text())
-        time.sleep(0.2)
-        assert _gone(pid), f"grandchild {pid} still runs"
+        # The hub's in-image lane runs under tini, which reaps: there a zombie is a failure (hub CON274).
+        reaped = os.environ.get("ORCHESTRANT_REQUIRE_REAPED") == "1"
+        assert sandbox.process_gone(pid, reaped=reaped), f"grandchild {pid} still runs"
 
     def test_no_output_at_all_is_still_safe(self, monkeypatch, tmp_path):
         monkeypatch.setattr(ba, "OPENCODE", fake_opencode(tmp_path, "sleep 60\n"))

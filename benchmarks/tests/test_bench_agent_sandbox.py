@@ -3,6 +3,7 @@
 import os
 import platform
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -15,6 +16,7 @@ if sys.platform == "win32":
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import bench_agent as ba  # noqa: E402
+import sandbox  # noqa: E402
 
 MARKER = "ORCHESTRANT_VERIFY_MARKER"
 
@@ -51,7 +53,7 @@ def test_a_forked_child_dies_with_it_at_the_timeout(tmp_path):
     }
     passed, detail = ba.verify(str(tmp_path), task)
     assert not passed and detail == "verification timed out", detail
-    assert ba._process_gone(int((tmp_path / "child.pid").read_text()))
+    assert sandbox.process_gone(int((tmp_path / "child.pid").read_text()))
 
 
 def test_endless_output_is_cut(tmp_path):
@@ -67,8 +69,18 @@ def test_a_command_that_cannot_start_fails_the_trial(tmp_path):
 
 
 def test_a_live_process_is_not_gone():
-    assert not ba._process_gone(os.getpid())
-    assert ba._process_gone(2**22 + 1)
+    assert not sandbox.process_gone(os.getpid(), within=0.2)
+    assert sandbox.process_gone(2**22 + 1)
+
+
+def test_a_process_that_dies_a_moment_later_is_gone():
+    # Not waited for, so it stays a zombie: what a killed child is until its reaper comes by.
+    dying = subprocess.Popen(["sleep", "0.5"])
+    try:
+        assert not sandbox.process_gone(dying.pid, within=0)
+        assert sandbox.process_gone(dying.pid)
+    finally:
+        dying.wait()
 
 
 def test_the_self_test_rows_hold(capsys):
