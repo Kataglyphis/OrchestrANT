@@ -15,6 +15,9 @@ if [ "$(uname -m)" != riscv64 ]; then
   export ORCHESTRANT_OXIDANT="${ORCHESTRANT_OXIDANT-1}" ORCHESTRANT_REQUIRE_OXIDANT="${ORCHESTRANT_REQUIRE_OXIDANT-1}"
 fi
 
+# The sync compiles orchestrant._oxidant through sccache, as the packaging does: docs/source/ci.md#the-wrappers.
+export CC="${CC:-clang}" CXX="${CXX:-clang}" PYTHON_BUILD_COMPILER_CACHE="${PYTHON_BUILD_COMPILER_CACHE:-on}"
+
 # tests/unit/genai/test_contract.py replays ModelANT's text-generation-v1 on these; riscv64 installs no GenAI to run it.
 if [ "$(uname -m)" != riscv64 ]; then
   repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

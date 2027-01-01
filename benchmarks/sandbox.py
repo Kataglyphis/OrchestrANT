@@ -203,6 +203,24 @@ def _kill_tree(proc):
     proc.wait()
 
 
+def process_gone(pid, within=10.0, reaped=False):
+    """No such process, or a zombie only, as a container without an init never reaps one; `reaped` refuses the zombie.
+
+    killpg returns before the children have died, so a busy machine gets `within` seconds for it.
+    """
+    deadline = time.monotonic() + within
+    while True:
+        try:
+            with open(f"/proc/{pid}/stat", encoding="ascii") as f:
+                if f.read().rsplit(")", 1)[1].split()[0] == "Z" and not reaped:
+                    return True
+        except (OSError, IndexError):
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
+
+
 def launch(cmd, cwd, timeout, env_extra=None, as_bytes=RLIMIT_AS_BYTES, tmp=None):
     """Start `cmd` in `cwd` in its own session, sandboxed, and read it bounded; `tmp` is its TMPDIR, `cwd` if unset.
 

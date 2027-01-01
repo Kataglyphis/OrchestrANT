@@ -221,9 +221,7 @@ class TestSubprocessHardening:
         assert time.monotonic() - t0 < 15, "waited for the orphan instead of killing it"
         assert not ok and "timed out" in detail
         pid = int(marker.read_text())
-        time.sleep(0.2)
-        with pytest.raises(ProcessLookupError):
-            os.kill(pid, 0)
+        assert sandbox.process_gone(pid, reaped=True)
 
     def test_unittest_ok_is_not_reported_as_the_failure_reason(self):
         code = GOOD + "\nimport unittest\nunittest.main()\n"

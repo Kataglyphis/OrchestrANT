@@ -129,9 +129,11 @@ What the wrappers keep locally:
 - `ci_packaging.sh` grades the finished DEB, tarball and AppImage with the hub's `verify-elf-hardening.sh`. Each
   compiled module needs RELRO, BIND_NOW and a stack protector. `scripts/linux/tests/test-ci-packaging.sh` tests the
   call.
-- `ci_packaging.sh` defaults `PYTHON_BUILD_COMPILER_CACHE` to `on` and `CC`/`CXX` to clang, so the packaging's
-  C compiles go through sccache, under the
-  [two-level standard](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/sccache-standard.md).
+- `ci_packaging.sh` and `ci_tests.sh` default `PYTHON_BUILD_COMPILER_CACHE` to `on` and `CC`/`CXX` to clang, so their
+  C and Rust compiles go through sccache, under the
+  [two-level standard](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/sccache-standard.md). On GitHub
+  the x64 lane keeps that cache between runs under the key `python-x64`, and the nightly deletes the older entry
+  ([how fast the lane is and why](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-lane-speed.md)).
 - `ci_tests.sh`, `ci_static_analysis.sh` and `ci_packaging.sh` refuse a host run: start them through
   `run-in-container.sh`.
 - `ci_static_analysis.sh` keeps only the exports of the AGENTS.md pitfalls.

@@ -39,6 +39,21 @@ jobs:
       full: true
     secrets: inherit
 
+  # The lane can save its compiler cache but not delete the older entry (contents: read).
+  prune-compiler-cache:
+    name: Prune the compiler cache
+    needs: linux-x64
+    if: ${{ !cancelled() && needs.linux-x64.result != 'skipped' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the python-x64 entries of older runs
+        uses: Kataglyphis/ANTfrastructure/.github/actions/compiler-cache-prune@develop
+        with:
+          key: python-x64
+
   license-mutations:
     needs: changed
     if: needs.changed.outputs.run == 'true'

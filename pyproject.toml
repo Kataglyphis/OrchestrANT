@@ -163,6 +163,7 @@ test = [
     "pre-commit",
     "pytest-cov",
     "pytest-timeout",                                   # a hung test fails by name, not as the lane's limit
+    "pytest-xdist",                                     # the hub's ci_tests.sh then tests on every core
     "pytest-md-report",
     "pytest-md",
     "pytest-html",

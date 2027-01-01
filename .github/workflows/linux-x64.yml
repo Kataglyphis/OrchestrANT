@@ -44,6 +44,8 @@ jobs:
       # A called lane sees its caller's event, so a push to main (release.yml) counts as full like nightly.
       test-python-versions: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')) && !inputs.full && 'pinned' || '' }}
       free-threaded-extras: test
+      # Saved by develop's nightly and pushes; nightly.yml prunes python-x64.
+      compiler-cache-key: python
       # Each leg's verify-test-reports.py fails below 60 % of package lines; the free-threaded leg, which lacks OpenCV and GenAI, sets the bound.
       coverage-min: '60'
       # The graders in benchmarks/ get their own floor, x64 only (91 % measured); the package's floor then reads it alone.
