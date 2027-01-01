@@ -67,15 +67,28 @@ def optimisation_args(
     return compile_args, ["/OPT:REF", "/OPT:ICF", "/LTCG:OFF"]
 
 
+def build_jobs() -> int:
+    """The extensions to build at once: one per CPU this process may use."""
+    # Python 3.12 has no process_cpu_count.
+    return getattr(os, "process_cpu_count", os.cpu_count)() or 1
+
+
 def build_commands(linker: str) -> dict[str, type[Any]]:
     """The build_ext and bdist_wheel commands of a Cython wheel; `linker` is what Windows links with."""
     # Imported by name: rewriting a wheel needs neither package, and a type checker has no stubs to resolve here.
     build_ext: Any = importlib.import_module("setuptools.command.build_ext").build_ext
 
     class ClangBuildExt(build_ext):
-        """Build extensions with clang-cl in place of MSVC's cl."""
+        """Build the extensions side by side, on Windows with clang-cl in place of MSVC's cl."""
 
-        def build_extension(self, ext: object) -> None:
+        def finalize_options(self) -> None:
+            super().finalize_options()
+            # setuptools builds one extension at a time unless asked; --parallel still wins.
+            if self.parallel is None:
+                self.parallel = build_jobs()
+
+        def build_extensions(self) -> None:
+            # Here, before the threads start: in each extension, one thread's initialize() would undo another's tools.
             compiler: Any = self.compiler
             if compiler.compiler_type == "msvc":
                 # The first compile() would initialize() and reset cc to cl.exe, so the first extension built with cl.
@@ -88,7 +101,7 @@ def build_commands(linker: str) -> dict[str, type[Any]]:
                 ):
                     if hasattr(compiler, tool):
                         setattr(compiler, tool, program)
-            super().build_extension(ext)
+            super().build_extensions()
 
     commands: dict[str, type[Any]] = {"build_ext": ClangBuildExt}
     try:
