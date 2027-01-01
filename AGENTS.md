@@ -46,7 +46,7 @@ reuse the hub first, one-line why-comments, `rg`, PRs against `develop`, Renovat
 ## 3. Critical invariant: submodule pins
 
 Builds are supported only against the recorded gitlinks; `git submodule update --checkout --recursive` restores them. If you want a drifted submodule, update
-the gitlink and fix the fallout in the same change. `submodule-pins.yml` checks the pins.
+the gitlink and fix the fallout in the same change. `lint-gates.yml` checks the pins.
 
 What crosses the hub pin, each with its gate:
 
@@ -124,14 +124,15 @@ Each rule's why: [`development.md`](docs/source/development.md), unless another 
 - Bump the version in `VERSION.txt`, never in `pyproject.toml`.
 - Push and PR run the gates and one Linux leg; `nightly.yml` the rest.
 - `[ci arm64]`, `[ci riscv64]`, `[ci windows]` or `[ci all]` add lanes. `main` releases.
+- A change adds a file to `changelog.d/` and leaves `CHANGELOG.md` alone ([how](third_party/ANTfrastructure/docs/changelog-entries.md)).
 
 Console scripts: `orchestrant` (older name `yolo-monitor`), `orchestrant-smoke`, `orchestrant-bench`, `orchestrant-chat`,
 `orchestrant-serve`, `orchestrant-text`, `orchestrant-docs`. Workflows, each described in
 [`ci.md`](docs/source/ci.md): `linux-x64.yml`, `linux-arm64.yml`, `linux-riscv64.yml`,
-`windows-x64.yml`, `windows-arm64-cross.yml`, `powershell-quality.yml`, `lint-gates.yml`,
+`windows-x64.yml`, `windows-arm64-cross.yml`, `lint-gates.yml`,
 `benchmarks.yml`, `ai-regression.yml`, `package-license-mutations.yml`,
-`quality-ratchet-mutations.yml`, `submodule-pins.yml`, `code-quality-report.yml`,
-`security-audit.yml`, `python-static.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
+`quality-ratchet-mutations.yml`, `code-quality-report.yml`,
+`security-audit.yml`, `python-refactor.yml`,
 `on-request.yml`, `release.yml`, `retry-disk-refusal.yml`, `linux-gpu-inventory.yml`,
 `windows-directml.yml`. Also `gpu-receipt.yml`, `nightly.yml`, `release-rehearsal.yml`, `codeql.yml`.
 

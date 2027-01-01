@@ -39,18 +39,14 @@ lists them and keeps nothing.
 | `linux-riscv64.yml` | The riscv64 image under QEMU on an amd64 runner, `arches: riscv64`, tests only |
 | `windows-x64.yml` | The container build, and the PowerShell gate as a second job through `lint-powershell: true`; that job runs even when the build fails |
 | `windows-arm64-cross.yml` | The arm64 cross build, then the device run below |
-| `powershell-quality.yml` | The hub's PowerShell lint and complexity scan over `scripts/windows`, strict (15 cyclomatic, 5 nesting, 80 lines per function: split a script, never raise a limit); a dispatch without `strict` only measures |
-| `lint-gates.yml` | The hub lint aggregator with the flags of `quality-report.toml`'s `[lint-gates]` table, then the script suites (`script-suites: true`) |
+| `lint-gates.yml` | The hub lint aggregator with the flags of `quality-report.toml`'s `[lint-gates]` table, then the script suites (`script-suites: true`) and, [in the same job](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/one-lint-job.md), the lockfile audit, the submodule pins, the Renovate wrapper, Ruff and ty (report only), and PowerShell over `scripts/windows`. Its complexity check is strict (15 cyclomatic, 5 nesting, 80 lines per function): split a script, never raise a limit |
 | `benchmarks.yml` | The lab's live-ollama contract job and the viewer, in the family image on its pinned X.Y and X.Yt (`benchmarks/ci-image-leg.sh`); nightly and by hand |
 | `ai-regression.yml` | Weekly and on dispatch: the AI regression run of `language-models.md` |
 | `package-license-mutations.yml` | The mutation recipes below |
 | `quality-ratchet-mutations.yml` | The recipes that prove the size and complexity budgets can fail; `bash scripts/linux/tests/test-quality-ratchets.sh` runs the budgets alone |
 | `code-quality-report.yml` | `quality-report.sh` in the nightly run, after the lanes it grades; uploads `code-quality-measurements` with `quality-report-mode: auto` for declared remote artifacts. The caller follows the hub workflow at `@develop`; hosted use needs a compatible hub `develop` first |
 | `security-audit.yml` | The hub's lockfile audit, below |
-| `submodule-pins.yml` | The hub's pin suite over `.gitmodules` and `third_party/` |
-| `python-static.yml` | The hub's strict Ruff and ty lane |
 | `python-refactor.yml` | An on-demand refactor preview; publishes nothing |
-| `renovate-entrypoint.yml` | Checks the Renovate wrapper and config; runs no upgrade |
 | `on-request.yml` | Starts the lanes a commit message's `[ci ...]` tokens name |
 | `release.yml` | By hand on `develop`: a release candidate. A push to `main`: `v<version>` from it, or every lane first |
 | `retry-disk-refusal.yml` | Re-runs one job refused for runner disk, below |
@@ -74,8 +70,8 @@ never re-runs `On request`, `release.yml` or the GPU inventory lane.
 
 ## Security audit
 
-`security-audit.yml` calls the hub's reusable `security-audit.yml` on push, pull request, Mondays and
-dispatch. It scans `uv.lock` with the hub-pinned osv-scanner and records `cargo_security_checks.sh` for each
+The lint job audits the lockfiles on push and pull request, and `security-audit.yml` on Mondays and by
+hand. Both scan `uv.lock` with the hub-pinned osv-scanner and record `cargo_security_checks.sh` for each
 `Cargo.lock`. A push or PR that adds a HIGH or CRITICAL advisory absent from the base commit fails. The
 weekly and dispatched runs list every finding and upload `security-audit.json`. Locally:
 `bash third_party/ANTfrastructure/linux/scripts/security-audit.sh`. The lint gates enforce the hub's
@@ -143,7 +139,7 @@ What the wrappers keep locally:
   gateway renderer cannot know. It passes `LLM_BACKENDS` on as the registry to render, so the gateway and the
   lab read one file.
 - `run-lint-gates.sh`, `ci-image-ref.sh` and `renovate-local.sh` have the same shape over three more hub entry
-  points. `renovate-entrypoint.yml` checks the Renovate wrapper and config in CI without applying upgrades.
+  points. The lint job checks the Renovate wrapper and config in CI without applying upgrades.
 
 ## The Windows lanes
 
