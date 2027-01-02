@@ -156,7 +156,8 @@ source. A `None` in `sys.modules` imports as `None`, because Cython's `import` r
 wheel absent with a finder that raises, as `tests/unit/test_smoke_checks.py` does.
 
 After `setup.py` cythonizes, each `.py` under `orchestrant/` has its `.c` beside it, which `.gitignore`
-keeps out of git. Tooling that globs the package directory must not treat them as source.
+keeps out of git. Tooling that globs the package directory must not treat them as source. Each build writes
+them again (`force=True`): Cython keeps a `.c` by its date alone, so an old one would hide a changed compiler directive.
 
 `pythonpath = ["."]` in `pyproject.toml` is load-bearing. The `pytest` console script does not put the
 repo root on `sys.path`, and a `tests/__init__` would clash with `benchmarks/tests` as the `tests`

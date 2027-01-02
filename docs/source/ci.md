@@ -66,7 +66,10 @@ with the hub's `third_party/ANTfrastructure/.github/actionlint.yaml`. That file 
 runner labels the pinned actionlint predates and disables no rule. A run by hand names it with `-config-file`.
 
 `retry-disk-refusal.yml` re-runs one job that the hub's `prepare-linux-ci-host` refused for runner disk. It
-never re-runs `On request`, `release.yml` or the GPU inventory lane.
+lists every workflow that reaches that action, `on-request.yml` and `release.yml` included, and a new one
+gets a row. The one exception is the GPU inventory lane, where one job's re-run fails the checks of the other
+packages. After a refused GPU job, also inside a release or an on-request run, choose *Re-run all jobs*
+([why](getting-started.md#windows-directml-candidate)).
 
 ## Security audit
 
