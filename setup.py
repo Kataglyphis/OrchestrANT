@@ -121,6 +121,8 @@ if CYTHONIZE:
         {
             "ext_modules": cythonize(
                 extensions,
+                # Cython keeps an in-tree .c by its date, so an earlier build's would hide a changed directive.
+                force=True,
                 compiler_directives=wheel_build["COMPILER_DIRECTIVES"],
             ),
             "cmdclass": cmds,
