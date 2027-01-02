@@ -80,6 +80,7 @@ The packages, the library install, a camera, the tests and the development setup
 | CI lanes, wrappers and the Windows lanes | [ci.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/docs/source/ci.md) |
 | Rules and commands for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/BACKLOG.md) |
+| What it does with your data | [PRIVACY.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/PRIVACY.md) |
 | Changes | [CHANGELOG.md](https://github.com/Kataglyphis/OrchestrANT/blob/develop/CHANGELOG.md) |
 
 ## Contributing and contact
