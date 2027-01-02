@@ -236,7 +236,9 @@ def test_a_window_and_a_tab_carry_the_repositorys_name_and_only_the_window_its_i
     served = []
     monkeypatch.setattr(fv.ft, "run", lambda _main, **kw: served.append(kw))
     fv.web_server(lambda _page: None, "127.0.0.1", 0)
-    assert served == [{"export_asgi_app": True, "assets_dir": fv.ASSETS}]
+    assert served == [
+        {"export_asgi_app": True, "assets_dir": fv.ASSETS, "no_cdn": True}
+    ]
 
 
 def test_the_shipped_icons_are_the_repositorys() -> None:
