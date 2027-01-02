@@ -25,7 +25,8 @@ def cli(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     view = ft.AppView.WEB_BROWSER if args.web else ft.AppView.FLET_APP
-    ft.run(main, view=view, port=args.port, assets_dir=str(ASSETS))
+    # no_cdn: otherwise the browser loads the drawing engine and the fonts from Google.
+    ft.run(main, view=view, port=args.port, assets_dir=str(ASSETS), no_cdn=True)
 
 
 if __name__ == "__main__":

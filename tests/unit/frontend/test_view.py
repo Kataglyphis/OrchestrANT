@@ -243,6 +243,7 @@ def test_the_command_line_picks_window_or_browser(monkeypatch, argv, view, port)
                 "view": getattr(ft.AppView, view),
                 "port": port,
                 "assets_dir": str(page.ASSETS),
+                "no_cdn": True,
             },
         )
     ]

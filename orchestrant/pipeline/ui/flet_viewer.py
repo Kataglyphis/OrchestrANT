@@ -122,7 +122,8 @@ def web_server(main: Callable[[Any], None], host: str, port: int) -> Any:  # noq
             "serving to a browser needs flet-web (the frontend extra, off Windows)"
         )
         raise ImportError(message)
-    app = flet.run(main, export_asgi_app=True, assets_dir=ASSETS)
+    # Otherwise every viewer's browser loads the drawing engine and the fonts from Google.
+    app = flet.run(main, export_asgi_app=True, assets_dir=ASSETS, no_cdn=True)
     return uvicorn.Server(
         uvicorn.Config(app, host=host, port=port, log_level="warning")
     )

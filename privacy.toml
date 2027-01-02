@@ -1,0 +1,76 @@
+# The facts behind PRIVACY.md and PRIVACY.de.md: https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/privacy-facts.md
+name = "OrchestrANT"
+url = "https://github.com/Kataglyphis/OrchestrANT"
+changed = 2027-01-02
+scope = { en = "For the installed program and the Python package.", de = "Für das installierte Programm und das Python-Paket." }
+
+[summary]
+en = """
+OrchestrANT works on your own device. It has no account and no advertising, and it sends nothing to me. It connects to
+GitHub when you download a language model, and to a server when you name one. One Microsoft component on Windows can
+[report to Microsoft](#connections-to-other-companies)."""
+de = """
+OrchestrANT arbeitet auf deinem eigenen Gerät. Es gibt kein Konto und keine Werbung, und mir wird nichts gesendet. Es
+verbindet sich mit GitHub, wenn du ein Sprachmodell herunterlädst, und mit einem Server, wenn du einen angibst. Ein
+Baustein von Microsoft unter Windows kann [an Microsoft berichten](#verbindungen-zu-anderen-firmen)."""
+
+[[section]]
+title = { en = "What it works with", de = "Womit es arbeitet" }
+
+[[section.row]]
+data = { en = "Camera pictures and photos", de = "Kamerabilder und Fotos" }
+what = { en = "It looks for people, animals and things in them, on your device. It does not save them.", de = "Es sucht darin nach Menschen, Tieren und Gegenständen, auf deinem Gerät. Es speichert sie nicht." }
+
+[[section.row]]
+data = { en = "What it found", de = "Was es gefunden hat" }
+what = { en = "Kept in memory, so that the assistant can answer questions about it. Gone when you close the program.", de = "Bleibt im Arbeitsspeicher, damit der Assistent Fragen dazu beantworten kann. Weg, wenn du das Programm schließt." }
+
+[[section.row]]
+data = { en = "Chats with a model on your device", de = "Chats mit einem Modell auf deinem Gerät" }
+what = { en = "They stay on your device and are not saved.", de = "Sie bleiben auf deinem Gerät und werden nicht gespeichert." }
+
+[[section.row]]
+data = { en = "Chats with a server", de = "Chats mit einem Server" }
+what = { en = "If you enter a server's address, your messages and the conversation before them go to that server. Its operator decides what happens to them. The program does not save your API key.", de = "Gibst du die Adresse eines Servers ein, gehen deine Nachrichten und das Gespräch davor an diesen Server. Sein Betreiber entscheidet, was damit geschieht. Deinen API-Schlüssel speichert das Programm nicht." }
+
+[[section.row]]
+data = { en = "Your own documents", de = "Deine eigenen Dokumente" }
+what = { en = "If you index a folder from the command line, the text of its documents goes into an index file on your device, at the place you name.", de = "Wenn du einen Ordner über die Kommandozeile einliest, kommt der Text seiner Dokumente in eine Index-Datei auf deinem Gerät, an dem Ort, den du angibst." }
+
+[[section.row]]
+data = { en = "The monitor in a browser (`--web`)", de = "Die Anzeige im Browser (`--web`)" }
+what = { en = "Only your own device can open it, unless you choose another address with `--host`. Then everyone on that network can see the picture. There is no password, and the connection is not encrypted.", de = "Nur dein eigenes Gerät kann sie öffnen, außer du wählst mit `--host` eine andere Adresse. Dann sieht jeder in diesem Netz das Bild. Es gibt kein Passwort, und die Verbindung ist nicht verschlüsselt." }
+
+[[section.row]]
+data = { en = "Settings and language models", de = "Einstellungen und Sprachmodelle" }
+what = { en = "On Windows in `%LOCALAPPDATA%\\OrchestrANT`, on Linux in `~/.local/share/orchestrant`.", de = "Unter Windows in `%LOCALAPPDATA%\\OrchestrANT`, unter Linux in `~/.local/share/orchestrant`." }
+
+[[section.row]]
+data = { en = "A log", de = "Ein Protokoll" }
+what = { en = "What the program did, and its errors. On Windows in `%LOCALAPPDATA%\\OrchestrANT\\logs`, on Linux in `~/.local/state/orchestrant/logs`. It is never sent.", de = "Was das Programm getan hat, und seine Fehler. Unter Windows in `%LOCALAPPDATA%\\OrchestrANT\\logs`, unter Linux in `~/.local/state/orchestrant/logs`. Es wird nie gesendet." }
+
+[[contact]]
+who = "GitHub"
+hosts = ["github.com"]
+when = { en = "You download a language model. The assistant's page also asks for the models' sizes.", de = "Du lädst ein Sprachmodell herunter. Die Seite des Assistenten fragt auch nach der Größe der Modelle." }
+receives = { en = "Your IP address and what was requested", de = "Deine IP-Adresse und was abgerufen wurde" }
+policy = "https://docs.github.com/privacy"
+
+[[contact]]
+who = "Microsoft"
+reporters = ["Microsoft telemetry"]
+when = { en = "On Windows, detection on the graphics card uses Microsoft's DirectML. Microsoft built a usage report into it.", de = "Unter Windows nutzt die Erkennung auf der Grafikkarte DirectML von Microsoft. Microsoft hat darin einen Nutzungsbericht eingebaut." }
+receives = { en = "Technical data about its use, such as the graphics card and errors. Microsoft's licence says that you can turn off much of it, but not all. The Windows settings are under *Settings → Privacy & security → Diagnostics & feedback*. I do not receive it.", de = "Technische Daten zur Nutzung, zum Beispiel Grafikkarte und Fehler. Laut Lizenz von Microsoft kannst du vieles davon abschalten, aber nicht alles. Die Windows-Einstellungen stehen unter *Einstellungen → Datenschutz und Sicherheit → Diagnose und Feedback*. Ich bekomme sie nicht." }
+policy = "https://aka.ms/privacy"
+
+[deleting]
+en = "Uninstalling leaves the folders named above. Delete them, and any index file you made."
+de = "Beim Deinstallieren bleiben die oben genannten Ordner liegen. Lösche sie und jede Index-Datei, die du angelegt hast."
+
+[[quiet]]
+hosts = ["download.pytorch.org", "gstreamer.freedesktop.org", "orchestr-ant-ion.jonasheinle.de", "jonasheinle.de", "www.github.com", "www.linkedin.com", "www.youtube.com", "www.twitter.com", "www.instagram.com", "www.facebook.com", "www.paypal.me"]
+why = "links that open only when you click them, and addresses that only the build uses"
+
+[[quiet]]
+reporters = ["MLflow"]
+why = "only the ml-ai extra brings it in; no package holds it and no code of ours starts it"
