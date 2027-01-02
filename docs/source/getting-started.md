@@ -235,9 +235,13 @@ which also serves it to phones on the network.
 ```bash
 python third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py --lock resources/models/models.lock   # once: the model
 uv run --extra app python -m orchestrant.yolo.monitor
+python scripts/web_fonts.py   # once, for the browser: the emoji fonts
 uv run --extra app --extra frontend python -m orchestrant.yolo.monitor --web   # in a browser
 uv run python examples/monitoring.py
 ```
+
+The browser loads no font from Google. `web_fonts.py` fetches them once; without it, emoji are boxes. Chinese and
+Japanese characters stay boxes there.
 
 `yolo-monitor` imports OpenCV and ONNX Runtime, which only the `app` extra (or an `ml-ai*`
 extra) installs. `uv run --extra app yolo-monitor --self-test` is the check without a camera.

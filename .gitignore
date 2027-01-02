@@ -182,6 +182,8 @@ vgcore.*
 
 # setup.py copies the hub modules the bundle runs in here (orchestrant/hub.py, ANTfrastructure CON289).
 orchestrant/_hub/
+# scripts/web_fonts.py puts the browser view's emoji fonts here.
+/orchestrant/pipeline/ui/assets/assets/
 orchestrant/_oxidant_licenses/
 
 # Written by the docs build from the README.

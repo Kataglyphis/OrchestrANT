@@ -7,6 +7,7 @@ include pyproject.toml
 include setup.py
 
 graft orchestrant
+prune orchestrant/pipeline/ui/assets/assets
 
 prune third_party
 prune bench
