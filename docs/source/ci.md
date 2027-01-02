@@ -134,6 +134,10 @@ What the wrappers keep locally:
   [two-level standard](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/sccache-standard.md). On GitHub
   the x64 lane keeps that cache between runs under the key `python-x64`, and the nightly deletes the older entry
   ([how fast the lane is and why](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/python-lane-speed.md)).
+- A pull request into `develop` takes `orchestrant._oxidant` from the lane's store when an earlier run compiled it from the
+  same inputs: every file of `native/`, `third_party/OxidANT` and `build_support/`, `setup.py`, the compilers and their
+  settings. `build_support/built_modules.py` makes that key. The notices of the crates are staged anew either way. The
+  nightly and a release always compile, and so does every local build.
 - `ci_tests.sh`, `ci_static_analysis.sh` and `ci_packaging.sh` refuse a host run: start them through
   `run-in-container.sh`.
 - `ci_static_analysis.sh` keeps only the exports of the AGENTS.md pitfalls.

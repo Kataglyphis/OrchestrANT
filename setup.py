@@ -20,6 +20,10 @@ oxidant_wheel = runpy.run_path(
     str(Path(__file__).parent / "build_support/oxidant_wheel.py")
 )
 
+built_modules = runpy.run_path(
+    str(Path(__file__).parent / "build_support/built_modules.py")
+)
+
 LOGGER = logging.getLogger(__name__)
 
 CYTHONIZE = wheel_build["cythonize_requested"]()
@@ -141,10 +145,22 @@ if OXIDANT:
         """Build the module, then put the notices of its crates beside it."""
 
         def run_for_extension(self, ext: RustExtension) -> None:
-            """Stage after cargo's build, which has fetched every crate."""
-            super().run_for_extension(ext)
+            """Build it, or take what the same inputs gave before; the notices are staged anew either way."""
             module = Path(self.get_dylib_ext_path(ext, ext.name))
             target = self.target if isinstance(self.target, str) else None
+
+            def key() -> str:
+                return built_modules["module_key"](
+                    oxidant_wheel["MODULE_INPUTS"],
+                    oxidant_wheel["MODULE_TOOLS"],
+                    f"{module.name} {target}",
+                    os.environ,
+                )
+
+            def build() -> None:
+                build_rust.run_for_extension(self, ext)
+
+            built_modules["built_once"](module, key, build)
             oxidant_wheel["stage_notices"](module.parent, target)
 
     setup_kwargs["cmdclass"]["build_rust"] = BuildRust

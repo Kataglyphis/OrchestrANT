@@ -22,6 +22,14 @@ STAGER = (
 )
 # The systems the hub's stager runs on, and the only ones a lane publishes a wheel for.
 PUBLISHED_SYSTEMS = ("linux", "win32")
+# What the module is made from: its crate, the crates of OxidANT it links, and the code that builds it.
+MODULE_INPUTS = (
+    Path("native"),
+    Path(OXIDANT),
+    Path("setup.py"),
+    Path("build_support"),
+)
+MODULE_TOOLS = (("rustc", "-vV"), ("cargo", "-V"), ("clang", "--version"))
 # The CPython tag of an extension: .cpython-315t-x86_64-linux-gnu.so or .cp315t-win_amd64.pyd.
 ABI_TAG = re.compile(r"\.(?:cpython-|cp)(\d+t?)-[^.]+\.(?:so|pyd)$")
 
