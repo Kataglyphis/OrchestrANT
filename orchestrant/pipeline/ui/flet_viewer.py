@@ -13,6 +13,7 @@ import time
 from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import cv2
@@ -122,6 +123,10 @@ def web_server(main: Callable[[Any], None], host: str, port: int) -> Any:  # noq
             "serving to a browser needs flet-web (the frontend extra, off Windows)"
         )
         raise ImportError(message)
+    if not Path(ASSETS, "assets/fonts").is_dir():
+        logger.warning(
+            "Emoji show as boxes in the browser; once, in a checkout: python scripts/web_fonts.py"
+        )
     # Otherwise every viewer's browser loads the drawing engine and the fonts from Google.
     app = flet.run(main, export_asgi_app=True, assets_dir=ASSETS, no_cdn=True)
     return uvicorn.Server(
