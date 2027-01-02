@@ -144,9 +144,9 @@ def test_no_lane_runs_where_a_wheel_gets_no_notices() -> None:
 
 
 def test_setup_stages_the_notices_beside_each_module_it_builds() -> None:
-    """The build command calls the stager after cargo, for the target it built."""
+    """The build command calls the stager after cargo or the copy, for the target it built."""
     setup = (ROOT / "setup.py").read_text(encoding="utf-8")
-    built = setup.index("            super().run_for_extension(ext)\n")
+    built = setup.index('            built_modules["built_once"](module, key, build)\n')
     staged = setup.index(
         '            oxidant_wheel["stage_notices"](module.parent, target)\n'
     )

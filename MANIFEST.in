@@ -1,3 +1,4 @@
+include build_support/built_modules.py
 include build_support/kataglyphis_wheel.py
 include build_support/oxidant_wheel.py
 include LICENSE

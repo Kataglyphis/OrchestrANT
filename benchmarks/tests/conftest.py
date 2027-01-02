@@ -1,5 +1,6 @@
 """Suite-wide guards: tests run OFFLINE; only a stub server bound in this process is reachable."""
 
+import os
 import pathlib
 import socket
 import urllib.error
@@ -50,6 +51,21 @@ def close_http_errors(monkeypatch):
     # One collected after the session warns, and filterwarnings=error fails the run.
     for err in made:
         err.close()
+
+
+@pytest.fixture(autouse=True, scope="session")
+def room_for_the_other_workers():
+    """RLIMIT_NPROC counts the whole user, so the ceiling this worker probed once leaves room for its neighbours.
+
+    The busy-user tests start more tasks than the margin; a candidate another xdist worker ran then got EAGAIN.
+    """
+    import sandbox
+
+    others = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1")) - 1
+    if others > 0 and sandbox.resource and not sandbox._netns_available():
+        sandbox._NPROC_CEILING = (
+            sandbox._nproc_ceiling() + 2 * sandbox.RLIMIT_NPROC * others
+        )
 
 
 @pytest.fixture(autouse=True)
